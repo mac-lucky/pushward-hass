@@ -520,8 +520,9 @@ drawing the plain bar or ring.
 A `status` widget can carry a row of marks, one per entity: give it **Checks**, up to 20 rows of an entity and an
 optional label (blank uses the entity's friendly name, cut to 32 characters). The mark's severity comes from the
 entity's state: a binary sensor that is `on` is a warning, or critical for the `problem`, `safety`, `smoke`, `gas`,
-`carbon_monoxide`, `moisture` and `tamper` device classes; `off` is success. An entity that is unavailable, unknown
-or gone is a warning, so a door sensor with a flat battery doesn't read as closed. Any other domain is info.
+`carbon_monoxide`, `moisture` and `tamper` device classes; `off` is success. The `connectivity` class is the other
+way round (a ping sensor that answers is `on`): `on` is success, `off` a warning. An entity that is unavailable,
+unknown or gone is a warning, so a door sensor with a flat battery doesn't read as closed. Any other domain is info.
 
 The rows keep their order, and a change of any one entity sends the whole list again. Leave Label and Severity
 empty and the widget fills them from the checks: the worst check's severity and a count such as

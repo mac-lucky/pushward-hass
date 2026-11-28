@@ -889,6 +889,8 @@ _STATUS_HEADLINES = {"all_ok": "All {total} OK", "attention": "{count} of {total
 def _check_severity(state: State | None) -> str:
     """binary_sensor: off is success, on a warning (critical for a hazard class); anything else is info.
 
+    connectivity is inverted: on (connected) is success, off a warning.
+
     Unavailable, unknown or gone is a warning on every domain: a door sensor that
     stopped reporting must not read as closed.
     """
@@ -897,9 +899,10 @@ def _check_severity(state: State | None) -> str:
     assert state is not None
     if state.domain != "binary_sensor":
         return "info"
-    if state.state == "off":
+    device_class = state.attributes.get("device_class")
+    if (state.state == "on") == (device_class == "connectivity"):
         return "success"
-    return "critical" if state.attributes.get("device_class") in _CRITICAL_CHECK_CLASSES else "warning"
+    return "critical" if device_class in _CRITICAL_CHECK_CLASSES else "warning"
 
 
 def _status_checks(hass: HomeAssistant, config: dict) -> list[dict]:

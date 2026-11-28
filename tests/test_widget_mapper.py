@@ -1514,6 +1514,22 @@ def test_status_check_severity_by_domain_and_device_class():
     assert_valid_widget_content(content, WIDGET_TEMPLATE_STATUS)
 
 
+def test_status_check_connectivity_on_is_success():
+    """A ping sensor that answers (connectivity on) is healthy; one that went off is the warning."""
+    hass = _make_hass(
+        {
+            "binary_sensor.nas": make_mock_state("on", {"device_class": "connectivity"}, "binary_sensor.nas"),
+            "binary_sensor.router": make_mock_state("off", {"device_class": "connectivity"}, "binary_sensor.router"),
+        }
+    )
+    rows = [{CONF_ENTITY_ID: "binary_sensor.nas", CONF_LABEL: "NAS"}, {CONF_ENTITY_ID: "binary_sensor.router"}]
+
+    content = map_widget_content(hass, _status_config(rows, **{CONF_ENTITY_ID: "binary_sensor.nas"}))
+
+    assert [c["severity"] for c in content["checks"]] == ["success", "warning"]
+    assert content["label"] == "1 of 2 need attention"
+
+
 def test_status_checks_capped_at_20():
     rows = [{CONF_ENTITY_ID: f"binary_sensor.window_{i}"} for i in range(WIDGET_MAX_CHECKS + 5)]
     states = {r[CONF_ENTITY_ID]: make_mock_state("off", {}, r[CONF_ENTITY_ID]) for r in rows}
