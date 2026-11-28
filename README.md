@@ -527,10 +527,11 @@ warning otherwise (`unlocked`, `open`, `opening`). An entity that is unavailable
 sensor with a flat battery doesn't read as closed. Any other domain is info.
 
 While Home Assistant starts, a status widget with checks sends nothing; it goes out once Home Assistant has
-started. A check whose entity is not there yet (no state, or only the `restored` placeholder Home Assistant shows
-until the entity's integration adds it) is left out of the marks and the count until it arrives, so a restart or an
-integration that loads late never reads as "3 of 3 need attention". An integration that fails to load or is
-unloaded leaves the same placeholder, so its checks are left out too rather than counted as warnings.
+started. For the first 5 minutes after that, a check whose entity is not there yet (no state, or only the
+`restored` placeholder Home Assistant shows until the entity's integration adds it) is left out of the marks and the
+count, so a restart or an integration that loads a little late never reads as "3 of 3 need attention". After the 5
+minutes it is a warning like any unavailable entity, so an integration that failed to load, such as a dead Zigbee
+coordinator, shows up: the widget sends once more when the window ends, and only if that changed anything.
 
 The rows keep their order, and a change of any one entity sends the whole list again. Each change of a listed
 entity that changes the widget is one widget update, and the free plan has a monthly widget update limit (the

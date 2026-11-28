@@ -29,6 +29,7 @@ from homeassistant.core import CoreState, Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import (
+    async_call_later,
     async_track_state_change_event,
     async_track_time_change,
     async_track_time_interval,
@@ -99,6 +100,9 @@ _WIDGET_STORAGE_VERSION = 1
 # Floor on the heartbeat tick. A stale_after at the 60 s minimum would otherwise
 # ask for a push every 30 s, which is already more than the quota is worth.
 _HEARTBEAT_MIN_INTERVAL = 30
+# Seconds after Home Assistant has started in which a status check whose entity is not
+# added yet is left out; after them it is a warning, so an integration that never loads shows.
+STATUS_CHECK_GRACE = 300
 
 
 def _widget_storage_key(entry_id: str) -> str:
@@ -310,6 +314,9 @@ class WidgetManager:
         self._failed_slugs: set[str] = set()
         self._unsub_quota: Callable[[], None] | None = None
         self._unsub_started: Callable[[], None] | None = None
+        self._unsub_grace: Callable[[], None] | None = None
+        # monotonic() end of the status check grace window; None outside it.
+        self._grace_end: float | None = None
         # Cache entries of widgets no subentry owns whose server delete has not landed yet.
         self._leftover: dict[str, dict] = {}
 
@@ -326,6 +333,10 @@ class WidgetManager:
         if self._unsub_started is None and self._hass.state is not CoreState.running:
             # A status widget with checks renders nothing while Home Assistant starts.
             self._unsub_started = async_at_started(self._hass, self._on_ha_started)
+        elif self._grace_end is not None:
+            # A reload inside the window keeps it, and the re-render at its end.
+            left = max(0.0, self._grace_end - time.monotonic())
+            self._unsub_grace = async_call_later(self._hass, left, self._on_grace_over)
 
         pending: list[TrackedWidget] = []
         for cfg in self._widgets:
@@ -384,6 +395,9 @@ class WidgetManager:
         if self._unsub_started is not None:
             self._unsub_started()
             self._unsub_started = None
+        if self._unsub_grace is not None:
+            self._unsub_grace()
+            self._unsub_grace = None
         cancelled: list[asyncio.Task] = []
         for tracked in self._tracked.values():
             self._detach(tracked)
@@ -419,8 +433,21 @@ class WidgetManager:
 
     @callback
     def _on_ha_started(self, _hass: HomeAssistant) -> None:
-        """Send the status widgets whose checks held them back during startup."""
+        """Send the status widgets whose checks held them back during startup, and open the grace window."""
         self._unsub_started = None
+        self._grace_end = time.monotonic() + STATUS_CHECK_GRACE
+        self._unsub_grace = async_call_later(self._hass, STATUS_CHECK_GRACE, self._on_grace_over)
+        self._schedule_checks()
+
+    @callback
+    def _on_grace_over(self, _now: Any) -> None:
+        """Count the checks still not added as warnings; an unchanged frame sends nothing."""
+        self._unsub_grace = None
+        self._grace_end = None
+        self._schedule_checks()
+
+    @callback
+    def _schedule_checks(self) -> None:
         for tracked in self._tracked.values():
             if _check_entity_ids(tracked.config):
                 self._schedule_update(tracked)
@@ -670,6 +697,7 @@ class WidgetManager:
             points=self._sample_points(tracked),
             cells=await self._heatmap_cells(tracked),
             headlines=await async_status_headlines(self._hass, cfg),
+            checks_grace=self._grace_end is not None,
         )
 
         if content is None:
@@ -704,6 +732,7 @@ class WidgetManager:
             points=self._sample_points(tracked),
             cells=await self._heatmap_cells(tracked),
             headlines=await async_status_headlines(self._hass, cfg),
+            checks_grace=self._grace_end is not None,
         )
         if content is None:
             return

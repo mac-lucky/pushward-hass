@@ -63,6 +63,7 @@ from custom_components.pushward.quota import quota_released_signal
 from custom_components.pushward.recorder_history import async_daily_values
 from custom_components.pushward.widget_manager import (
     _GROUP_ROW_SOURCES,
+    STATUS_CHECK_GRACE,
     WidgetManager,
     _entity_ids_for_widget,
     _merge_patch,
@@ -1351,9 +1352,8 @@ async def test_status_check_change_resends_the_full_list(hass: HomeAssistant) ->
     await manager.async_stop()
 
 
-async def test_status_checks_send_no_false_warning_at_a_restart(hass: HomeAssistant) -> None:
-    """Entities added late or only restored as placeholders hold the widget back until start, then are left out."""
-    api = _mock_api()
+async def _restart_with_late_entities(hass: HomeAssistant, api: AsyncMock) -> WidgetManager:
+    """Boot a three-door status widget: one door loaded, the others only restored placeholders at start."""
     hass.set_state(CoreState.not_running)
     hass.states.async_set(_DOORS[0], "off", {"device_class": "door", "friendly_name": "front_door"})
     config = make_widget_config(
@@ -1378,21 +1378,57 @@ async def test_status_checks_send_no_false_warning_at_a_restart(hass: HomeAssist
     hass.set_state(CoreState.running)
     hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
     await hass.async_block_till_done()
+    # Inside the grace window the placeholder is left out.
     assert api.create_widget.await_count == 1
     created = api.create_widget.call_args.kwargs["content"]
     assert (created["label"], created["severity"]) == ("All 2 OK", "success")
+    return manager
 
-    # The late integration adds the window: still all OK, never a warning on the way.
+
+async def _end_grace_window(hass: HomeAssistant) -> None:
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=STATUS_CHECK_GRACE + 1))
+    await hass.async_block_till_done()
+
+
+async def test_status_checks_send_no_false_warning_at_a_restart(hass: HomeAssistant) -> None:
+    """A late integration inside the grace window never sends a warning; the window's end sends nothing new."""
+    api = _mock_api()
+    manager = await _restart_with_late_entities(hass, api)
+
     hass.states.async_set(_DOORS[2], "off", {"device_class": "window", "friendly_name": "kitchen_window"})
     await hass.async_block_till_done()
     assert api.patch_widget.await_count == 1
     assert api.patch_widget.call_args.args[1]["content"]["label"] == "All 3 OK"
 
-    # A sensor that stops reporting after start is a warning.
+    await _end_grace_window(hass)
+    assert api.patch_widget.await_count == 1
+    sent = [api.create_widget.call_args.kwargs["content"], api.patch_widget.call_args.args[1]["content"]]
+    assert {content["severity"] for content in sent} == {"success"}
+
+    # A sensor that stops reporting is a warning, inside the window or after it.
     hass.states.async_set(_DOORS[2], STATE_UNAVAILABLE, {"friendly_name": "kitchen_window"})
     await hass.async_block_till_done()
     content = api.patch_widget.call_args.args[1]["content"]
     assert (content["label"], content["severity"]) == ("1 of 3 need attention", "warning")
+
+    await manager.async_stop()
+
+
+async def test_status_check_still_a_placeholder_after_the_grace_window_is_a_warning(hass: HomeAssistant) -> None:
+    """An integration that never loads shows up once the window ends, with one PATCH and no re-send after."""
+    api = _mock_api()
+    manager = await _restart_with_late_entities(hass, api)
+    assert api.patch_widget.await_count == 0
+
+    await _end_grace_window(hass)
+    assert api.patch_widget.await_count == 1
+    content = api.patch_widget.call_args.args[1]["content"]
+    assert content["checks"][2] == {"label": _DOORS[2], "severity": "warning"}
+    assert (content["label"], content["severity"]) == ("1 of 3 need attention", "warning")
+
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=2 * STATUS_CHECK_GRACE))
+    await hass.async_block_till_done()
+    assert api.patch_widget.await_count == 1
 
     await manager.async_stop()
 

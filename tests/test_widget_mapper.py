@@ -1486,7 +1486,7 @@ def test_status_checks_all_closed_reads_all_ok():
 
 
 def test_status_check_severity_by_domain_and_device_class():
-    """A hazard class on is critical, unknown a warning, other domains info; an entity with no state is left out."""
+    """A hazard class on is critical, other domains are info, a missing entity is a warning labelled by its id."""
     hass = _make_hass(
         {
             "binary_sensor.leak": make_mock_state("on", {"device_class": "moisture"}, "binary_sensor.leak"),
@@ -1510,8 +1510,9 @@ def test_status_check_severity_by_domain_and_device_class():
         {"label": "Smoke", "severity": "success"},
         {"label": "Hall", "severity": "warning"},
         {"label": "Power", "severity": "info"},
+        {"label": "binary_sensor.removed", "severity": "warning"},
     ]
-    assert (content["severity"], content["label"]) == ("critical", "2 of 4 need attention")
+    assert (content["severity"], content["label"]) == ("critical", "3 of 5 need attention")
     assert_valid_widget_content(content, WIDGET_TEMPLATE_STATUS)
 
 
@@ -1546,8 +1547,8 @@ def test_status_checks_wait_for_home_assistant_to_start():
     assert map_widget_content(hass, _status_config([])) == {"icon": "mdi:door"}
 
 
-def test_status_checks_leave_out_a_pending_entity():
-    """No state yet, or the registry's restored placeholder, is not counted; a real unavailable is a warning."""
+def test_status_checks_leave_out_a_pending_entity_inside_the_grace_window():
+    """No state yet, or the registry's restored placeholder, is left out in the window and a warning after it."""
     states = {
         "binary_sensor.front_door": make_mock_state("off", {"device_class": "door"}, "binary_sensor.front_door"),
         "binary_sensor.back_door": make_mock_state(
@@ -1556,9 +1557,9 @@ def test_status_checks_leave_out_a_pending_entity():
         "binary_sensor.window": make_mock_state("unavailable", {"friendly_name": "Window"}, "binary_sensor.window"),
     }
     rows = [{CONF_ENTITY_ID: eid} for eid in (*states, "binary_sensor.not_added_yet")]
+    hass = _make_hass(states)
 
-    content = map_widget_content(_make_hass(states), _status_config(rows))
-
+    content = map_widget_content(hass, _status_config(rows), checks_grace=True)
     assert content["checks"] == [
         {"label": "binary_sensor.front_door", "severity": "success"},
         {"label": "Window", "severity": "warning"},
@@ -1566,8 +1567,14 @@ def test_status_checks_leave_out_a_pending_entity():
     assert content["label"] == "1 of 2 need attention"
     assert_valid_widget_content(content, WIDGET_TEMPLATE_STATUS)
 
-    del states["binary_sensor.front_door"], states["binary_sensor.window"]
-    assert map_widget_content(_make_hass(states), _status_config(rows)) is None
+    content = map_widget_content(hass, _status_config(rows))
+    assert [c["severity"] for c in content["checks"]] == ["success", "warning", "warning", "warning"]
+    assert content["checks"][1]["label"] == "Back Door"
+    assert content["label"] == "3 of 4 need attention"
+    assert_valid_widget_content(content, WIDGET_TEMPLATE_STATUS)
+
+    only_pending = {"binary_sensor.back_door": states["binary_sensor.back_door"]}
+    assert map_widget_content(_make_hass(only_pending), _status_config(rows), checks_grace=True) is None
 
 
 def test_status_check_connectivity_on_is_success():

@@ -319,6 +319,7 @@ def map_widget_content(
     points: list[float] | None = None,
     cells: list[float | None] | None = None,
     headlines: dict[str, str] | None = None,
+    checks_grace: bool = False,
 ) -> dict | None:
     """Render a WidgetContent dict from HA state + widget config.
 
@@ -327,9 +328,11 @@ def map_widget_content(
     whether to skip the request entirely or send a placeholder. ``points``
     (trend) and ``cells`` (heatmap) are read from the recorder by the manager,
     ``headlines`` (a status widget's checks) by async_status_headlines.
+    ``checks_grace``: the manager's window after start in which a check whose
+    entity is not added yet is left out instead of counted as a warning.
     """
     template = config.get(CONF_WIDGET_TEMPLATE)
-    content = _render_content(hass, config, prev_value, registry_icon, points, cells, headlines)
+    content = _render_content(hass, config, prev_value, registry_icon, points, cells, headlines, checks_grace)
     if content is None:
         return None
     # Only set values ride along. A value the server does not take (a hand-edited
@@ -363,6 +366,7 @@ def _render_content(
     points: list[float] | None,
     cells: list[float | None] | None,
     headlines: dict[str, str] | None,
+    checks_grace: bool,
 ) -> dict | None:
     template = config.get(CONF_WIDGET_TEMPLATE)
     if not template:
@@ -379,7 +383,7 @@ def _render_content(
     if _is_unavailable(state):
         if template == WIDGET_TEMPLATE_STATUS:
             # status template can render without a numeric value — emit minimal content.
-            return _apply_checks(hass, config, _map_status_static(config), headlines)
+            return _apply_checks(hass, config, _map_status_static(config), headlines, checks_grace)
         if template != WIDGET_TEMPLATE_HEATMAP:
             return None
         # heatmap cells are statistics, not the live state, so an inverter that is
@@ -448,7 +452,7 @@ def _render_content(
         severity = str(config.get(CONF_SEVERITY, "") or "")
         if severity:
             content["severity"] = severity
-        return _apply_checks(hass, config, content, headlines)
+        return _apply_checks(hass, config, content, headlines, checks_grace)
 
     _LOGGER.debug("Unknown widget template %r", template)
     return None
@@ -942,7 +946,9 @@ def _status_checks(hass: HomeAssistant, config: dict) -> list[dict]:
     return checks
 
 
-def _apply_checks(hass: HomeAssistant, config: dict, content: dict, headlines: dict[str, str] | None) -> dict | None:
+def _apply_checks(
+    hass: HomeAssistant, config: dict, content: dict, headlines: dict[str, str] | None, checks_grace: bool
+) -> dict | None:
     """Add the checks, and a headline from them where the user set none.
 
     Apps before 1.34.0 (Android 1.8.0) draw only the label and severity, so
@@ -950,17 +956,21 @@ def _apply_checks(hass: HomeAssistant, config: dict, content: dict, headlines: d
     check. An empty list sends no checks key at all.
 
     None until Home Assistant has started (the manager renders again then): at boot
-    most entities are not added yet. After that a pending check is left out, so a
-    late integration never counts as a warning; None when every check is pending.
+    most entities are not added yet. Inside checks_grace a pending check is left
+    out, so a late integration never counts as a warning (None when every check
+    is pending); after it, a pending check is a warning like any unavailable one.
     """
     checks = _status_checks(hass, config)
     if not checks:
         return content
     if hass.state is not CoreState.running:
         return None
-    checks = [check for check in checks if check["severity"] is not None]
-    if not checks:
-        return None
+    if checks_grace:
+        checks = [check for check in checks if check["severity"] is not None]
+        if not checks:
+            return None
+    for check in checks:
+        check["severity"] = check["severity"] or "warning"
     content["checks"] = checks
     if "severity" not in content:
         content["severity"] = max((c["severity"] for c in checks), key=_SEVERITY_RANK.__getitem__)
