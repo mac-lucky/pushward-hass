@@ -1130,6 +1130,11 @@ implied by the action name; you no longer pass a `template` field.
 > "3 of 5" count itself. Once every row is `done` it ends the activity a few seconds later, unless
 > `auto_end` is `false`; a failed row never counts as done.
 >
+> An ended queue works like an ended checklist: a call with `state: ongoing` starts a new run, with a new
+> start alert on every device. An automation that keeps re-sending the rows (on every state change of the
+> washer, say) therefore brings back a queue the server just ended. Stop sending once every row is done, or
+> send `auto_end: false` and end the activity yourself.
+>
 > ```yaml
 > - action: pushward.update_activity_queue
 >   data:
