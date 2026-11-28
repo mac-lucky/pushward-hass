@@ -2176,7 +2176,7 @@ update_activity_code:
       selector:
         text:
     qr:
-      example: "P|48600100200|482913"
+      example: "P|00000000000|482913"
       selector:
         text:
     end_date:

@@ -3938,7 +3938,7 @@ async def test_update_activity_code_sends_exact_patch(hass: HomeAssistant) -> No
             "slug": "inpost-pickup",
             "state": "ongoing",
             "code": "482 913",
-            "qr": "P|48600100200|482913",
+            "qr": "P|00000000000|482913",
             "end_date": end_date,
             "subtitle": "Parcel locker WAW123M",
             "icon": "shippingbox.fill",
@@ -3951,7 +3951,7 @@ async def test_update_activity_code_sends_exact_patch(hass: HomeAssistant) -> No
     content = {
         "template": "code",
         "code": "482 913",
-        "qr": "P|48600100200|482913",
+        "qr": "P|00000000000|482913",
         "end_date": end_date,
         "subtitle": "Parcel locker WAW123M",
         "icon": "shippingbox.fill",

@@ -212,7 +212,7 @@ def valid_code() -> dict:
     return {
         "template": "code",
         "code": "482 913",
-        "qr": "P|48600100200|482913",
+        "qr": "P|00000000000|482913",
         "end_date": int(time.time()) + 48 * 3600,
         "sensitive": False,
         "subtitle": "Parcel locker WAW123M",
