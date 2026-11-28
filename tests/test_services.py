@@ -4000,6 +4000,21 @@ async def test_update_activity_code_sends_a_null_to_drop_a_stored_value(hass: Ho
     assert_valid_activity_content(content, where="update_activity_code")
 
 
+async def test_update_activity_code_names_the_type_of_a_bad_end_date(hass: HomeAssistant) -> None:
+    """A deadline that is no number reports the int it expects, not the null it also takes."""
+    api = _mock_api()
+    await _setup_entry(hass, api)
+
+    with pytest.raises(vol.Invalid, match="expected int"):
+        await hass.services.async_call(
+            DOMAIN,
+            "update_activity_code",
+            {"slug": "x", "state": "ongoing", "code": "1", "end_date": "soon"},
+            blocking=True,
+        )
+    api.update_activity.assert_not_awaited()
+
+
 async def test_update_activity_code_takes_a_numeric_code_as_text(hass: HomeAssistant) -> None:
     """YAML (or a template) hands a numeric code over as an int; it goes out as the string."""
     api = _mock_api()

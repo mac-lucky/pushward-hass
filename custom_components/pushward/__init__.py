@@ -746,9 +746,9 @@ _CODE_TEMPLATE_FIELDS = {
     vol.Required("code"): vol.All(cv.string, vol.Length(min=1, max=CODE_MAX), _one_line_code),
     # qr and end_date stay stored when a later call leaves them out (the next code
     # would show the last QR, or end within seconds on a passed deadline); None goes
-    # out as JSON null and drops them. The string branch first keeps its error message.
+    # out as JSON null and drops them. The value branch first keeps its error message.
     vol.Optional("qr"): vol.Any(vol.All(cv.string, _qr_payload), None),
-    vol.Optional("end_date"): vol.Any(None, vol.Coerce(int)),
+    vol.Optional("end_date"): vol.Any(vol.Coerce(int), None),
     vol.Optional("sensitive"): cv.boolean,
 }
 
