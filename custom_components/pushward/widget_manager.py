@@ -211,6 +211,16 @@ def _check_entity_ids(config: dict) -> list[str]:
     return [row[CONF_ENTITY_ID] for row in rows if isinstance(row, dict) and row.get(CONF_ENTITY_ID)]
 
 
+def _dropout_entity_ids(config: dict) -> set[str]:
+    """Entities whose drop to unavailable changes the render: a check turns into a warning, a row's bar goes."""
+    ids = set(_check_entity_ids(config))
+    if config.get(CONF_WIDGET_TEMPLATE) == WIDGET_TEMPLATE_STAT_LIST:
+        for row in config.get(CONF_STAT_ROWS) or []:
+            if isinstance(row, dict) and row.get(CONF_PROGRESS_ENTITY):
+                ids.add(row[CONF_PROGRESS_ENTITY])
+    return ids
+
+
 def _stale_after(config: dict) -> int | None:
     """Read the configured stale_after, clamped to the server's bounds."""
     raw = config.get(CONF_WIDGET_STALE_AFTER)
@@ -321,7 +331,10 @@ class WidgetManager:
             tracked = TrackedWidget(config=cfg)
             cached = persisted.get(slug) or {}
             tracked.last_content = cached.get("content")
-            tracked.created = bool(cached.get("created"))
+            # A PATCH never carries the template, so a widget whose template moved since
+            # its create must be POSTed again. A cache from before the key: unchanged.
+            template = cfg.get(CONF_WIDGET_TEMPLATE)
+            tracked.created = bool(cached.get("created")) and cached.get("template", template) == template
             tracked.registry_icon = self._lookup_registry_icon(cfg)
             self._restore_points(tracked, cached.get("points"))
             self._tracked[slug] = tracked
@@ -533,9 +546,8 @@ class WidgetManager:
         if tracked is None:
             return
         new_state = event.data.get("new_state")
-        # A check turns into a warning when its entity drops out, so that is news to send.
         dropped = new_state is None or new_state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN)
-        if dropped and event.data.get("entity_id") not in _check_entity_ids(tracked.config):
+        if dropped and event.data.get("entity_id") not in _dropout_entity_ids(tracked.config):
             return
         self._schedule_update(tracked)
 
@@ -863,7 +875,11 @@ class WidgetManager:
 
     @staticmethod
     def _serialize_widget(tracked: TrackedWidget) -> dict:
-        entry: dict = {"content": tracked.last_content, "created": tracked.created}
+        entry: dict = {
+            "content": tracked.last_content,
+            "created": tracked.created,
+            "template": tracked.config.get(CONF_WIDGET_TEMPLATE),
+        }
         if tracked.points_buffer:
             # A trend restarting with an empty buffer would push a flat two-point
             # line until it re-accumulates, so the sparkline survives a restart.

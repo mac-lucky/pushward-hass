@@ -1351,6 +1351,28 @@ async def test_status_check_change_resends_the_full_list(hass: HomeAssistant) ->
     await manager.async_stop()
 
 
+async def test_stat_row_progress_entity_going_unavailable_drops_the_bar(hass: HomeAssistant) -> None:
+    api = _mock_api()
+    hass.states.async_set("sensor.step", "Printing")
+    hass.states.async_set("sensor.encode", "95", {"unit_of_measurement": "%"})
+    config = make_widget_config(
+        **{
+            CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_STAT_LIST,
+            CONF_STAT_ROWS: [{"label": "Print", "entity_id": "sensor.step", "progress_entity": "sensor.encode"}],
+        }
+    )
+    manager = WidgetManager(hass, api, [config], make_mock_entry())
+    await manager.async_start()
+    assert api.create_widget.call_args.kwargs["content"]["stat_rows"][0]["progress"] == 0.95
+
+    hass.states.async_set("sensor.encode", STATE_UNAVAILABLE)
+    await hass.async_block_till_done()
+    api.patch_widget.assert_awaited_once()
+    assert "progress" not in api.patch_widget.call_args.args[1]["content"]["stat_rows"][0]
+
+    await manager.async_stop()
+
+
 async def test_template_move_off_progress_drops_segments(hass: HomeAssistant) -> None:
     """segments goes out only on progress/gauge; after a move the reload's POST replaces the content without it."""
     api = _mock_api()
@@ -1366,6 +1388,30 @@ async def test_template_move_off_progress_drops_segments(hass: HomeAssistant) ->
     assert "segments" not in moved["content"]
     # A PATCH whose frame lacks it nulls it, as the server asks of a template move.
     assert _merge_patch(moved["content"], {"value": 0.4, "segments": 5})["segments"] is None
+
+    await manager.async_stop()
+
+
+async def test_template_move_deferred_by_an_unknown_state_posts_on_the_first_render(hass: HomeAssistant) -> None:
+    """A PATCH never carries the template, so the server would keep the old one and refuse segments."""
+    api = _mock_api()
+    hass.states.async_set("sensor.users", "42")
+    manager = WidgetManager(hass, api, [make_widget_config()], make_mock_entry())
+    await manager.async_start()
+    assert api.create_widget.call_args.kwargs["template"] == WIDGET_TEMPLATE_VALUE
+
+    hass.states.async_set("sensor.users", "unknown")
+    await hass.async_block_till_done()
+    progress = make_widget_config(**{CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_PROGRESS, CONF_WIDGET_SEGMENTS: 5})
+    await manager.async_reload([progress])
+    assert api.create_widget.await_count == 1  # nothing to draw yet
+
+    hass.states.async_set("sensor.users", "0.4")
+    await hass.async_block_till_done()
+    api.patch_widget.assert_not_awaited()
+    assert api.create_widget.await_count == 2
+    moved = api.create_widget.call_args.kwargs
+    assert (moved["template"], moved["content"]["segments"]) == (WIDGET_TEMPLATE_PROGRESS, 5)
 
     await manager.async_stop()
 
