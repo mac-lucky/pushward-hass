@@ -1725,7 +1725,7 @@
         },
         "qr": {
           "name": "QR-Code",
-          "description": "Optionaler Text, den das Telefon auf dem Sperrbildschirm als QR-Code neben dem Code zeichnet, höchstens 84 Byte. Android zeigt ihn in der App."
+          "description": "Optionaler Text, den das Telefon auf dem Sperrbildschirm als QR-Code neben dem Code zeichnet, höchstens 84 Byte. Android zeigt ihn in der App. Er bleibt für spätere Aufrufe desselben Slugs gespeichert; qr: null in YAML entfernt ihn."
         },
         "end_date": {
           "name": "Enddatum",

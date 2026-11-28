@@ -1725,7 +1725,7 @@
         },
         "qr": {
           "name": "QR Code",
-          "description": "Texto opcional que o celular desenha como QR code ao lado do código na tela de bloqueio, no máximo 84 bytes. O Android mostra no app."
+          "description": "Texto opcional que o celular desenha como QR code ao lado do código na tela de bloqueio, no máximo 84 bytes. O Android mostra no app. Ele continua salvo nas próximas chamadas do mesmo slug; qr: null no YAML o remove."
         },
         "end_date": {
           "name": "Data de Término",

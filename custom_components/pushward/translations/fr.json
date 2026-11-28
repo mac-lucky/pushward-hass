@@ -1725,7 +1725,7 @@
         },
         "qr": {
           "name": "QR code",
-          "description": "Texte facultatif que le téléphone dessine en QR code à côté du code sur l'écran verrouillé, 84 octets au plus. Android l'affiche dans l'app."
+          "description": "Texte facultatif que le téléphone dessine en QR code à côté du code sur l'écran verrouillé, 84 octets au plus. Android l'affiche dans l'app. Il reste enregistré pour les appels suivants du même slug. qr: null en YAML le supprime."
         },
         "end_date": {
           "name": "Date de fin",

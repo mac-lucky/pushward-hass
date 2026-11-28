@@ -1725,7 +1725,7 @@
         },
         "qr": {
           "name": "Kode QR",
-          "description": "Teks opsional yang digambar ponsel sebagai kode QR di samping kode pada layar kunci, paling banyak 84 byte. Android menampilkannya di aplikasi."
+          "description": "Teks opsional yang digambar ponsel sebagai kode QR di samping kode pada layar kunci, paling banyak 84 byte. Android menampilkannya di aplikasi. Nilainya tetap tersimpan untuk panggilan berikutnya dengan slug yang sama; qr: null di YAML menghapusnya."
         },
         "end_date": {
           "name": "Tanggal Akhir",

@@ -1725,7 +1725,7 @@
         },
         "qr": {
           "name": "QR-code",
-          "description": "Optionele tekst die de telefoon als QR-code naast de code op het vergrendelscherm tekent, maximaal 84 bytes. Android toont hem in de app."
+          "description": "Optionele tekst die de telefoon als QR-code naast de code op het vergrendelscherm tekent, maximaal 84 bytes. Android toont hem in de app. Hij blijft bewaard voor latere aanroepen van dezelfde slug; qr: null in YAML haalt hem weg."
         },
         "end_date": {
           "name": "Einddatum",

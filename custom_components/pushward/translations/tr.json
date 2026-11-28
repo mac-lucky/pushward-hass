@@ -1725,7 +1725,7 @@
         },
         "qr": {
           "name": "QR Kod",
-          "description": "Telefonun kilit ekranında kodun yanına QR kod olarak çizdiği isteğe bağlı metin, en fazla 84 bayt. Android bunu uygulamada gösterir."
+          "description": "Telefonun kilit ekranında kodun yanına QR kod olarak çizdiği isteğe bağlı metin, en fazla 84 bayt. Android bunu uygulamada gösterir. Aynı slug'a yapılan sonraki çağrılarda da kalır; YAML'da qr: null onu kaldırır."
         },
         "end_date": {
           "name": "Bitiş Tarihi",

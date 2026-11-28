@@ -1725,7 +1725,7 @@
         },
         "qr": {
           "name": "Cod QR",
-          "description": "Text opțional pe care telefonul îl desenează ca cod QR lângă cod pe ecranul de blocare, cel mult 84 de octeți. Android îl arată în aplicație."
+          "description": "Text opțional pe care telefonul îl desenează ca cod QR lângă cod pe ecranul de blocare, cel mult 84 de octeți. Android îl arată în aplicație. Rămâne salvat și la apelurile următoare ale aceluiași slug; qr: null în YAML îl elimină."
         },
         "end_date": {
           "name": "Dată de încheiere",

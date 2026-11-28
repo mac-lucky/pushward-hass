@@ -1725,7 +1725,7 @@
         },
         "qr": {
           "name": "QR code",
-          "description": "Testo facoltativo che il telefono disegna come QR code accanto al codice nella schermata di blocco, al massimo 84 byte. Android lo mostra nell'app."
+          "description": "Testo facoltativo che il telefono disegna come QR code accanto al codice nella schermata di blocco, al massimo 84 byte. Android lo mostra nell'app. Resta salvato anche per le chiamate successive dello stesso slug; qr: null in YAML lo rimuove."
         },
         "end_date": {
           "name": "Data di fine",

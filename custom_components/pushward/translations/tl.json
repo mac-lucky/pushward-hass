@@ -1725,7 +1725,7 @@
         },
         "qr": {
           "name": "QR Code",
-          "description": "Opsyonal na text na iginuguhit ng telepono bilang QR code sa tabi ng code sa Lock Screen, hanggang 84 byte. Ipinapakita ito ng Android sa app."
+          "description": "Opsyonal na text na iginuguhit ng telepono bilang QR code sa tabi ng code sa Lock Screen, hanggang 84 byte. Ipinapakita ito ng Android sa app. Nananatili ito sa mga susunod na tawag sa parehong slug; inaalis ito ng qr: null sa YAML."
         },
         "end_date": {
           "name": "Petsa ng Pagtatapos",

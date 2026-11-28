@@ -744,9 +744,10 @@ def _qr_payload(value: str) -> str:
 _CODE_TEMPLATE_FIELDS = {
     # cv.string: YAML hands a numeric code over as an int.
     vol.Required("code"): vol.All(cv.string, vol.Length(min=1, max=CODE_MAX), _one_line_code),
-    vol.Optional("qr"): vol.All(cv.string, _qr_payload),
-    # end_date stays stored when a later call leaves it out, and a passed one
-    # ends the next code within seconds; None goes out as JSON null and drops it.
+    # qr and end_date stay stored when a later call leaves them out (the next code
+    # would show the last QR, or end within seconds on a passed deadline); None goes
+    # out as JSON null and drops them. The string branch first keeps its error message.
+    vol.Optional("qr"): vol.Any(vol.All(cv.string, _qr_payload), None),
     vol.Optional("end_date"): vol.Any(None, vol.Coerce(int)),
     vol.Optional("sensitive"): cv.boolean,
 }

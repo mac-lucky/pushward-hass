@@ -1725,7 +1725,7 @@
         },
         "qr": {
           "name": "QR Code",
-          "description": "Optional text the phone draws as a QR code beside the code on the Lock Screen, at most 84 bytes. Android shows it in the app."
+          "description": "Optional text the phone draws as a QR code beside the code on the Lock Screen, at most 84 bytes. Android shows it in the app. It stays stored for later calls to the same slug; qr: null in YAML removes it."
         },
         "end_date": {
           "name": "End Date",

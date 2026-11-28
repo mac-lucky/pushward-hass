@@ -1725,7 +1725,7 @@
         },
         "qr": {
           "name": "Mã QR",
-          "description": "Văn bản tùy chọn mà điện thoại vẽ thành mã QR cạnh mã trên màn hình khóa, tối đa 84 byte. Android hiển thị nó trong ứng dụng."
+          "description": "Văn bản tùy chọn mà điện thoại vẽ thành mã QR cạnh mã trên màn hình khóa, tối đa 84 byte. Android hiển thị nó trong ứng dụng. Giá trị vẫn được giữ cho các lần gọi tiếp theo của cùng slug; qr: null trong YAML sẽ xóa nó."
         },
         "end_date": {
           "name": "Ngày Kết Thúc",

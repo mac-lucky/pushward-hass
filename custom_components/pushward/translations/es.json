@@ -1725,7 +1725,7 @@
         },
         "qr": {
           "name": "Código QR",
-          "description": "Texto opcional que el teléfono dibuja como código QR junto al código en la pantalla de bloqueo, como máximo 84 bytes. Android lo muestra en la app."
+          "description": "Texto opcional que el teléfono dibuja como código QR junto al código en la pantalla de bloqueo, como máximo 84 bytes. Android lo muestra en la app. Se mantiene en las siguientes llamadas del mismo slug; qr: null en YAML lo quita."
         },
         "end_date": {
           "name": "Fecha de fin",

@@ -1725,7 +1725,7 @@
         },
         "qr": {
           "name": "Kod QR",
-          "description": "Opcjonalny tekst, który telefon rysuje jako kod QR obok kodu na ekranie blokady, najwyżej 84 bajty. Android pokazuje go w aplikacji."
+          "description": "Opcjonalny tekst, który telefon rysuje jako kod QR obok kodu na ekranie blokady, najwyżej 84 bajty. Android pokazuje go w aplikacji. Zostaje zapisany przy kolejnych wywołaniach tego samego sluga; qr: null w YAML go usuwa."
         },
         "end_date": {
           "name": "Data zakończenia",

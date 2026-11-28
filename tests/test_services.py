@@ -3980,20 +3980,22 @@ async def test_update_activity_code_sends_sensitive_only_when_given(hass: HomeAs
         assert_valid_activity_content(content, where="update_activity_code")
 
 
-async def test_update_activity_code_sends_a_null_end_date(hass: HomeAssistant) -> None:
-    """The merge keeps a stored end_date when a call leaves it out, and a passed one
-    would end the new code at once; end_date: None goes out as null to drop it."""
+@pytest.mark.parametrize("field", ["end_date", "qr"])
+async def test_update_activity_code_sends_a_null_to_drop_a_stored_value(hass: HomeAssistant, field: str) -> None:
+    """The merge keeps a stored end_date or qr when a call leaves it out, so the next
+    code would inherit the last deadline or QR; None (also what a template renders for
+    a missing attribute) goes out as null to drop it."""
     api = _mock_api()
     await _setup_entry(hass, api)
 
     await hass.services.async_call(
         DOMAIN,
         "update_activity_code",
-        {"slug": "gate-code", "state": "ongoing", "code": "4711", "end_date": None},
+        {"slug": "gate-code", "state": "ongoing", "code": "4711", field: None},
         blocking=True,
     )
 
-    content = {"template": "code", "code": "4711", "end_date": None}
+    content = {"template": "code", "code": "4711", field: None}
     _assert_patch(api, "gate-code", content)
     assert_valid_activity_content(content, where="update_activity_code")
 
