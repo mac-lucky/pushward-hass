@@ -1721,7 +1721,7 @@
         },
         "code": {
           "name": "Kod",
-          "description": "Kod, w jednej linii dokładnie tak, jak wysłany, ze spacjami i myślnikami. 1-16 znaków, bez łamania linii."
+          "description": "Kod, w jednej linii dokładnie tak, jak wysłany, ze spacjami i myślnikami. 1-16 znaków, bez łamania linii. W YAML ujmij go w cudzysłów: bez niego 012345 jest czytane jako liczba ósemkowa i wysyłane jako 5349."
         },
         "qr": {
           "name": "Kod QR",
@@ -2780,7 +2780,7 @@
             "min_value": "Wartość minimalna zakresu wskaźnika.",
             "max_value": "Wartość maksymalna zakresu wskaźnika.",
             "severity": "Istotność statusu (info, warning, critical, success).",
-            "status_checks": "Do 20 wierszy, każdy jako jeden znacznik: encja i opcjonalna etykieta (w przeciwnym razie nazwa encji, maks. 32 znaki). Czujnik binarny w stanie on to ostrzeżenie (krytyczne dla czujników problemu, bezpieczeństwa, dymu, gazu, tlenku węgla, wilgoci i sabotażu), off oznacza OK, a niedostępny to ostrzeżenie; każda inna encja to informacja. Bez własnej etykiety lub poziomu istotności widżet pokazuje liczbę i najgorszą kontrolę, i tylko to rysują aplikacje starsze niż 1.34.0 (Android 1.8.0).",
+            "status_checks": "Do 20 wierszy, każdy jako jeden znacznik: encja i opcjonalna etykieta (w przeciwnym razie nazwa encji, maks. 32 znaki). Czujnik binarny w stanie on to ostrzeżenie (krytyczne dla czujników problemu, bezpieczeństwa, dymu, gazu, tlenku węgla, wilgoci i sabotażu), off oznacza OK; czujniki łączności (connectivity) działają odwrotnie: on oznacza OK, a off ostrzeżenie. Cover jest OK, gdy jest zamknięty, a lock, gdy jest zamknięty na klucz (zacięty to stan krytyczny), w innym razie to ostrzeżenie. Niedostępny to ostrzeżenie; każda inna encja to informacja. Bez własnej etykiety lub poziomu istotności widżet pokazuje liczbę i najgorszą kontrolę, i tylko to rysują aplikacje starsze niż 1.34.0 (Android 1.8.0).",
             "stat_rows": "Do 6 wierszy, każdy powiązany z osobną encją: etykieta, encja oraz opcjonalnie atrybut i jednostka. Nadal akceptowany jest ciąg rozdzielony przecinkami. Gęstość wierszy ustawisz w sekcji Styl albo dla każdego widżetu w aplikacji PushWard. Encja postępu wiersza (procent 0-100 lub ułamek 0,0-1,0) rysuje pod nim pasek.",
             "history_period": "Jak daleko wstecz wykres jest wypełniany z rejestratora przy starcie. 0 pomija wstępne wypełnienie, a wykres zapełnia się wraz ze zmianami encji.",
             "start_date_attribute": "Atrybut encji z początkiem okna. Opcjonalny; przy progress pasek dzięki niemu przesuwa się na urządzeniu między wysyłkami.",

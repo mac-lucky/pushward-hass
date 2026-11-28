@@ -1721,7 +1721,7 @@
         },
         "code": {
           "name": "Kod",
-          "description": "Kod, gönderildiği gibi tek satırda, boşluklar ve tireler dahil. 1-16 karakter, satır sonu yok."
+          "description": "Kod, gönderildiği gibi tek satırda, boşluklar ve tireler dahil. 1-16 karakter, satır sonu yok. YAML'de tırnak içine alın: tırnaksız 012345 sekizlik sayı olarak okunur ve 5349 olarak gönderilir."
         },
         "qr": {
           "name": "QR Kod",
@@ -2780,7 +2780,7 @@
             "min_value": "Gösterge aralığı için minimum değer.",
             "max_value": "Gösterge aralığı için maksimum değer.",
             "severity": "Durum önem derecesi (info, warning, critical, success).",
-            "status_checks": "En fazla 20 satır, her biri bir işaret: bir varlık ve isteğe bağlı bir etiket (yoksa varlığın adı, en fazla 32 karakter). on durumundaki ikili sensör bir uyarıdır (problem, güvenlik, duman, gaz, karbon monoksit, nem ve kurcalama sensörleri için kritik), off ise sorunsuz, kullanılamıyor ise uyarıdır; diğer her varlık bilgidir. Kendi etiketiniz veya önem dereceniz yoksa widget bir sayı ve en kötü denetimi gösterir; 1.34.0 (Android 1.8.0) öncesi uygulamalar yalnızca bunu çizer.",
+            "status_checks": "En fazla 20 satır, her biri bir işaret: bir varlık ve isteğe bağlı bir etiket (yoksa varlığın adı, en fazla 32 karakter). on durumundaki ikili sensör bir uyarıdır (problem, güvenlik, duman, gaz, karbon monoksit, nem ve kurcalama sensörleri için kritik), off ise sorunsuzdur; bağlantı (connectivity) sensörlerinde tersidir: on sorunsuz, off uyarıdır. Bir cover kapalıyken, bir lock kilitliyken sorunsuzdur (sıkışmış ise kritik), aksi halde uyarıdır. Kullanılamıyor ise uyarıdır; diğer her varlık bilgidir. Kendi etiketiniz veya önem dereceniz yoksa widget bir sayı ve en kötü denetimi gösterir; 1.34.0 (Android 1.8.0) öncesi uygulamalar yalnızca bunu çizer.",
             "stat_rows": "En fazla 6 satır; her biri ayrı bir varlığa bağlanır: etiket, varlık ve isteğe bağlı olarak öznitelik ve birim. Virgülle ayrılmış metin de kabul edilir. Satır yoğunluğunu Stil altında ya da her widget için PushWard uygulamasından ayarlayın. Bir satırın ilerleme varlığı (0-100 yüzde veya 0,0-1,0 kesir) altına bir çubuk çizer.",
             "history_period": "Widget başlarken mini grafiğin kayıt cihazından ne kadar geriye doldurulacağı. 0 doldurmayı atlar ve grafik varlık değiştikçe dolar.",
             "start_date_attribute": "Pencerenin başlangıcını taşıyan varlık özniteliği. İsteğe bağlı; progress şablonunda çubuğun gönderiler arasında cihazda ilerlemesini sağlar.",

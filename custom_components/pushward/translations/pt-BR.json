@@ -1721,7 +1721,7 @@
         },
         "code": {
           "name": "Código",
-          "description": "O código, numa linha exatamente como enviado, com espaços e hífens. 1-16 caracteres, sem quebras de linha."
+          "description": "O código, numa linha exatamente como enviado, com espaços e hífens. 1-16 caracteres, sem quebras de linha. Coloque entre aspas no YAML: sem elas, 012345 é lido como número octal e enviado como 5349."
         },
         "qr": {
           "name": "QR Code",
@@ -2780,7 +2780,7 @@
             "min_value": "Valor mínimo do intervalo do medidor.",
             "max_value": "Valor máximo do intervalo do medidor.",
             "severity": "Severidade do status (info, warning, critical, success).",
-            "status_checks": "Até 20 linhas, uma marca cada: uma entidade e um rótulo opcional (senão, o nome da entidade, máx. 32 caracteres). Um sensor binário em on é um aviso (crítico para sensores de problema, segurança, fumaça, gás, monóxido de carbono, umidade e violação), em off está OK e indisponível é um aviso; qualquer outra entidade é info. Sem rótulo nem severidade próprios, o widget mostra uma contagem e a pior verificação, que é tudo o que os apps anteriores ao 1.34.0 (Android 1.8.0) desenham.",
+            "status_checks": "Até 20 linhas, uma marca cada: uma entidade e um rótulo opcional (senão, o nome da entidade, máx. 32 caracteres). Um sensor binário em on é um aviso (crítico para sensores de problema, segurança, fumaça, gás, monóxido de carbono, umidade e violação), em off está OK; sensores de conectividade (connectivity) são o contrário: em on está OK e em off é um aviso. Um cover está OK enquanto fechado e um lock enquanto trancado (emperrado é crítico); fora isso é um aviso. Indisponível é um aviso; qualquer outra entidade é info. Sem rótulo nem severidade próprios, o widget mostra uma contagem e a pior verificação, que é tudo o que os apps anteriores ao 1.34.0 (Android 1.8.0) desenham.",
             "stat_rows": "Até 6 linhas, cada uma vinculada a uma entidade distinta: rótulo, entidade e, opcionalmente, atributo e unidade. Uma string separada por vírgulas ainda é aceita. Ajuste a Densidade de linhas em Estilo, ou por widget no app PushWard. A entidade de progresso de uma linha (uma porcentagem de 0-100 ou uma fração de 0,0-1,0) desenha uma barra abaixo dela.",
             "history_period": "Quanto histórico carregar do gravador quando o minigráfico inicia. 0 pula o carregamento e o gráfico se preenche conforme a entidade muda.",
             "start_date_attribute": "Atributo da entidade com o início da janela. Opcional; em progress faz a barra avançar no dispositivo entre os envios.",

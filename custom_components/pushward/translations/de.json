@@ -1721,7 +1721,7 @@
         },
         "code": {
           "name": "Code",
-          "description": "Der Code, einzeilig genau wie gesendet, mit Leerzeichen und Bindestrichen. 1-16 Zeichen, kein Zeilenumbruch."
+          "description": "Der Code, einzeilig genau wie gesendet, mit Leerzeichen und Bindestrichen. 1-16 Zeichen, kein Zeilenumbruch. In YAML in Anführungszeichen setzen: ohne wird 012345 als Oktalzahl gelesen und als 5349 gesendet."
         },
         "qr": {
           "name": "QR-Code",
@@ -2780,7 +2780,7 @@
             "min_value": "Minimalwert für den Gauge-Bereich.",
             "max_value": "Maximalwert für den Gauge-Bereich.",
             "severity": "Schweregrad des Status (info, warning, critical, success).",
-            "status_checks": "Bis zu 20 Zeilen, je eine Markierung: eine Entität und eine optionale Bezeichnung (sonst der Name der Entität, max. 32 Zeichen). Ein binärer Sensor im Zustand on ist eine Warnung (kritisch bei Problem-, Sicherheits-, Rauch-, Gas-, Kohlenmonoxid-, Feuchtigkeits- und Manipulationssensoren), off ist OK und nicht verfügbar eine Warnung; jede andere Entität ist Info. Ohne eigene Bezeichnung oder eigenen Schweregrad zeigt das Widget eine Anzahl und die schlechteste Prüfung, und mehr zeichnen Apps vor 1.34.0 (Android 1.8.0) nicht.",
+            "status_checks": "Bis zu 20 Zeilen, je eine Markierung: eine Entität und eine optionale Bezeichnung (sonst der Name der Entität, max. 32 Zeichen). Ein binärer Sensor im Zustand on ist eine Warnung (kritisch bei Problem-, Sicherheits-, Rauch-, Gas-, Kohlenmonoxid-, Feuchtigkeits- und Manipulationssensoren), off ist OK; bei Verbindungssensoren (connectivity) ist es umgekehrt: on ist OK, off eine Warnung. Ein cover ist OK, solange es geschlossen ist, ein lock, solange es verriegelt ist (blockiert ist kritisch), sonst eine Warnung. Nicht verfügbar ist eine Warnung; jede andere Entität ist Info. Ohne eigene Bezeichnung oder eigenen Schweregrad zeigt das Widget eine Anzahl und die schlechteste Prüfung, und mehr zeichnen Apps vor 1.34.0 (Android 1.8.0) nicht.",
             "stat_rows": "Bis zu 6 Zeilen, jede bindet eine eigene Entität: Bezeichnung, Entität sowie optional Attribut und Einheit. Eine kommagetrennte Zeichenfolge wird weiterhin akzeptiert. Die Zeilendichte lässt sich unter Stil einstellen oder je Widget in der PushWard-App. Eine Fortschritts-Entität der Zeile (0-100 Prozent oder ein Anteil von 0,0-1,0) zeichnet einen Balken darunter.",
             "history_period": "Wie weit zurück die Sparkline beim Start aus dem Recorder befüllt wird. 0 überspringt das Vorbefüllen, das Diagramm füllt sich dann mit jeder Änderung.",
             "start_date_attribute": "Entitätsattribut mit dem Anfang des Zeitfensters. Optional; bei progress läuft der Balken damit auf dem Gerät weiter, ohne neue Pushes.",

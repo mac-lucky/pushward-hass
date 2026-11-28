@@ -1721,7 +1721,7 @@
         },
         "code": {
           "name": "Code",
-          "description": "Ang code, sa isang linya na eksaktong gaya ng ipinadala, kasama ang mga espasyo at gitling. 1-16 na character, walang line break."
+          "description": "Ang code, sa isang linya na eksaktong gaya ng ipinadala, kasama ang mga espasyo at gitling. 1-16 na character, walang line break. Lagyan ito ng quote sa YAML: kung wala, binabasa ang 012345 bilang octal na numero at ipinapadala bilang 5349."
         },
         "qr": {
           "name": "QR Code",
@@ -2780,7 +2780,7 @@
             "min_value": "Pinakamababang halaga para sa gauge range.",
             "max_value": "Pinakamataas na halaga para sa gauge range.",
             "severity": "Severity ng status (info, warning, critical, success).",
-            "status_checks": "Hanggang 20 hilera, isang marka bawat isa: isang entity at opsyonal na label (kung wala, ang pangalan ng entity, max 32 character). Ang binary sensor na on ay babala (kritikal para sa problem, safety, smoke, gas, carbon monoxide, moisture at tamper na sensor), ang off ay OK at ang unavailable ay babala; impormasyon ang anumang ibang entity. Kung walang sariling label o severity, ipinapakita ng widget ang bilang at ang pinakamasamang check, na tanging iginuguhit ng mga app bago ang 1.34.0 (Android 1.8.0).",
+            "status_checks": "Hanggang 20 hilera, isang marka bawat isa: isang entity at opsyonal na label (kung wala, ang pangalan ng entity, max 32 character). Ang binary sensor na on ay babala (kritikal para sa problem, safety, smoke, gas, carbon monoxide, moisture at tamper na sensor), ang off ay OK; baligtad ang connectivity na sensor: ang on ay OK at ang off ay babala. OK ang cover habang nakasara at ang lock habang naka-lock (kritikal ang jammed); kung hindi, babala ito. Babala ang unavailable; impormasyon ang anumang ibang entity. Kung walang sariling label o severity, ipinapakita ng widget ang bilang at ang pinakamasamang check, na tanging iginuguhit ng mga app bago ang 1.34.0 (Android 1.8.0).",
             "stat_rows": "Hanggang 6 na hanay, bawat isa ay naka-ugnay sa hiwalay na entity: label, entity, at opsyonal na attribute at unit. Tinatanggap pa rin ang string na pinaghihiwalay ng kuwit. Itakda ang Density ng Hanay sa ilalim ng Istilo, o kada widget sa PushWard app. Ang progress entity ng isang hilera (0-100 porsiyento o 0.0-1.0 na fraction) ay gumuguhit ng bar sa ilalim nito.",
             "history_period": "Gaano kalayo pabalik kinukuha ang sparkline mula sa recorder kapag nagsimula ang widget. Ang 0 ay laktawan ang pagkuha at napupuno ang tsart habang nagbabago ang entity.",
             "start_date_attribute": "Attribute ng entity na naglalaman ng simula ng window. Opsyonal; sa progress, dahil dito umuusad ang bar sa device sa pagitan ng mga push.",

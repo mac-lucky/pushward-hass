@@ -1721,7 +1721,7 @@
         },
         "code": {
           "name": "Code",
-          "description": "Le code, sur une ligne exactement comme envoyé, espaces et tirets compris. 1-16 caractères, sans saut de ligne."
+          "description": "Le code, sur une ligne exactement comme envoyé, espaces et tirets compris. 1-16 caractères, sans saut de ligne. Mettez-le entre guillemets en YAML : sans, 012345 est lu comme un nombre octal et envoyé comme 5349."
         },
         "qr": {
           "name": "QR code",
@@ -2780,7 +2780,7 @@
             "min_value": "Valeur minimale de la plage du gauge.",
             "max_value": "Valeur maximale de la plage du gauge.",
             "severity": "Gravité du statut (info, warning, critical, success).",
-            "status_checks": "Jusqu'à 20 lignes, une marque chacune : une entité et un libellé facultatif (sinon le nom de l'entité, 32 caractères max.). Un capteur binaire à on est un avertissement (critique pour les capteurs de problème, sécurité, fumée, gaz, monoxyde de carbone, humidité et sabotage), à off il est OK et indisponible c'est un avertissement ; toute autre entité est une info. Sans libellé ni gravité de votre part, le widget affiche un décompte et le pire contrôle, seul élément que dessinent les apps antérieures à 1.34.0 (Android 1.8.0).",
+            "status_checks": "Jusqu'à 20 lignes, une marque chacune : une entité et un libellé facultatif (sinon le nom de l'entité, 32 caractères max.). Un capteur binaire à on est un avertissement (critique pour les capteurs de problème, sécurité, fumée, gaz, monoxyde de carbone, humidité et sabotage), à off il est OK ; les capteurs de connectivité (connectivity) font l'inverse : on est OK et off un avertissement. Un cover est OK tant qu'il est fermé, un lock tant qu'il est verrouillé (bloqué est critique), sinon c'est un avertissement. Indisponible est un avertissement ; toute autre entité est une info. Sans libellé ni gravité de votre part, le widget affiche un décompte et le pire contrôle, seul élément que dessinent les apps antérieures à 1.34.0 (Android 1.8.0).",
             "stat_rows": "Jusqu'à 6 lignes, chacune liée à une entité distincte : libellé, entité, puis attribut et unité en option. Une chaîne séparée par des virgules reste acceptée. Réglez la Densité des lignes sous Style, ou par widget dans l'app PushWard. L'entité de progression d'une ligne (un pourcentage 0-100 ou une fraction 0,0-1,0) dessine une barre dessous.",
             "history_period": "Profondeur d'historique chargée depuis l'enregistreur au démarrage de la courbe. 0 saute le préchargement et le graphique se remplit au fil des changements.",
             "start_date_attribute": "Attribut d'entité portant le début de la fenêtre. Facultatif ; sur progress, la barre avance alors sur l'appareil entre deux envois.",

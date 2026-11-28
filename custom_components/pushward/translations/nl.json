@@ -1721,7 +1721,7 @@
         },
         "code": {
           "name": "Code",
-          "description": "De code, op één regel precies zoals verstuurd, inclusief spaties en streepjes. 1-16 tekens, geen regeleinden."
+          "description": "De code, op één regel precies zoals verstuurd, inclusief spaties en streepjes. 1-16 tekens, geen regeleinden. Zet hem in YAML tussen aanhalingstekens: zonder wordt 012345 als octaal getal gelezen en als 5349 verstuurd."
         },
         "qr": {
           "name": "QR-code",
@@ -2780,7 +2780,7 @@
             "min_value": "Minimumwaarde voor het meterbereik.",
             "max_value": "Maximumwaarde voor het meterbereik.",
             "severity": "Ernst van de status (info, warning, critical, success).",
-            "status_checks": "Tot 20 rijen, elk één markering: een entiteit en een optioneel label (anders de naam van de entiteit, max. 32 tekens). Een binaire sensor die on is, is een waarschuwing (kritiek voor probleem-, veiligheids-, rook-, gas-, koolmonoxide-, vocht- en sabotagesensoren), off is OK en niet beschikbaar een waarschuwing; elke andere entiteit is info. Zonder eigen label of ernst toont de widget een telling en de slechtste controle, en meer tekenen apps vóór 1.34.0 (Android 1.8.0) niet.",
+            "status_checks": "Tot 20 rijen, elk één markering: een entiteit en een optioneel label (anders de naam van de entiteit, max. 32 tekens). Een binaire sensor die on is, is een waarschuwing (kritiek voor probleem-, veiligheids-, rook-, gas-, koolmonoxide-, vocht- en sabotagesensoren), off is OK; bij connectiviteitssensoren (connectivity) is het omgekeerd: on is OK en off een waarschuwing. Een cover is OK zolang hij dicht is, een lock zolang hij vergrendeld is (vastgelopen is kritiek), anders een waarschuwing. Niet beschikbaar is een waarschuwing; elke andere entiteit is info. Zonder eigen label of ernst toont de widget een telling en de slechtste controle, en meer tekenen apps vóór 1.34.0 (Android 1.8.0) niet.",
             "stat_rows": "Tot 6 rijen, elk gekoppeld aan een aparte entiteit: label, entiteit en optioneel attribuut en eenheid. Een door komma's gescheiden tekst wordt nog steeds geaccepteerd. Stel de Rijdichtheid in onder Stijl, of per widget in de PushWard-app. De voortgangsentiteit van een rij (een percentage 0-100 of een fractie 0,0-1,0) tekent er een balk onder.",
             "history_period": "Hoe ver terug de sparkline bij de start uit de recorder wordt gevuld. 0 slaat het vullen over en de grafiek loopt vol naarmate de entiteit verandert.",
             "start_date_attribute": "Entiteitsattribuut met het begin van het venster. Optioneel; bij progress loopt de balk hiermee op het apparaat door tussen pushes.",

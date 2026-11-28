@@ -1721,7 +1721,7 @@
         },
         "code": {
           "name": "Codice",
-          "description": "Il codice, su una riga esattamente come inviato, spazi e trattini compresi. 1-16 caratteri, senza a capo."
+          "description": "Il codice, su una riga esattamente come inviato, spazi e trattini compresi. 1-16 caratteri, senza a capo. In YAML mettilo tra virgolette: senza, 012345 viene letto come numero ottale e inviato come 5349."
         },
         "qr": {
           "name": "QR code",
@@ -2780,7 +2780,7 @@
             "min_value": "Valore minimo dell'intervallo dell'indicatore.",
             "max_value": "Valore massimo dell'intervallo dell'indicatore.",
             "severity": "Gravità dello stato (info, warning, critical, success).",
-            "status_checks": "Fino a 20 righe, un segno ciascuna: un'entità e un'etichetta facoltativa (altrimenti il nome dell'entità, max 32 caratteri). Un sensore binario su on è un avvertimento (critico per sensori di problema, sicurezza, fumo, gas, monossido di carbonio, umidità e manomissione), su off è OK e non disponibile è un avvertimento; qualsiasi altra entità è info. Senza un'etichetta o una gravità tue, il widget mostra un conteggio e il controllo peggiore, che è tutto ciò che disegnano le app precedenti alla 1.34.0 (Android 1.8.0).",
+            "status_checks": "Fino a 20 righe, un segno ciascuna: un'entità e un'etichetta facoltativa (altrimenti il nome dell'entità, max 32 caratteri). Un sensore binario su on è un avvertimento (critico per sensori di problema, sicurezza, fumo, gas, monossido di carbonio, umidità e manomissione), su off è OK; i sensori di connettività (connectivity) sono al contrario: su on è OK e su off un avvertimento. Un cover è OK finché è chiuso, un lock finché è bloccato (inceppato è critico), altrimenti è un avvertimento. Non disponibile è un avvertimento; qualsiasi altra entità è info. Senza un'etichetta o una gravità tue, il widget mostra un conteggio e il controllo peggiore, che è tutto ciò che disegnano le app precedenti alla 1.34.0 (Android 1.8.0).",
             "stat_rows": "Fino a 6 righe, ognuna collega un'entità distinta: etichetta, entità e, in opzione, attributo e unità. È ancora accettata una stringa separata da virgole. Regola la Densità righe in Stile, oppure per ogni widget nell'app PushWard. L'entità di avanzamento di una riga (una percentuale 0-100 o una frazione 0,0-1,0) disegna una barra sotto di essa.",
             "history_period": "Quanta cronologia caricare dal recorder all'avvio dello sparkline. 0 salta il precaricamento e il grafico si riempie man mano che l'entità cambia.",
             "start_date_attribute": "Attributo dell'entità con l'inizio della finestra. Facoltativo; su progress fa avanzare la barra sul dispositivo tra un push e l'altro.",

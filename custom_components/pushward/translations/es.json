@@ -1721,7 +1721,7 @@
         },
         "code": {
           "name": "Código",
-          "description": "El código, en una sola línea tal como se envía, con espacios y guiones. 1-16 caracteres, sin saltos de línea."
+          "description": "El código, en una sola línea tal como se envía, con espacios y guiones. 1-16 caracteres, sin saltos de línea. Ponlo entre comillas en YAML: sin ellas, 012345 se lee como número octal y se envía como 5349."
         },
         "qr": {
           "name": "Código QR",
@@ -2780,7 +2780,7 @@
             "min_value": "Valor mínimo del rango del indicador.",
             "max_value": "Valor máximo del rango del indicador.",
             "severity": "Gravedad del estado (info, warning, critical, success).",
-            "status_checks": "Hasta 20 filas, una marca cada una: una entidad y una etiqueta opcional (si no, el nombre de la entidad, máx. 32 caracteres). Un sensor binario en on es una advertencia (crítico para sensores de problema, seguridad, humo, gas, monóxido de carbono, humedad y manipulación), en off está bien y no disponible es una advertencia; cualquier otra entidad es información. Sin etiqueta ni gravedad propias, el widget muestra un recuento y la peor comprobación, que es todo lo que dibujan las apps anteriores a 1.34.0 (Android 1.8.0).",
+            "status_checks": "Hasta 20 filas, una marca cada una: una entidad y una etiqueta opcional (si no, el nombre de la entidad, máx. 32 caracteres). Un sensor binario en on es una advertencia (crítico para sensores de problema, seguridad, humo, gas, monóxido de carbono, humedad y manipulación), en off está bien; los sensores de conectividad (connectivity) van al revés: en on está bien y en off es una advertencia. Un cover está bien mientras está cerrado y un lock mientras está bloqueado (atascado es crítico); si no, es una advertencia. No disponible es una advertencia; cualquier otra entidad es información. Sin etiqueta ni gravedad propias, el widget muestra un recuento y la peor comprobación, que es todo lo que dibujan las apps anteriores a 1.34.0 (Android 1.8.0).",
             "stat_rows": "Hasta 6 filas, cada una vincula una entidad distinta: etiqueta, entidad y, de forma opcional, atributo y unidad. También se admite una cadena separada por comas. Ajusta la Densidad de filas en Estilo, o por widget en la app de PushWard. La entidad de progreso de una fila (un porcentaje 0-100 o una fracción 0,0-1,0) dibuja una barra debajo.",
             "history_period": "Cuánto historial se carga desde el registrador al iniciar el minigráfico. 0 omite la carga y el gráfico se llena a medida que la entidad cambia.",
             "start_date_attribute": "Atributo de la entidad con el inicio de la ventana. Opcional; en progress hace que la barra avance en el dispositivo entre envíos.",

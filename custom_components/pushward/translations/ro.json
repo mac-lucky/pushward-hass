@@ -1721,7 +1721,7 @@
         },
         "code": {
           "name": "Cod",
-          "description": "Codul, pe un singur rând exact cum a fost trimis, cu spații și cratime. 1-16 caractere, fără rând nou."
+          "description": "Codul, pe un singur rând exact cum a fost trimis, cu spații și cratime. 1-16 caractere, fără rând nou. Pune-l între ghilimele în YAML: fără ele, 012345 este citit ca număr octal și trimis ca 5349."
         },
         "qr": {
           "name": "Cod QR",
@@ -2780,7 +2780,7 @@
             "min_value": "Valoarea minimă pentru intervalul gauge.",
             "max_value": "Valoarea maximă pentru intervalul gauge.",
             "severity": "Severitatea stării (info, warning, critical, success).",
-            "status_checks": "Până la 20 de rânduri, câte un semn fiecare: o entitate și o etichetă opțională (altfel numele entității, max. 32 de caractere). Un senzor binar pe on este un avertisment (critic pentru senzorii de problemă, siguranță, fum, gaz, monoxid de carbon, umiditate și manipulare), pe off este OK, iar indisponibil este un avertisment; orice altă entitate este info. Fără o etichetă sau o severitate proprie, widgetul arată un număr și cea mai gravă verificare, adică tot ce desenează aplicațiile mai vechi de 1.34.0 (Android 1.8.0).",
+            "status_checks": "Până la 20 de rânduri, câte un semn fiecare: o entitate și o etichetă opțională (altfel numele entității, max. 32 de caractere). Un senzor binar pe on este un avertisment (critic pentru senzorii de problemă, siguranță, fum, gaz, monoxid de carbon, umiditate și manipulare), pe off este OK; senzorii de conectivitate (connectivity) sunt invers: pe on este OK, iar pe off un avertisment. Un cover este OK cât timp e închis, un lock cât timp e încuiat (blocat este critic), altfel este un avertisment. Indisponibil este un avertisment; orice altă entitate este info. Fără o etichetă sau o severitate proprie, widgetul arată un număr și cea mai gravă verificare, adică tot ce desenează aplicațiile mai vechi de 1.34.0 (Android 1.8.0).",
             "stat_rows": "Până la 6 rânduri, fiecare legat de o entitate separată: etichetă, entitate și, opțional, atribut și unitate. Un șir separat prin virgule este încă acceptat. Densitatea rândurilor se reglează la Stil sau per widget în aplicația PushWard. Entitatea de progres a unui rând (un procent 0-100 sau o fracție 0,0-1,0) desenează o bară sub el.",
             "history_period": "Cât istoric se încarcă din recorder la pornirea graficului. 0 sare peste încărcare, iar graficul se umple pe măsură ce entitatea se schimbă.",
             "start_date_attribute": "Atributul entității cu începutul ferestrei. Opțional; la progress face bara să avanseze pe dispozitiv între trimiteri.",

@@ -1721,7 +1721,7 @@
         },
         "code": {
           "name": "Code",
-          "description": "The code, shown on one line exactly as sent, spaces and dashes included. 1-16 characters, no line breaks."
+          "description": "The code, shown on one line exactly as sent, spaces and dashes included. 1-16 characters, no line breaks. Quote it in YAML: unquoted, 012345 is read as an octal number and sent as 5349."
         },
         "qr": {
           "name": "QR Code",
@@ -2780,7 +2780,7 @@
             "min_value": "Minimum value for the gauge range.",
             "max_value": "Maximum value for the gauge range.",
             "severity": "Status severity (info, warning, critical, success).",
-            "status_checks": "Up to 20 rows, one mark each: an entity and an optional label (the entity's name otherwise, max 32 characters). A binary sensor that is on is a warning (critical for problem, safety, smoke, gas, carbon monoxide, moisture and tamper sensors), off is OK and unavailable a warning; any other entity is info. With no label or severity of your own, the widget shows a count and the worst check, which is all apps before 1.34.0 (Android 1.8.0) draw.",
+            "status_checks": "Up to 20 rows, one mark each: an entity and an optional label (the entity's name otherwise, max 32 characters). A binary sensor that is on is a warning (critical for problem, safety, smoke, gas, carbon monoxide, moisture and tamper sensors) and off is OK; connectivity sensors are the other way round, on is OK and off a warning. A cover is OK while closed, a lock while locked (jammed is critical), otherwise they are a warning. Unavailable is a warning; any other entity is info. With no label or severity of your own, the widget shows a count and the worst check, which is all apps before 1.34.0 (Android 1.8.0) draw.",
             "stat_rows": "Up to 6 rows, each binding a separate entity: label, entity, plus optional attribute and unit. A comma-separated string is still accepted. Set Row Density under Style, or per widget in the PushWard app. A row's progress entity (a 0-100 percent or a 0.0-1.0 fraction) draws a bar under it.",
             "history_period": "How far back to seed the sparkline from the recorder when the widget starts. 0 skips the seed and the chart fills in as the entity changes.",
             "start_date_attribute": "Entity attribute holding the start of the window. Optional; on progress it makes the bar advance on device between pushes.",

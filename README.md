@@ -521,10 +521,22 @@ A `status` widget can carry a row of marks, one per entity: give it **Checks**, 
 optional label (blank uses the entity's friendly name, cut to 32 characters). The mark's severity comes from the
 entity's state: a binary sensor that is `on` is a warning, or critical for the `problem`, `safety`, `smoke`, `gas`,
 `carbon_monoxide`, `moisture` and `tamper` device classes; `off` is success. The `connectivity` class is the other
-way round (a ping sensor that answers is `on`): `on` is success, `off` a warning. An entity that is unavailable,
-unknown or gone is a warning, so a door sensor with a flat battery doesn't read as closed. Any other domain is info.
+way round (a ping sensor that answers is `on`): `on` is success, `off` a warning. A `cover` (most garage doors) is
+success while `closed` and a warning otherwise, and a `lock` is success while `locked`, critical when `jammed` and a
+warning otherwise (`unlocked`, `open`, `opening`). An entity that is unavailable or unknown is a warning, so a door
+sensor with a flat battery doesn't read as closed. Any other domain is info.
 
-The rows keep their order, and a change of any one entity sends the whole list again. Leave Label and Severity
+While Home Assistant starts, a status widget with checks sends nothing; it goes out once Home Assistant has
+started. A check whose entity is not there yet (no state, or only the `restored` placeholder Home Assistant shows
+until the entity's integration adds it) is left out of the marks and the count until it arrives, so a restart or an
+integration that loads late never reads as "3 of 3 need attention". An integration that fails to load or is
+unloaded leaves the same placeholder, so its checks are left out too rather than counted as warnings.
+
+The rows keep their order, and a change of any one entity sends the whole list again. Each change of a listed
+entity that changes the widget is one widget update, and the free plan has a monthly widget update limit (the
+[account sensors](#account-sensors) show yours and what is left). In the default `event` Trigger Mode the
+integration only skips a render identical to the last one, so a few door contacts in daily use can spend a free
+month in a day or two; `poll` mode sends at most one update per Poll Interval. Leave Label and Severity
 empty and the widget fills them from the checks: the worst check's severity and a count such as
 "2 of 7 need attention" (or "All 7 OK"), in Home Assistant's language. Set either one and yours is sent instead.
 The form for seven door and window contacts:
@@ -546,7 +558,8 @@ Stale After: 3600
 
 The marks need PushWard 1.34.0 on iPhone, iPad, watch and Mac, or 1.8.0 on Android. Older builds keep drawing
 the plain status widget, which is why the label and severity are still sent. Set **Stale After** too: a widget
-whose sensors stop reporting then greys out instead of showing their last state.
+whose sensors stop reporting then greys out instead of showing their last state. Its heartbeat costs widget updates
+of its own, see [Staleness and the heartbeat](#staleness-and-the-heartbeat).
 
 #### Battery rings
 

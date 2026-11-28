@@ -1721,7 +1721,7 @@
         },
         "code": {
           "name": "Mã",
-          "description": "Mã, trên một dòng đúng như đã gửi, gồm cả dấu cách và gạch nối. 1-16 ký tự, không xuống dòng."
+          "description": "Mã, trên một dòng đúng như đã gửi, gồm cả dấu cách và gạch nối. 1-16 ký tự, không xuống dòng. Hãy đặt trong dấu ngoặc kép khi viết YAML: nếu không, 012345 bị đọc thành số bát phân và gửi đi là 5349."
         },
         "qr": {
           "name": "Mã QR",
@@ -2780,7 +2780,7 @@
             "min_value": "Giá trị tối thiểu cho khoảng đồng hồ đo.",
             "max_value": "Giá trị tối đa cho khoảng đồng hồ đo.",
             "severity": "Mức độ nghiêm trọng của trạng thái (info, warning, critical, success).",
-            "status_checks": "Tối đa 20 hàng, mỗi hàng một dấu: một thực thể và một nhãn tùy chọn (nếu không thì tên thực thể, tối đa 32 ký tự). Cảm biến nhị phân ở on là cảnh báo (nghiêm trọng với cảm biến sự cố, an toàn, khói, khí gas, carbon monoxide, độ ẩm và can thiệp), off là ổn, không khả dụng là cảnh báo; mọi thực thể khác là thông tin. Khi không có nhãn hay mức độ nghiêm trọng riêng, widget hiển thị số lượng và mục kiểm tra tệ nhất, đó là tất cả những gì ứng dụng trước 1.34.0 (Android 1.8.0) vẽ.",
+            "status_checks": "Tối đa 20 hàng, mỗi hàng một dấu: một thực thể và một nhãn tùy chọn (nếu không thì tên thực thể, tối đa 32 ký tự). Cảm biến nhị phân ở on là cảnh báo (nghiêm trọng với cảm biến sự cố, an toàn, khói, khí gas, carbon monoxide, độ ẩm và can thiệp), off là ổn; cảm biến kết nối (connectivity) thì ngược lại: on là ổn, off là cảnh báo. Cover là ổn khi đang đóng, lock là ổn khi đang khóa (bị kẹt là nghiêm trọng), còn lại là cảnh báo. Không khả dụng là cảnh báo; mọi thực thể khác là thông tin. Khi không có nhãn hay mức độ nghiêm trọng riêng, widget hiển thị số lượng và mục kiểm tra tệ nhất, đó là tất cả những gì ứng dụng trước 1.34.0 (Android 1.8.0) vẽ.",
             "stat_rows": "Tối đa 6 hàng, mỗi hàng liên kết một thực thể riêng: nhãn, thực thể và tùy chọn thuộc tính và đơn vị. Vẫn chấp nhận chuỗi phân tách bằng dấu phẩy. Điều chỉnh Mật độ hàng trong mục Kiểu, hoặc cho từng widget trong ứng dụng PushWard. Thực thể tiến độ của một hàng (phần trăm 0-100 hoặc phân số 0,0-1,0) vẽ một thanh bên dưới hàng đó.",
             "history_period": "Nạp bao nhiêu lịch sử từ recorder khi biểu đồ nhỏ khởi động. 0 bỏ qua việc nạp và biểu đồ tự đầy dần khi thực thể thay đổi.",
             "start_date_attribute": "Thuộc tính thực thể chứa điểm bắt đầu của khoảng. Tùy chọn; với progress nó giúp thanh tiến trình tự chạy trên thiết bị giữa các lần gửi.",

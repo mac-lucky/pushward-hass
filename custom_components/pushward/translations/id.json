@@ -1721,7 +1721,7 @@
         },
         "code": {
           "name": "Kode",
-          "description": "Kode, dalam satu baris persis seperti dikirim, termasuk spasi dan tanda hubung. 1-16 karakter, tanpa baris baru."
+          "description": "Kode, dalam satu baris persis seperti dikirim, termasuk spasi dan tanda hubung. 1-16 karakter, tanpa baris baru. Beri tanda kutip di YAML: tanpa tanda kutip, 012345 dibaca sebagai bilangan oktal dan dikirim sebagai 5349."
         },
         "qr": {
           "name": "Kode QR",
@@ -2780,7 +2780,7 @@
             "min_value": "Nilai minimum untuk rentang gauge.",
             "max_value": "Nilai maksimum untuk rentang gauge.",
             "severity": "Tingkat keparahan status (info, warning, critical, success).",
-            "status_checks": "Hingga 20 baris, masing-masing satu tanda: sebuah entitas dan label opsional (jika tidak, nama entitas, maks. 32 karakter). Sensor biner yang on adalah peringatan (kritis untuk sensor masalah, keselamatan, asap, gas, karbon monoksida, kelembapan, dan sabotase), off berarti OK dan tidak tersedia adalah peringatan; entitas lain apa pun adalah info. Tanpa label atau tingkat keparahan sendiri, widget menampilkan hitungan dan pemeriksaan terburuk, hanya itu yang digambar aplikasi sebelum 1.34.0 (Android 1.8.0).",
+            "status_checks": "Hingga 20 baris, masing-masing satu tanda: sebuah entitas dan label opsional (jika tidak, nama entitas, maks. 32 karakter). Sensor biner yang on adalah peringatan (kritis untuk sensor masalah, keselamatan, asap, gas, karbon monoksida, kelembapan, dan sabotase), off berarti OK; sensor konektivitas (connectivity) sebaliknya: on berarti OK dan off peringatan. Cover berarti OK selama tertutup, lock selama terkunci (macet adalah kritis), selain itu peringatan. Tidak tersedia adalah peringatan; entitas lain apa pun adalah info. Tanpa label atau tingkat keparahan sendiri, widget menampilkan hitungan dan pemeriksaan terburuk, hanya itu yang digambar aplikasi sebelum 1.34.0 (Android 1.8.0).",
             "stat_rows": "Hingga 6 baris, masing-masing terikat ke entitas terpisah: label, entitas, serta atribut dan unit opsional. String yang dipisahkan koma masih diterima. Atur Kepadatan Baris di bagian Gaya, atau per widget di aplikasi PushWard. Entitas progres sebuah baris (persentase 0-100 atau pecahan 0,0-1,0) menggambar bilah di bawahnya.",
             "history_period": "Seberapa jauh ke belakang grafik mini diisi dari recorder saat widget dimulai. 0 melewati pengisian dan grafik terisi seiring perubahan entitas.",
             "start_date_attribute": "Atribut entitas berisi awal jendela waktu. Opsional; pada progress membuat bilah tetap maju di perangkat di antara pengiriman.",
