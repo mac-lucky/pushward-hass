@@ -1729,7 +1729,7 @@
         },
         "end_date": {
           "name": "Fecha de fin",
-          "description": "Marca de tiempo Unix (segundos) hasta la que vale el código. La tarjeta cuenta atrás hasta ella y el servidor finaliza la actividad cuando pasa."
+          "description": "Marca de tiempo Unix (segundos) hasta la que vale el código. La tarjeta cuenta atrás hasta ella y el servidor finaliza la actividad cuando pasa. Se mantiene en las siguientes llamadas del mismo slug; end_date: null en YAML la quita."
         },
         "sensitive": {
           "name": "Sensible",

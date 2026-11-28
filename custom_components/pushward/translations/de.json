@@ -1729,7 +1729,7 @@
         },
         "end_date": {
           "name": "Enddatum",
-          "description": "Unix-Zeitstempel (Sekunden), bis zu dem der Code gilt. Die Karte zählt bis dahin herunter, danach beendet der Server die Live Activity."
+          "description": "Unix-Zeitstempel (Sekunden), bis zu dem der Code gilt. Die Karte zählt bis dahin herunter, danach beendet der Server die Live Activity. Er bleibt für spätere Aufrufe desselben Slugs gespeichert; end_date: null in YAML entfernt ihn."
         },
         "sensitive": {
           "name": "Vertraulich",

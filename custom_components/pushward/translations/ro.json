@@ -1729,7 +1729,7 @@
         },
         "end_date": {
           "name": "Dată de încheiere",
-          "description": "Marcaj de timp Unix (secunde) până la care codul este valabil. Cardul numără invers până atunci, iar serverul încheie activitatea când trece."
+          "description": "Marcaj de timp Unix (secunde) până la care codul este valabil. Cardul numără invers până atunci, iar serverul încheie activitatea când trece. Rămâne salvat și la apelurile următoare ale aceluiași slug; end_date: null în YAML îl elimină."
         },
         "sensitive": {
           "name": "Confidențial",

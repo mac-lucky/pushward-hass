@@ -1729,7 +1729,7 @@
         },
         "end_date": {
           "name": "Einddatum",
-          "description": "Unix-tijdstempel (seconden) tot wanneer de code geldig is. De kaart telt ernaar af en de server beëindigt de activiteit zodra die voorbij is."
+          "description": "Unix-tijdstempel (seconden) tot wanneer de code geldig is. De kaart telt ernaar af en de server beëindigt de activiteit zodra die voorbij is. Het blijft bewaard voor latere aanroepen van dezelfde slug; end_date: null in YAML haalt het weg."
         },
         "sensitive": {
           "name": "Gevoelig",

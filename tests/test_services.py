@@ -3980,6 +3980,24 @@ async def test_update_activity_code_sends_sensitive_only_when_given(hass: HomeAs
         assert_valid_activity_content(content, where="update_activity_code")
 
 
+async def test_update_activity_code_sends_a_null_end_date(hass: HomeAssistant) -> None:
+    """The merge keeps a stored end_date when a call leaves it out, and a passed one
+    would end the new code at once; end_date: None goes out as null to drop it."""
+    api = _mock_api()
+    await _setup_entry(hass, api)
+
+    await hass.services.async_call(
+        DOMAIN,
+        "update_activity_code",
+        {"slug": "gate-code", "state": "ongoing", "code": "4711", "end_date": None},
+        blocking=True,
+    )
+
+    content = {"template": "code", "code": "4711", "end_date": None}
+    _assert_patch(api, "gate-code", content)
+    assert_valid_activity_content(content, where="update_activity_code")
+
+
 async def test_update_activity_code_takes_a_numeric_code_as_text(hass: HomeAssistant) -> None:
     """YAML (or a template) hands a numeric code over as an int; it goes out as the string."""
     api = _mock_api()
@@ -4242,6 +4260,10 @@ async def test_update_activity_gauge_sends_thresholds(hass: HomeAssistant) -> No
         pytest.param([{"value": float(i)} for i in range(5)], id="five"),
         pytest.param([{"label": "Target"}], id="value_missing"),
         pytest.param([{"value": "warm"}], id="value_not_a_number"),
+        pytest.param([{"value": "nan"}], id="value_nan_string"),
+        pytest.param([{"value": float("nan")}], id="value_nan"),
+        pytest.param([{"value": "inf"}], id="value_inf"),
+        pytest.param([{"value": float("-inf")}], id="value_negative_inf"),
         pytest.param([{"value": 21, "label": "x" * 13}], id="label_too_long"),
         pytest.param([{"value": 21, "style": "dashed"}], id="unknown_key"),
         pytest.param({"value": 21}, id="not_a_list"),

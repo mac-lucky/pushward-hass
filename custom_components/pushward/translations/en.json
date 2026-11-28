@@ -1729,7 +1729,7 @@
         },
         "end_date": {
           "name": "End Date",
-          "description": "Unix timestamp (seconds) until which the code is valid. The card counts down to it, and the server ends the activity when it passes."
+          "description": "Unix timestamp (seconds) until which the code is valid. The card counts down to it, and the server ends the activity when it passes. It stays stored for later calls to the same slug; end_date: null in YAML removes it."
         },
         "sensitive": {
           "name": "Sensitive",

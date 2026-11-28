@@ -1729,7 +1729,7 @@
         },
         "end_date": {
           "name": "Ngày Kết Thúc",
-          "description": "Dấu thời gian Unix (giây) mà mã còn hiệu lực đến đó. Thẻ đếm ngược đến lúc đó và máy chủ kết thúc hoạt động khi đã qua."
+          "description": "Dấu thời gian Unix (giây) mà mã còn hiệu lực đến đó. Thẻ đếm ngược đến lúc đó và máy chủ kết thúc hoạt động khi đã qua. Giá trị vẫn được giữ cho các lần gọi tiếp theo của cùng slug; end_date: null trong YAML sẽ xóa nó."
         },
         "sensitive": {
           "name": "Nhạy cảm",

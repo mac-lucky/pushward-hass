@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import logging
+import math
 from collections.abc import Callable, Coroutine
 from contextlib import contextmanager
 from datetime import timedelta
@@ -480,9 +481,18 @@ _ALERT_TEMPLATE_FIELDS = {
     vol.Optional("severity_label"): vol.All(str, vol.Length(max=MAX_SEVERITY_LABEL_LEN)),
     vol.Optional("fired_at"): vol.Coerce(int),
 }
+
+
+def _finite(value: float) -> float:
+    # json.dumps writes NaN/Infinity as bare tokens, which the server refuses.
+    if not math.isfinite(value):
+        raise vol.Invalid("must be a finite number")
+    return value
+
+
 _THRESHOLD_SCHEMA = vol.Schema(
     {
-        vol.Required("value"): vol.Coerce(float),
+        vol.Required("value"): vol.All(vol.Coerce(float), _finite),
         vol.Optional("color"): str,  # named/hex; server ValidateColor is authoritative
         vol.Optional("label"): vol.All(cv.string, vol.Length(max=THRESHOLD_LABEL_MAX)),
     }
@@ -735,7 +745,9 @@ _CODE_TEMPLATE_FIELDS = {
     # cv.string: YAML hands a numeric code over as an int.
     vol.Required("code"): vol.All(cv.string, vol.Length(min=1, max=CODE_MAX), _one_line_code),
     vol.Optional("qr"): vol.All(cv.string, _qr_payload),
-    vol.Optional("end_date"): vol.Coerce(int),
+    # end_date stays stored when a later call leaves it out, and a passed one
+    # ends the next code within seconds; None goes out as JSON null and drops it.
+    vol.Optional("end_date"): vol.Any(None, vol.Coerce(int)),
     vol.Optional("sensitive"): cv.boolean,
 }
 

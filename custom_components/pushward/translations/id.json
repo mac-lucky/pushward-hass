@@ -1729,7 +1729,7 @@
         },
         "end_date": {
           "name": "Tanggal Akhir",
-          "description": "Stempel waktu Unix (detik) hingga kode berlaku. Kartu menghitung mundur ke sana dan server mengakhiri aktivitas setelah lewat."
+          "description": "Stempel waktu Unix (detik) hingga kode berlaku. Kartu menghitung mundur ke sana dan server mengakhiri aktivitas setelah lewat. Nilainya tetap tersimpan untuk panggilan berikutnya dengan slug yang sama; end_date: null di YAML menghapusnya."
         },
         "sensitive": {
           "name": "Rahasia",

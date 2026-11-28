@@ -1729,7 +1729,7 @@
         },
         "end_date": {
           "name": "结束日期",
-          "description": "代码有效期截止的 Unix 时间戳（秒）。卡片会倒计时到该时间，过后服务器结束活动。"
+          "description": "代码有效期截止的 Unix 时间戳（秒）。卡片会倒计时到该时间，过后服务器结束活动。同一 slug 的后续调用会沿用它；在 YAML 中写 end_date: null 可将其移除。"
         },
         "sensitive": {
           "name": "敏感",

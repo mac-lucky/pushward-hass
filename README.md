@@ -1048,8 +1048,10 @@ implied by the action name; you no longer pass a `template` field.
 > it goes out as text. Quote a code typed straight into YAML, though: unquoted, `012345` is read
 > as an octal number and sent as `5349`. `qr` is an optional payload the Lock Screen draws as a QR code next to it,
 > at most 84 bytes. With `end_date` the card counts down, and the server ends the activity itself
-> once it passes, so nothing has to call `end_activity`. The card has no buttons; `tap_action`
-> still works.
+> once it passes, so nothing has to call `end_activity`. `end_date` stays stored when a later call
+> to the same slug leaves it out, and a deadline that has passed ends the new card within seconds:
+> send `end_date: null` for a code with no deadline. The card has no buttons; `tap_action` still
+> works.
 >
 > `sensitive: true` keeps the code off the locked Lock Screen (dots instead), the watch, the
 > Android status bar chip and the start alert, which reads the subtitle instead (or the activity
@@ -1108,8 +1110,8 @@ implied by the action name; you no longer pass a `template` field.
 > ```
 >
 > `code` and `queue` need PushWard 1.34.0 on iPhone, iPad, watch and Mac, or 1.8.0 on Android.
-> Older builds show a generic card: the code (the subtitle when it is sensitive) with a countdown,
-> or the done count with a progress bar.
+> Older builds show a generic card: the code (when it is sensitive, the subtitle, else the activity
+> name), with a countdown only when `end_date` is set, or the done count with a progress bar.
 
 > **Gauge thresholds.** `update_activity_gauge` takes up to 4 `thresholds`, each
 > `{ value, color?, label? }` (label at most 12 characters). A single threshold inside

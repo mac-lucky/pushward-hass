@@ -1729,7 +1729,7 @@
         },
         "end_date": {
           "name": "Date de fin",
-          "description": "Horodatage Unix (secondes) jusqu'auquel le code est valable. La carte décompte jusqu'à cette date et le serveur termine la Live Activity une fois passée."
+          "description": "Horodatage Unix (secondes) jusqu'auquel le code est valable. La carte décompte jusqu'à cette date et le serveur termine la Live Activity une fois passée. Il reste enregistré pour les appels suivants du même slug. end_date: null en YAML le supprime."
         },
         "sensitive": {
           "name": "Sensible",

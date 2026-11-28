@@ -1729,7 +1729,7 @@
         },
         "end_date": {
           "name": "Data de Término",
-          "description": "Timestamp Unix (segundos) até quando o código vale. O cartão faz a contagem regressiva até ele e o servidor encerra a atividade quando passa."
+          "description": "Timestamp Unix (segundos) até quando o código vale. O cartão faz a contagem regressiva até ele e o servidor encerra a atividade quando passa. Ele continua salvo nas próximas chamadas do mesmo slug; end_date: null no YAML o remove."
         },
         "sensitive": {
           "name": "Sigiloso",

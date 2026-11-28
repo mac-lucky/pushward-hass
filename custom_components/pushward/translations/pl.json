@@ -1729,7 +1729,7 @@
         },
         "end_date": {
           "name": "Data zakończenia",
-          "description": "Znacznik czasu Unix (sekundy), do którego kod jest ważny. Karta odlicza do niego, a po jego upływie serwer kończy Live Activity."
+          "description": "Znacznik czasu Unix (sekundy), do którego kod jest ważny. Karta odlicza do niego, a po jego upływie serwer kończy Live Activity. Zostaje zapisany przy kolejnych wywołaniach tego samego sluga; end_date: null w YAML go usuwa."
         },
         "sensitive": {
           "name": "Poufny",

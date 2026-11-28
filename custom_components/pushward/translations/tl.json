@@ -1729,7 +1729,7 @@
         },
         "end_date": {
           "name": "Petsa ng Pagtatapos",
-          "description": "Unix timestamp (segundo) kung hanggang kailan valid ang code. Nagbibilang pababa ang card hanggang doon at tinatapos ng server ang activity kapag lumipas na."
+          "description": "Unix timestamp (segundo) kung hanggang kailan valid ang code. Nagbibilang pababa ang card hanggang doon at tinatapos ng server ang activity kapag lumipas na. Nananatili ito sa mga susunod na tawag sa parehong slug; inaalis ito ng end_date: null sa YAML."
         },
         "sensitive": {
           "name": "Sensitibo",

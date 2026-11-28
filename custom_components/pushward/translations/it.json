@@ -1729,7 +1729,7 @@
         },
         "end_date": {
           "name": "Data di fine",
-          "description": "Timestamp Unix (secondi) fino al quale il codice è valido. La scheda conta alla rovescia fino ad allora e il server termina l'attività quando passa."
+          "description": "Timestamp Unix (secondi) fino al quale il codice è valido. La scheda conta alla rovescia fino ad allora e il server termina l'attività quando passa. Resta salvato anche per le chiamate successive dello stesso slug; end_date: null in YAML lo rimuove."
         },
         "sensitive": {
           "name": "Riservato",

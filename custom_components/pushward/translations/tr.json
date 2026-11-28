@@ -1729,7 +1729,7 @@
         },
         "end_date": {
           "name": "Bitiş Tarihi",
-          "description": "Kodun geçerli olduğu son Unix zaman damgası (saniye). Kart ona kadar geri sayar ve geçtiğinde sunucu aktiviteyi sonlandırır."
+          "description": "Kodun geçerli olduğu son Unix zaman damgası (saniye). Kart ona kadar geri sayar ve geçtiğinde sunucu aktiviteyi sonlandırır. Aynı slug'a yapılan sonraki çağrılarda da kalır; YAML'da end_date: null onu kaldırır."
         },
         "sensitive": {
           "name": "Gizli",
