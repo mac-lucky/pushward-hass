@@ -949,6 +949,10 @@
           "name": "Birim",
           "description": "Değer için görüntü birimi (örn. °C, %)."
         },
+        "thresholds": {
+          "name": "Eşikler",
+          "description": "Göstergede en fazla 4 işaret, her biri bir nesne: value (zorunlu), isteğe bağlı color ve label (en fazla 12). Aralık içindeki tek bir eşik, değerin yanında hedef olarak çizilir; iki veya daha fazlası bölge işaretleri olarak çizilir."
+        },
         "state_text": {
           "name": "Durum Metni",
           "description": "Aktivite durumu olarak gösterilen metin."
@@ -1676,6 +1680,202 @@
         "tap_action": {
           "name": "Dokunma Eylemi",
           "description": "Nesne olarak tüm etkinliğin dokunma hedefi: url (gerekli), isteğe bağlı foreground ve http(s) url için method/headers/body üzerinden sessiz bir webhook."
+        },
+        "sound": {
+          "name": "Ses",
+          "description": "Bu güncelleme için cihazda çalınan bildirim sesi."
+        },
+        "priority": {
+          "name": "Öncelik Geçersiz Kılma",
+          "description": "Güncelleme başına öncelik (0-10). Yalnızca bu push için aktivitenin yapılandırılmış önceliğini geçersiz kılar."
+        },
+        "ended_ttl": {
+          "name": "Bitiş TTL",
+          "description": "Aktivite sona erdikten sonra tutulacağı saniye sayısı."
+        },
+        "stale_ttl": {
+          "name": "Bayatlama TTL",
+          "description": "Aktivitenin bayatlamış sayılmasından önceki saniye sayısı."
+        },
+        "dismissal_ttl": {
+          "name": "Kaldırma TTL'si",
+          "description": "Sona eren etkinliğin kaldırılmadan önce Kilit Ekranı'nda kaç saniye kaldığı. 0, etkinlik bitince onu hemen kaldırır."
+        }
+      }
+    },
+    "update_activity_code": {
+      "name": "Aktiviteyi Güncelle (Code)",
+      "description": "Bir PushWard kod Live Activity'sini günceller: kargo dolabında, bir gişede veya bir oturum açma ekranında gösterilecek tek satırlık kod, isteğe bağlı QR kod ve son tarihle. Sunucu, bitiş tarihinde aktiviteyi kendisi sonlandırır.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hesap",
+          "description": "Kullanılacak PushWard hesabı. Home Assistant'a eklenen her PushWard hesabını kullanmak için boş bırakın."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Aktivite slug tanımlayıcısı."
+        },
+        "state": {
+          "name": "Durum",
+          "description": "İstenen aktivite durumu."
+        },
+        "code": {
+          "name": "Kod",
+          "description": "Kod, gönderildiği gibi tek satırda, boşluklar ve tireler dahil. 1-16 karakter, satır sonu yok."
+        },
+        "qr": {
+          "name": "QR Kod",
+          "description": "Telefonun kilit ekranında kodun yanına QR kod olarak çizdiği isteğe bağlı metin, en fazla 84 bayt. Android bunu uygulamada gösterir."
+        },
+        "end_date": {
+          "name": "Bitiş Tarihi",
+          "description": "Kodun geçerli olduğu son Unix zaman damgası (saniye). Kart ona kadar geri sayar ve geçtiğinde sunucu aktiviteyi sonlandırır."
+        },
+        "sensitive": {
+          "name": "Gizli",
+          "description": "Açık, kodu kilitli kilit ekranından, saatten, Android durum çubuğu çipinden ve uyarıdan uzak tutar; Dynamic Island ve Mac göstermeye devam eder. Verilmezse mevcut değer korunur."
+        },
+        "subtitle": {
+          "name": "Alt Başlık",
+          "description": "Aktivitede gösterilen alt başlık metni."
+        },
+        "compact_label": {
+          "name": "Island Etiketi",
+          "description": "Kompakt görünümde şablonun varsayılan içeriğinin yerini alan en fazla 4 karakter. iPhone'da bu, simge, adım halkası veya zaman çizelgesinin yüksek/düşük yığını yerine Dynamic Island'ın ön kısmıdır (minimal görünüm bunu yok sayar); Android 16 QPR2 ve sonrasında durum çubuğu çipinin metnidir."
+        },
+        "compact_trailing_label": {
+          "name": "Island Arka Etiketi",
+          "description": "Dynamic Island kompakt görünümünün arka kısmında şablonun orada gösterdiği içerik (adım sayacı veya zamanlayıcı gibi) yerine gösterilen en fazla 4 karakter. İkisi de ayarlandığında arka simgeye göre önceliklidir. Minimal görünüm bunu yok sayar. PushWard 1.19.1 veya sonrası gerekir."
+        },
+        "compact_trailing_icon": {
+          "name": "Island Arka Simgesi",
+          "description": "Dynamic Island kompakt görünümünün arka kısmında şablonun orada gösterdiği içerik yerine vurgu rengiyle gösterilen SF Symbol veya MDI simgesi (örn. airplane.departure, mdi:airplane-takeoff). Bir Island arka etiketi ayarlandığında yok sayılır. PushWard 1.19.1 veya sonrası gerekir."
+        },
+        "icon": {
+          "name": "Simge",
+          "description": "SF Symbol veya MDI simge adı (örn. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Tamamlanma Mesajı",
+          "description": "Aktivite sona erdiğinde gösterilen mesaj."
+        },
+        "accent_color": {
+          "name": "Vurgu Rengi",
+          "description": "Aktivite için vurgu rengi. Hex (#RRGGBB) veya adlandırılmış renk."
+        },
+        "background_color": {
+          "name": "Arka Plan Rengi",
+          "description": "Live Activity arka plan rengi. Hex (#RRGGBB) veya adlandırılmış renk."
+        },
+        "text_color": {
+          "name": "Metin Rengi",
+          "description": "Live Activity metin rengi. Hex (#RRGGBB) veya adlandırılmış renk."
+        },
+        "tap_action": {
+          "name": "Dokunma Eylemi",
+          "description": "Nesne olarak tüm etkinliğin dokunma hedefi: url (gerekli), isteğe bağlı foreground ve http(s) url için method/headers/body üzerinden sessiz bir webhook."
+        },
+        "sound": {
+          "name": "Ses",
+          "description": "Bu güncelleme için cihazda çalınan bildirim sesi."
+        },
+        "priority": {
+          "name": "Öncelik Geçersiz Kılma",
+          "description": "Güncelleme başına öncelik (0-10). Yalnızca bu push için aktivitenin yapılandırılmış önceliğini geçersiz kılar."
+        },
+        "ended_ttl": {
+          "name": "Bitiş TTL",
+          "description": "Aktivite sona erdikten sonra tutulacağı saniye sayısı."
+        },
+        "stale_ttl": {
+          "name": "Bayatlama TTL",
+          "description": "Aktivitenin bayatlamış sayılmasından önceki saniye sayısı."
+        },
+        "dismissal_ttl": {
+          "name": "Kaldırma TTL'si",
+          "description": "Sona eren etkinliğin kaldırılmadan önce Kilit Ekranı'nda kaç saniye kaldığı. 0, etkinlik bitince onu hemen kaldırır."
+        }
+      }
+    },
+    "update_activity_queue": {
+      "name": "Aktiviteyi Güncelle (Queue)",
+      "description": "Bir PushWard kuyruk Live Activity'sini günceller: her biri kendi durumu, ilerlemesi ve kısa bir değeri olan en fazla 8 satır; örneğin indirmeler veya aynı anda çalışan cihazlar. Sunucu, tüm satırlar tamamlandıktan birkaç saniye sonra aktiviteyi sonlandırır.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hesap",
+          "description": "Kullanılacak PushWard hesabı. Home Assistant'a eklenen her PushWard hesabını kullanmak için boş bırakın."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Aktivite slug tanımlayıcısı."
+        },
+        "state": {
+          "name": "Durum",
+          "description": "İstenen aktivite durumu."
+        },
+        "rows": {
+          "name": "Satırlar",
+          "description": "1-8 satırlık liste. Her biri: label (zorunlu, en fazla 40), isteğe bağlı status (active, pending, done veya failed; verilmezse active), progress (0-1) ve value (en fazla 16 karakter). Liste kayıtlı olanın yerine geçer."
+        },
+        "row_progress": {
+          "name": "Satır İlerlemesi",
+          "description": "Kilit ekranının bir satırın ilerlemesini nasıl çizdiği: her satırın altında bar (varsayılan) veya yanında ring; ring bir satır daha sığdırır."
+        },
+        "order": {
+          "name": "Satır Sırası",
+          "description": "sender (varsayılan) gönderilen sırayı korur; status önce başarısız satırları, sonra active, pending ve done satırlarını koyar."
+        },
+        "auto_end": {
+          "name": "Otomatik sonlandır",
+          "description": "Açık, tüm satırlar tamamlandıktan birkaç saniye sonra aktiviteyi sonlandırır (başarısız bir satır asla tamamlanmış sayılmaz); kapalı, biten kuyruğu Aktiviteyi Sonlandır ile bitirilene kadar açık tutar. Varsayılan olarak açık; verilmezse mevcut değer korunur."
+        },
+        "subtitle": {
+          "name": "Alt Başlık",
+          "description": "Aktivitede gösterilen alt başlık metni."
+        },
+        "compact_label": {
+          "name": "Island Etiketi",
+          "description": "Kompakt görünümde şablonun varsayılan içeriğinin yerini alan en fazla 4 karakter. iPhone'da bu, simge, adım halkası veya zaman çizelgesinin yüksek/düşük yığını yerine Dynamic Island'ın ön kısmıdır (minimal görünüm bunu yok sayar); Android 16 QPR2 ve sonrasında durum çubuğu çipinin metnidir."
+        },
+        "compact_trailing_label": {
+          "name": "Island Arka Etiketi",
+          "description": "Dynamic Island kompakt görünümünün arka kısmında şablonun orada gösterdiği içerik (adım sayacı veya zamanlayıcı gibi) yerine gösterilen en fazla 4 karakter. İkisi de ayarlandığında arka simgeye göre önceliklidir. Minimal görünüm bunu yok sayar. PushWard 1.19.1 veya sonrası gerekir."
+        },
+        "compact_trailing_icon": {
+          "name": "Island Arka Simgesi",
+          "description": "Dynamic Island kompakt görünümünün arka kısmında şablonun orada gösterdiği içerik yerine vurgu rengiyle gösterilen SF Symbol veya MDI simgesi (örn. airplane.departure, mdi:airplane-takeoff). Bir Island arka etiketi ayarlandığında yok sayılır. PushWard 1.19.1 veya sonrası gerekir."
+        },
+        "icon": {
+          "name": "Simge",
+          "description": "SF Symbol veya MDI simge adı (örn. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Tamamlanma Mesajı",
+          "description": "Aktivite sona erdiğinde gösterilen mesaj."
+        },
+        "accent_color": {
+          "name": "Vurgu Rengi",
+          "description": "Aktivite için vurgu rengi. Hex (#RRGGBB) veya adlandırılmış renk."
+        },
+        "background_color": {
+          "name": "Arka Plan Rengi",
+          "description": "Live Activity arka plan rengi. Hex (#RRGGBB) veya adlandırılmış renk."
+        },
+        "text_color": {
+          "name": "Metin Rengi",
+          "description": "Live Activity metin rengi. Hex (#RRGGBB) veya adlandırılmış renk."
+        },
+        "tap_action": {
+          "name": "Dokunma Eylemi",
+          "description": "Nesne olarak tüm etkinliğin dokunma hedefi: url (gerekli), isteğe bağlı foreground ve http(s) url için method/headers/body üzerinden sessiz bir webhook."
+        },
+        "url_action": {
+          "name": "Birincil Düğme",
+          "description": "Nesne olarak birincil dokunulabilir düğme: url (gerekli), isteğe bağlı title, icon, foreground ve sessiz bir webhook için http(s) method/headers/body."
+        },
+        "secondary_url_action": {
+          "name": "İkincil Düğme",
+          "description": "İkincil dokunulabilir düğme — Birincil Düğme ile aynı nesne yapısı."
         },
         "sound": {
           "name": "Ses",

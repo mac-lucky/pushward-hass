@@ -69,6 +69,9 @@ from .const import (
     CHECKLIST_ITEM_LABEL_MAX,
     CHECKLIST_ITEMS_MAX,
     CHECKLIST_ITEMS_MIN,
+    CODE_LINE_BREAKS,
+    CODE_MAX,
+    CODE_QR_MAX_BYTES,
     COMPACT_TRAILING_ICON_PATTERN,
     CONF_E2E_KEY,
     CONF_ENTITY_ID,
@@ -84,6 +87,7 @@ from .const import (
     DISMISSAL_TTL_MAX,
     DISMISSAL_TTL_MIN,
     DOMAIN,
+    GAUGE_THRESHOLDS_MAX,
     IMAGE_SHAPES,
     LOG_LEVELS,
     LOG_LINE_TEXT_MAX,
@@ -112,6 +116,13 @@ from .const import (
     PLAYBACK_STATES,
     PRIORITY_MAX,
     PRIORITY_MIN,
+    QUEUE_ORDERS,
+    QUEUE_ROW_LABEL_MAX,
+    QUEUE_ROW_PROGRESS_STYLES,
+    QUEUE_ROW_STATUSES,
+    QUEUE_ROW_VALUE_MAX,
+    QUEUE_ROWS_MAX,
+    QUEUE_ROWS_MIN,
     RECURRENCE_CRON_MAX_LEN,
     RECURRENCE_MAX_COUNT,
     RETRACT_COLLAPSE_ID_MAX,
@@ -127,6 +138,7 @@ from .const import (
     SUBENTRY_TYPE_WIDGET,
     TAP_ACTION_METHODS,
     TEMPLATE_ALIASES,
+    THRESHOLD_LABEL_MAX,
     TIMELINE_SERIES_LABEL_MAX,
     USAGE_LIMIT_RESOURCES,
     usage_limit_issue_id,
@@ -468,12 +480,22 @@ _ALERT_TEMPLATE_FIELDS = {
     vol.Optional("severity_label"): vol.All(str, vol.Length(max=MAX_SEVERITY_LABEL_LEN)),
     vol.Optional("fired_at"): vol.Coerce(int),
 }
+_THRESHOLD_SCHEMA = vol.Schema(
+    {
+        vol.Required("value"): vol.Coerce(float),
+        vol.Optional("color"): str,  # named/hex; server ValidateColor is authoritative
+        vol.Optional("label"): vol.All(cv.string, vol.Length(max=THRESHOLD_LABEL_MAX)),
+    }
+)
 _GAUGE_TEMPLATE_FIELDS = {
     # A gauge value is a single number (timeline's `value` is the dict form).
     vol.Optional("value"): vol.Coerce(float),
     vol.Optional("min_value"): vol.Coerce(float),
     vol.Optional("max_value"): vol.Coerce(float),
     vol.Optional("unit"): str,
+    # One in-range threshold is the target, two or more are zone marks. The
+    # deprecated union keeps timeline's plain list for this key, which takes both.
+    vol.Optional("thresholds"): vol.All([_THRESHOLD_SCHEMA], vol.Length(max=GAUGE_THRESHOLDS_MAX)),
 }
 _TIMELINE_TEMPLATE_FIELDS = {
     vol.Optional("value"): vol.Any(vol.Coerce(float), dict),
@@ -692,6 +714,53 @@ _CHECKLIST_TEMPLATE_FIELDS = {
 }
 
 
+def _one_line_code(value: str) -> str:
+    if any(char in CODE_LINE_BREAKS for char in value):
+        raise vol.Invalid("code must be one line")
+    return value
+
+
+def _qr_payload(value: str) -> str:
+    if len(value.encode()) > CODE_QR_MAX_BYTES:
+        raise vol.Invalid(f"qr must be at most {CODE_QR_MAX_BYTES} bytes")
+    return value
+
+
+# code: a one-line code with an optional QR payload and deadline; the server
+# ends the card at end_date and fills state, progress, start_date and
+# live_progress itself. sensitive goes out only when the caller sets it: the
+# server keeps the stored value when the key is absent, so leaving it out of a
+# later call never un-hides a code.
+_CODE_TEMPLATE_FIELDS = {
+    # cv.string: YAML hands a numeric code over as an int.
+    vol.Required("code"): vol.All(cv.string, vol.Length(min=1, max=CODE_MAX), _one_line_code),
+    vol.Optional("qr"): vol.All(cv.string, _qr_payload),
+    vol.Optional("end_date"): vol.Coerce(int),
+    vol.Optional("sensitive"): cv.boolean,
+}
+
+# queue: 1-8 rows replaced wholesale per update, like board tiles. The server
+# fills progress (the mean over the rows) and the state text ("3 of 7").
+_QUEUE_ROW_SCHEMA = vol.Schema(
+    {
+        vol.Required("label"): vol.All(cv.string, vol.Length(min=1, max=QUEUE_ROW_LABEL_MAX)),
+        vol.Optional("status"): vol.In(QUEUE_ROW_STATUSES),
+        vol.Optional("progress"): vol.All(vol.Coerce(float), vol.Range(min=0.0, max=1.0)),
+        vol.Optional("value"): vol.All(cv.string, vol.Length(max=QUEUE_ROW_VALUE_MAX)),
+    }
+)
+_QUEUE_TEMPLATE_FIELDS = {
+    vol.Optional("rows"): vol.All([_QUEUE_ROW_SCHEMA], vol.Length(min=QUEUE_ROWS_MIN, max=QUEUE_ROWS_MAX)),
+    vol.Optional("row_progress"): vol.In(QUEUE_ROW_PROGRESS_STYLES),
+    vol.Optional("order"): vol.In(QUEUE_ORDERS),
+    # Same switch as checklist's: left out keeps the stored value (true by default).
+    vol.Optional("auto_end"): cv.boolean,
+    # The button row under the rows; the other lean templates have none.
+    vol.Optional("url_action"): _URL_ACTION_SCHEMA,
+    vol.Optional("secondary_url_action"): _URL_ACTION_SCHEMA,
+}
+
+
 # Lean field groups for board/log/media: only the fields those templates actually render.
 # Board/log have no progress bar, no remaining_time, and no whole-activity button slots
 # (board uses per-tile url_action; log has no buttons; media has its own transport row and
@@ -715,14 +784,19 @@ _BOARD_LOG_APPEARANCE_FIELDS = {
 _BOARD_LOG_ACTION_FIELDS = {vol.Optional("tap_action"): _TAP_ACTION_SCHEMA}  # whole-activity tap only
 
 
-def _lean_update_schema(*template_fields: dict) -> vol.Schema:
-    """Build a lean board/log/media update schema: only the fields those templates render."""
+def _lean_update_schema(*template_fields: dict, server_state: bool = False) -> vol.Schema:
+    """Build a lean board/log/media update schema: only the fields those templates render.
+
+    server_state leaves out state_text, for the templates whose state text the server writes.
+    """
     merged = {
         **_UPDATE_TOPLEVEL_FIELDS,
         **_BOARD_LOG_LABEL_FIELDS,
         **_BOARD_LOG_APPEARANCE_FIELDS,
         **_BOARD_LOG_ACTION_FIELDS,
     }
+    if server_state:
+        del merged["state_text"]
     for group in template_fields:
         merged.update(group)
     return vol.Schema(merged)
@@ -764,20 +838,17 @@ _UPDATE_TEMPLATE_SCHEMAS = {
     # server rejects url_action/secondary_url_action and alarm/snooze on it, and
     # it has no image slot.
     "approval": vol.All(_lean_update_schema(_APPROVAL_TEMPLATE_FIELDS), _validate_approval_update),
-    # checklist is lean as well, minus state_text: the server writes the state
-    # text ("3 of 8") itself from the ticks.
-    "checklist": vol.Schema(
-        {
-            key: validator
-            for key, validator in _lean_update_schema(_CHECKLIST_TEMPLATE_FIELDS).schema.items()
-            if str(key) != "state_text"
-        }
-    ),
+    # checklist, code and queue are lean as well, minus state_text: the server
+    # writes the state text itself ("3 of 8", the code, "3 of 7").
+    "checklist": _lean_update_schema(_CHECKLIST_TEMPLATE_FIELDS, server_state=True),
+    "code": _lean_update_schema(_CODE_TEMPLATE_FIELDS, server_state=True),
+    "queue": _lean_update_schema(_QUEUE_TEMPLATE_FIELDS, server_state=True),
 }
 
 # The deprecated update_activity accepts every template's fields (plus an explicit
-# `template` selector) - i.e. the union of all per-template schemas. The approval
-# cross-field validator deliberately rides only _UPDATE_TEMPLATE_SCHEMAS["approval"]:
+# `template` selector) - i.e. the union of all per-template schemas, except code and
+# queue: they only have their own actions (code's required field would bind the union).
+# The approval cross-field validator deliberately rides only _UPDATE_TEMPLATE_SCHEMAS["approval"]:
 # end_date means something else on most of the templates merged into this union.
 SCHEMA_UPDATE_ACTIVITY = _update_template_schema(
     {vol.Optional("template"): str},

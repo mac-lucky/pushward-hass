@@ -949,6 +949,10 @@
           "name": "Unità",
           "description": "Unità di visualizzazione per il valore (es. °C, %)."
         },
+        "thresholds": {
+          "name": "Soglie",
+          "description": "Fino a 4 segni sull'indicatore, ognuno un oggetto: value (obbligatorio), color e label facoltativi (max 12). Una soglia dentro l'intervallo è disegnata come obiettivo accanto al valore; due o più come segni di zona."
+        },
         "state_text": {
           "name": "Testo stato",
           "description": "Testo visualizzato come stato dell'attività."
@@ -1676,6 +1680,202 @@
         "tap_action": {
           "name": "Azione al tocco",
           "description": "Bersaglio del tocco sull'intera attività come oggetto: url (obbligatorio), foreground facoltativo e, per un url http(s), un webhook silenzioso tramite method/headers/body."
+        },
+        "sound": {
+          "name": "Suono",
+          "description": "Suono di notifica riprodotto sul dispositivo per questo aggiornamento."
+        },
+        "priority": {
+          "name": "Priorità temporanea",
+          "description": "Priorità per singolo aggiornamento (0-10). Sostituisce la priorità configurata dell'attività solo per questo push."
+        },
+        "ended_ttl": {
+          "name": "TTL terminazione",
+          "description": "Secondi durante i quali conservare l'attività dopo la sua conclusione."
+        },
+        "stale_ttl": {
+          "name": "TTL inattività",
+          "description": "Secondi prima che l'attività venga considerata obsoleta."
+        },
+        "dismissal_ttl": {
+          "name": "TTL di rimozione",
+          "description": "Secondi per cui l'attività terminata resta sulla schermata di blocco prima di essere rimossa. 0 la rimuove immediatamente al termine."
+        }
+      }
+    },
+    "update_activity_code": {
+      "name": "Aggiorna attività (Code)",
+      "description": "Aggiorna una Live Activity codice di PushWard: una riga di codice da mostrare a un armadietto pacchi, a uno sportello o a un accesso, con QR code e scadenza facoltativi. Il server termina l'attività da solo alla data di fine.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Account PushWard da usare. Lascia vuoto per usare ogni account PushWard aggiunto a Home Assistant."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Identificatore slug dell'attività."
+        },
+        "state": {
+          "name": "Stato",
+          "description": "Stato desiderato dell'attività."
+        },
+        "code": {
+          "name": "Codice",
+          "description": "Il codice, su una riga esattamente come inviato, spazi e trattini compresi. 1-16 caratteri, senza a capo."
+        },
+        "qr": {
+          "name": "QR code",
+          "description": "Testo facoltativo che il telefono disegna come QR code accanto al codice nella schermata di blocco, al massimo 84 byte. Android lo mostra nell'app."
+        },
+        "end_date": {
+          "name": "Data di fine",
+          "description": "Timestamp Unix (secondi) fino al quale il codice è valido. La scheda conta alla rovescia fino ad allora e il server termina l'attività quando passa."
+        },
+        "sensitive": {
+          "name": "Riservato",
+          "description": "Attivo tiene il codice fuori dalla schermata di blocco bloccata, dall'orologio, dal chip della barra di stato di Android e dall'avviso; la Dynamic Island e il Mac continuano a mostrarlo. Se omesso, resta il valore già impostato."
+        },
+        "subtitle": {
+          "name": "Sottotitolo",
+          "description": "Testo del sottotitolo visualizzato nell'attività."
+        },
+        "compact_label": {
+          "name": "Etichetta Island",
+          "description": "Fino a 4 caratteri che sostituiscono il contenuto predefinito del modello nella vista compatta. Su iPhone è la parte anteriore della Dynamic Island, al posto dell'icona, dell'anello dei passaggi o della pila massimo/minimo della cronologia (la presentazione minima li ignora); su Android 16 QPR2 e versioni successive è il testo del chip nella barra di stato."
+        },
+        "compact_trailing_label": {
+          "name": "Etichetta Island posteriore",
+          "description": "Fino a 4 caratteri mostrati nella parte posteriore della vista compatta della Dynamic Island al posto di ciò che il modello vi mostra, come il contatore dei passaggi o il timer. Ha la precedenza sull'icona posteriore quando sono impostate entrambe. La presentazione minima li ignora. Richiede PushWard 1.19.1 o successivo."
+        },
+        "compact_trailing_icon": {
+          "name": "Icona Island posteriore",
+          "description": "Icona SF Symbol o MDI (es. airplane.departure, mdi:airplane-takeoff) mostrata nella parte posteriore della vista compatta della Dynamic Island al posto di ciò che il modello vi mostra, colorata con il colore accento. Ignorata quando è impostata un'etichetta Island posteriore. Richiede PushWard 1.19.1 o successivo."
+        },
+        "icon": {
+          "name": "Icona",
+          "description": "Nome icona SF Symbol o MDI (es. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Messaggio di completamento",
+          "description": "Messaggio visualizzato al termine dell'attività."
+        },
+        "accent_color": {
+          "name": "Colore accento",
+          "description": "Colore accento per l'attività. Esadecimale (#RRGGBB) o nome del colore."
+        },
+        "background_color": {
+          "name": "Colore sfondo",
+          "description": "Colore di sfondo della Live Activity. Esadecimale (#RRGGBB) o nome del colore."
+        },
+        "text_color": {
+          "name": "Colore testo",
+          "description": "Colore del testo della Live Activity. Esadecimale (#RRGGBB) o nome del colore."
+        },
+        "tap_action": {
+          "name": "Azione al tocco",
+          "description": "Bersaglio del tocco sull'intera attività come oggetto: url (obbligatorio), foreground facoltativo e, per un url http(s), un webhook silenzioso tramite method/headers/body."
+        },
+        "sound": {
+          "name": "Suono",
+          "description": "Suono di notifica riprodotto sul dispositivo per questo aggiornamento."
+        },
+        "priority": {
+          "name": "Priorità temporanea",
+          "description": "Priorità per singolo aggiornamento (0-10). Sostituisce la priorità configurata dell'attività solo per questo push."
+        },
+        "ended_ttl": {
+          "name": "TTL terminazione",
+          "description": "Secondi durante i quali conservare l'attività dopo la sua conclusione."
+        },
+        "stale_ttl": {
+          "name": "TTL inattività",
+          "description": "Secondi prima che l'attività venga considerata obsoleta."
+        },
+        "dismissal_ttl": {
+          "name": "TTL di rimozione",
+          "description": "Secondi per cui l'attività terminata resta sulla schermata di blocco prima di essere rimossa. 0 la rimuove immediatamente al termine."
+        }
+      }
+    },
+    "update_activity_queue": {
+      "name": "Aggiorna attività (Queue)",
+      "description": "Aggiorna una Live Activity coda di PushWard: fino a 8 righe, ognuna con stato, avanzamento e un breve valore propri, come download o elettrodomestici in funzione insieme. Il server termina l'attività pochi secondi dopo che tutte le righe sono completate.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Account PushWard da usare. Lascia vuoto per usare ogni account PushWard aggiunto a Home Assistant."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Identificatore slug dell'attività."
+        },
+        "state": {
+          "name": "Stato",
+          "description": "Stato desiderato dell'attività."
+        },
+        "rows": {
+          "name": "Righe",
+          "description": "Elenco di 1-8 righe. Ognuna: label (obbligatorio, max 40), status facoltativo (active, pending, done o failed; active se omesso), progress (0-1) e value (max 16 caratteri). L'elenco sostituisce quello salvato."
+        },
+        "row_progress": {
+          "name": "Avanzamento righe",
+          "description": "Come la schermata di blocco disegna l'avanzamento di una riga: bar sotto ogni riga (predefinito) o ring accanto, che fa spazio a una riga in più."
+        },
+        "order": {
+          "name": "Ordine righe",
+          "description": "sender (predefinito) mantiene l'ordine inviato; status mette prima le righe non riuscite, poi active, pending e done."
+        },
+        "auto_end": {
+          "name": "Termina automaticamente",
+          "description": "Attivo termina l'attività pochi secondi dopo che tutte le righe sono completate (una riga non riuscita non conta mai come completata); disattivo lascia aperta una coda finita finché non viene chiusa con Termina attività. Attivo per impostazione predefinita; se omesso, resta il valore già impostato."
+        },
+        "subtitle": {
+          "name": "Sottotitolo",
+          "description": "Testo del sottotitolo visualizzato nell'attività."
+        },
+        "compact_label": {
+          "name": "Etichetta Island",
+          "description": "Fino a 4 caratteri che sostituiscono il contenuto predefinito del modello nella vista compatta. Su iPhone è la parte anteriore della Dynamic Island, al posto dell'icona, dell'anello dei passaggi o della pila massimo/minimo della cronologia (la presentazione minima li ignora); su Android 16 QPR2 e versioni successive è il testo del chip nella barra di stato."
+        },
+        "compact_trailing_label": {
+          "name": "Etichetta Island posteriore",
+          "description": "Fino a 4 caratteri mostrati nella parte posteriore della vista compatta della Dynamic Island al posto di ciò che il modello vi mostra, come il contatore dei passaggi o il timer. Ha la precedenza sull'icona posteriore quando sono impostate entrambe. La presentazione minima li ignora. Richiede PushWard 1.19.1 o successivo."
+        },
+        "compact_trailing_icon": {
+          "name": "Icona Island posteriore",
+          "description": "Icona SF Symbol o MDI (es. airplane.departure, mdi:airplane-takeoff) mostrata nella parte posteriore della vista compatta della Dynamic Island al posto di ciò che il modello vi mostra, colorata con il colore accento. Ignorata quando è impostata un'etichetta Island posteriore. Richiede PushWard 1.19.1 o successivo."
+        },
+        "icon": {
+          "name": "Icona",
+          "description": "Nome icona SF Symbol o MDI (es. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Messaggio di completamento",
+          "description": "Messaggio visualizzato al termine dell'attività."
+        },
+        "accent_color": {
+          "name": "Colore accento",
+          "description": "Colore accento per l'attività. Esadecimale (#RRGGBB) o nome del colore."
+        },
+        "background_color": {
+          "name": "Colore sfondo",
+          "description": "Colore di sfondo della Live Activity. Esadecimale (#RRGGBB) o nome del colore."
+        },
+        "text_color": {
+          "name": "Colore testo",
+          "description": "Colore del testo della Live Activity. Esadecimale (#RRGGBB) o nome del colore."
+        },
+        "tap_action": {
+          "name": "Azione al tocco",
+          "description": "Bersaglio del tocco sull'intera attività come oggetto: url (obbligatorio), foreground facoltativo e, per un url http(s), un webhook silenzioso tramite method/headers/body."
+        },
+        "url_action": {
+          "name": "Pulsante primario",
+          "description": "Pulsante primario toccabile come oggetto: url (obbligatorio), title, icon e foreground facoltativi, e method/headers/body http(s) per un webhook silenzioso."
+        },
+        "secondary_url_action": {
+          "name": "Pulsante secondario",
+          "description": "Pulsante secondario toccabile — stessa forma di oggetto del pulsante primario."
         },
         "sound": {
           "name": "Suono",

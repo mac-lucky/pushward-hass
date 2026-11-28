@@ -586,10 +586,10 @@ TODO_WATCH_FINAL_READ_MINUTES = 30
 # Templates offered by the tracked-entity config flow (each has a mapper).
 TEMPLATES = ["generic", "countdown", "alert", "steps", "gauge", "timeline", "board", "log", "media"]
 # Templates with an update_activity_<template> action: every template the flow
-# offers, plus approval and checklist, which are service-only (like media once
-# was) until the flow grows an editor for them - a flow-created approval config
-# could not name its answer buttons, so every create would 422.
-SERVICE_TEMPLATES = (*TEMPLATES, "approval", "checklist")
+# offers, plus approval, checklist, code and queue, which are service-only (like
+# media once was) until the flow grows an editor for them - a flow-created approval
+# config could not name its answer buttons, so every create would 422.
+SERVICE_TEMPLATES = (*TEMPLATES, "approval", "checklist", "code", "queue")
 # Template names the server accepts as input for another one. The docs call the
 # countdown template "Timer"; stored rows and pushes keep saying "countdown".
 TEMPLATE_ALIASES = {"timer": "countdown"}
@@ -655,6 +655,27 @@ CHECKLIST_ITEMS_MAX = 8
 CHECKLIST_ITEM_LABEL_MAX = 40
 # \Z, not $, for the same reason as APPROVAL_OPTION_ID_PATTERN.
 CHECKLIST_ITEM_ID_PATTERN = r"^[A-Za-z0-9_-]{1,16}\Z"
+
+# Code template caps (mirror the server's limits). `code` is one line of 1-16
+# characters (runes); `qr` is counted in UTF-8 bytes. The server fills `state`
+# (the code, or the subtitle else the name when `sensitive`), `progress`,
+# `start_date` and `live_progress` for older app builds, and ends the card at
+# `end_date` by itself.
+CODE_MAX = 16
+CODE_QR_MAX_BYTES = 84
+# What the server counts as a line break in a code (Go's codeLineBreaks).
+CODE_LINE_BREAKS = "\n\r\v\f\x85\u2028\u2029"
+
+# Queue template caps (mirror the server's limits). `rows` replace wholesale on
+# update; the server fills `progress` (the mean over the rows) and the `state`
+# text ("3 of 7") itself. A row without `status` is active.
+QUEUE_ROWS_MIN = 1
+QUEUE_ROWS_MAX = 8
+QUEUE_ROW_LABEL_MAX = 40
+QUEUE_ROW_VALUE_MAX = 16
+QUEUE_ROW_STATUSES = ("active", "pending", "done", "failed")
+QUEUE_ROW_PROGRESS_STYLES = ("bar", "ring")
+QUEUE_ORDERS = ("sender", "status")
 
 # Widget templates (server: pushward-server/internal/model/widget.go)
 WIDGET_TEMPLATE_VALUE = "value"
@@ -905,6 +926,9 @@ TIMELINE_SERIES_LABEL_MAX = 32
 # THRESHOLD_LABEL_MAX runes.
 THRESHOLDS_MAX = 5
 THRESHOLD_LABEL_MAX = 12
+# A gauge takes fewer: one in-range threshold is drawn as the target, two or more
+# as zone marks.
+GAUGE_THRESHOLDS_MAX = 4
 
 # Timeline scales
 SCALES = ["linear", "logarithmic"]

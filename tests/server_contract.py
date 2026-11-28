@@ -57,9 +57,12 @@ from custom_components.pushward.const import (
     CHECKLIST_ITEM_LABEL_MAX,
     CHECKLIST_ITEMS_MAX,
     CHECKLIST_ITEMS_MIN,
+    CODE_MAX,
+    CODE_QR_MAX_BYTES,
     COUNTDOWN_DIRECTION_UP,
     COUNTDOWN_DIRECTIONS,
     COUNTDOWN_DOWN_ONLY_FIELDS,
+    GAUGE_THRESHOLDS_MAX,
     IMAGE_SHAPES,
     IMAGE_THUMBHASH_MAX,
     IMAGE_URL_MAX,
@@ -87,6 +90,13 @@ from custom_components.pushward.const import (
     PLAYBACK_STATES,
     PRIORITY_MAX,
     PRIORITY_MIN,
+    QUEUE_ORDERS,
+    QUEUE_ROW_LABEL_MAX,
+    QUEUE_ROW_PROGRESS_STYLES,
+    QUEUE_ROW_STATUSES,
+    QUEUE_ROW_VALUE_MAX,
+    QUEUE_ROWS_MAX,
+    QUEUE_ROWS_MIN,
     SCALES,
     SCHEDULE_LEVELS,
     SERVICE_TEMPLATES,
@@ -187,10 +197,22 @@ CLOCK_SERVER_OWNED = ("paused_at", "paused_seconds")
 # \Z, not $: Python's $ also matches before a trailing newline; the server's does not.
 _APPROVAL_OPTION_ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}\Z")
 # The checklist-only content fields. `tick_url` is server-owned, so it is a
-# violation even on checklist itself. auto_end false counts as sent.
-CHECKLIST_FIELDS = ("items", "tick_url", "auto_end")
+# violation even on checklist itself.
+CHECKLIST_FIELDS = ("items", "tick_url")
+# auto_end is checklist's switch, shared with queue. false counts as sent.
+AUTO_END_TEMPLATES = ("checklist", "queue")
 # Restated like the approval option id: 1-16 of [A-Za-z0-9_-], no leading rule.
 _CHECKLIST_ITEM_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,16}\Z")
+# The code-only and queue-only content fields; the server 422s them elsewhere.
+# sensitive false counts as absent there, as on the server.
+CODE_FIELDS = ("code", "qr", "sensitive")
+QUEUE_FIELDS = ("rows", "row_progress", "order")
+# What the server writes on these templates for older app builds; a client never sends it.
+CODE_SERVER_FILLED = ("state", "progress", "start_date", "live_progress")
+QUEUE_SERVER_FILLED = ("state", "progress", "live_progress")
+# Restated rather than imported, like the patterns above: what the server
+# counts as a line break inside a code.
+_CODE_LINE_BREAKS = "\n\r\v\f\x85\u2028\u2029"
 
 # Padded standard-alphabet base64 - the only form Swift's Data(base64Encoded:) reads.
 _THUMBHASH_B64_RE = re.compile(r"[A-Za-z0-9+/]+={0,2}")
@@ -332,8 +354,15 @@ def assert_valid_activity_content(content: dict, *, where: str = "activity") -> 
     _assert_media(content, where, template)
     # And the approval fields, for the same reason.
     _assert_approval(content, where, template)
-    # And the checklist fields.
+    # And the checklist fields, and the code and queue ones.
     _assert_checklist(content, where, template)
+    _assert_code(content, where, template)
+    _assert_queue(content, where, template)
+    if content.get("auto_end") is not None:
+        if template not in AUTO_END_TEMPLATES:
+            _fail(where, f"auto_end is only supported by {list(AUTO_END_TEMPLATES)}, got {template!r}")
+        if not isinstance(content["auto_end"], bool):
+            _fail(where, f"auto_end must be a bool, got {content['auto_end']!r}")
     # And the countdown clock fields.
     if template != "countdown" and (present := [f for f in CLOCK_FIELDS if f in content]):
         _fail(where, f"{present} are only supported by the 'countdown' template, got {template!r}")
@@ -624,8 +653,6 @@ def _assert_checklist(content: dict, where: str, template: str) -> None:
     for field in ("url_action", "secondary_url_action", "alarm"):
         if content.get(field) is not None:
             _fail(where, f"{field} is not supported by the 'checklist' template")
-    if content.get("auto_end") is not None and not isinstance(content["auto_end"], bool):
-        _fail(where, f"auto_end must be a bool, got {content['auto_end']!r}")
 
     items = content.get("items")
     if items is None:
@@ -649,6 +676,95 @@ def _assert_checklist(content: dict, where: str, template: str) -> None:
     ids = [item.get("id") for item in items]
     if len(set(ids)) != len(ids):
         _fail(where, f"item ids must be unique, got {ids}")
+
+
+def _assert_code(content: dict, where: str, template: str) -> None:
+    """The code template: code only, one line of 1-16 characters, qr in bytes, no buttons, nothing server-filled."""
+    present = [f for f in CODE_FIELDS if content.get(f) not in (None, "", False)]
+    if template != "code":
+        if present:
+            _fail(where, f"{present} are only supported by the 'code' template, got {template!r}")
+        return
+
+    # Presence, not value: the card has no buttons, and a null would only ask the
+    # server to clear a key the template refuses anyway.
+    for field in (*CODE_SERVER_FILLED, "url", "secondary_url", "url_action", "secondary_url_action", "alarm"):
+        if field in content:
+            _fail(where, f"code must not send {field}")
+    for field in ("tiles", "lines"):
+        if content.get(field) not in (None, []):
+            _fail(where, f"{field} is not supported by the 'code' template")
+
+    code = content.get("code")
+    if not isinstance(code, str) or not code:
+        _fail(where, f"code requires code as a non-empty string, got {code!r}")
+    if len(code) > CODE_MAX:
+        _fail(where, f"code must be at most {CODE_MAX} characters, got {len(code)}")
+    if any(char in _CODE_LINE_BREAKS for char in code):
+        _fail(where, f"code must be one line, got {code!r}")
+    qr = content.get("qr")
+    if qr is not None:
+        if not isinstance(qr, str):
+            _fail(where, f"qr must be a string, got {type(qr).__name__}")
+        if len(qr.encode()) > CODE_QR_MAX_BYTES:
+            _fail(where, f"qr must be at most {CODE_QR_MAX_BYTES} bytes, got {len(qr.encode())}")
+    if "sensitive" in content and not isinstance(content["sensitive"], bool):
+        _fail(where, f"sensitive must be a bool, got {content['sensitive']!r}")
+    end_date = content.get("end_date")
+    if end_date is not None:
+        if not _is_int(end_date) or end_date <= 0:
+            _fail(where, f"code end_date must be a positive timestamp, got {end_date!r}")
+        if end_date > _now() + MAX_FUTURE_OFFSET:
+            _fail(where, f"code end_date must be within 5 years of now, got {end_date}")
+
+
+def _assert_queue(content: dict, where: str, template: str) -> None:
+    """The queue template: queue only, 1-8 bounded rows, nothing server-filled."""
+    present = [f for f in QUEUE_FIELDS if content.get(f) not in (None, "", [])]
+    if template != "queue":
+        if present:
+            _fail(where, f"{present} are only supported by the 'queue' template, got {template!r}")
+        return
+
+    for field in QUEUE_SERVER_FILLED:
+        if field in content:
+            _fail(where, f"queue must not send {field} (server-filled)")
+    for field in ("tiles", "lines"):
+        if content.get(field) not in (None, []):
+            _fail(where, f"{field} is not supported by the 'queue' template")
+    if content.get("alarm") is not None:
+        _fail(where, "alarm is not supported by the 'queue' template")
+    row_progress = content.get("row_progress")
+    if row_progress is not None and row_progress not in QUEUE_ROW_PROGRESS_STYLES:
+        _fail(where, f"row_progress must be one of {list(QUEUE_ROW_PROGRESS_STYLES)}, got {row_progress!r}")
+    order = content.get("order")
+    if order is not None and order not in QUEUE_ORDERS:
+        _fail(where, f"order must be one of {list(QUEUE_ORDERS)}, got {order!r}")
+
+    rows = content.get("rows")
+    if rows is None:
+        return
+    if not isinstance(rows, list):
+        _fail(where, f"rows must be a list, got {type(rows).__name__}")
+    if not (QUEUE_ROWS_MIN <= len(rows) <= QUEUE_ROWS_MAX):
+        _fail(where, f"queue requires {QUEUE_ROWS_MIN}-{QUEUE_ROWS_MAX} rows, got {len(rows)}")
+    for i, row in enumerate(rows):
+        if not isinstance(row, dict):
+            _fail(where, f"rows[{i}] must be an object, got {type(row).__name__}")
+        label = row.get("label")
+        if not isinstance(label, str) or not label:
+            _fail(where, f"rows[{i}].label is required")
+        _check_len(label, QUEUE_ROW_LABEL_MAX, f"rows[{i}].label", where)
+        status = row.get("status")
+        if status is not None and status not in QUEUE_ROW_STATUSES:
+            _fail(where, f"rows[{i}].status must be one of {list(QUEUE_ROW_STATUSES)}, got {status!r}")
+        progress = row.get("progress")
+        if progress is not None and (not _is_finite_number(progress) or not (0.0 <= float(progress) <= 1.0)):
+            _fail(where, f"rows[{i}].progress must be a finite number in [0.0, 1.0], got {progress!r}")
+        value = row.get("value")
+        if value is not None and not isinstance(value, str):
+            _fail(where, f"rows[{i}].value must be a string, got {type(value).__name__}")
+        _check_len(value, QUEUE_ROW_VALUE_MAX, f"rows[{i}].value", where)
 
 
 def _assert_live_progress(content: dict, where: str, template: str) -> None:
@@ -806,6 +922,21 @@ def _assert_gauge(content: dict, where: str) -> None:
     if not (float(min_v) <= float(value) <= float(max_v)):
         _fail(where, f"gauge value ({value}) must be within [{min_v}, {max_v}]")
     _check_len(content.get("unit"), ACTIVITY_UNIT_MAX, "unit", where)
+    # Out-of-range thresholds are accepted and not drawn, so only the shape is checked.
+    _check_thresholds(content, GAUGE_THRESHOLDS_MAX, "gauge", where)
+
+
+def _check_thresholds(content: dict, cap: int, template: str, where: str) -> None:
+    thresholds = content.get("thresholds") or []
+    if len(thresholds) > cap:
+        _fail(where, f"{template} supports at most {cap} thresholds, got {len(thresholds)}")
+    for i, t in enumerate(thresholds):
+        if not isinstance(t, dict):
+            _fail(where, f"thresholds[{i}] must be an object, got {type(t).__name__}")
+        if not _is_finite_number(t.get("value")):
+            _fail(where, f"thresholds[{i}].value must be a finite number")
+        _check_color(t.get("color"), f"thresholds[{i}].color", where)
+        _check_len(t.get("label"), THRESHOLD_LABEL_MAX, f"thresholds[{i}].label", where)
 
 
 def _assert_timeline(content: dict, where: str) -> None:
@@ -843,16 +974,7 @@ def _assert_timeline(content: dict, where: str) -> None:
         _fail(where, f"timeline decimals must be an int in [0, 10], got {decimals!r}")
     _check_len(content.get("unit"), ACTIVITY_UNIT_MAX, "unit", where)
 
-    thresholds = content.get("thresholds") or []
-    if len(thresholds) > THRESHOLDS_MAX:
-        _fail(where, f"timeline supports at most {THRESHOLDS_MAX} thresholds, got {len(thresholds)}")
-    for i, t in enumerate(thresholds):
-        if not isinstance(t, dict):
-            _fail(where, f"thresholds[{i}] must be an object, got {type(t).__name__}")
-        if not _is_finite_number(t.get("value")):
-            _fail(where, f"thresholds[{i}].value must be a finite number")
-        _check_color(t.get("color"), f"thresholds[{i}].color", where)
-        _check_len(t.get("label"), THRESHOLD_LABEL_MAX, f"thresholds[{i}].label", where)
+    _check_thresholds(content, THRESHOLDS_MAX, "timeline", where)
 
     units = content.get("units") or {}
     if len(units) > MAX_TIMELINE_SERIES:

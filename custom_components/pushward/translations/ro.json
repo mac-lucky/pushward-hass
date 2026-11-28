@@ -949,6 +949,10 @@
           "name": "Unitate",
           "description": "Unitatea de afișare pentru valoare (ex. °C, %)."
         },
+        "thresholds": {
+          "name": "Praguri",
+          "description": "Până la 4 marcaje pe indicator, fiecare un obiect: value (obligatoriu), opțional color și label (max. 12). Un prag în interval este desenat ca țintă lângă valoare; două sau mai multe, ca marcaje de zonă."
+        },
         "state_text": {
           "name": "Text stare",
           "description": "Textul afișat ca stare a activității."
@@ -1676,6 +1680,202 @@
         "tap_action": {
           "name": "Acțiune la atingere",
           "description": "Țintă de atingere pentru întreaga activitate, sub formă de obiect: url (obligatoriu), foreground opțional și, pentru un url http(s), un webhook silențios prin method/headers/body."
+        },
+        "sound": {
+          "name": "Sunet",
+          "description": "Sunetul de notificare redat pe dispozitiv pentru această actualizare."
+        },
+        "priority": {
+          "name": "Suprascriere prioritate",
+          "description": "Prioritate per actualizare (0-10). Suprascrie prioritatea configurată a activității doar pentru acest push."
+        },
+        "ended_ttl": {
+          "name": "TTL după încheiere",
+          "description": "Secunde pentru a păstra activitatea după ce se încheie."
+        },
+        "stale_ttl": {
+          "name": "TTL inactivitate",
+          "description": "Secunde înainte ca activitatea să fie considerată inactivă."
+        },
+        "dismissal_ttl": {
+          "name": "TTL de eliminare",
+          "description": "Numărul de secunde în care activitatea încheiată rămâne pe ecranul de blocare înainte de a fi eliminată. 0 o elimină imediat la încheiere."
+        }
+      }
+    },
+    "update_activity_code": {
+      "name": "Actualizați activitatea (Code)",
+      "description": "Actualizează o Live Activity PushWard de tip cod: un rând de cod de arătat la un locker de colete, la un ghișeu sau la o autentificare, cu cod QR și termen opționale. Serverul încheie singur activitatea la data de încheiere.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Cont",
+          "description": "Contul PushWard de folosit. Lăsați gol pentru a folosi fiecare cont PushWard adăugat în Home Assistant."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Identificatorul slug al activității."
+        },
+        "state": {
+          "name": "Stare",
+          "description": "Starea dorită a activității."
+        },
+        "code": {
+          "name": "Cod",
+          "description": "Codul, pe un singur rând exact cum a fost trimis, cu spații și cratime. 1-16 caractere, fără rând nou."
+        },
+        "qr": {
+          "name": "Cod QR",
+          "description": "Text opțional pe care telefonul îl desenează ca cod QR lângă cod pe ecranul de blocare, cel mult 84 de octeți. Android îl arată în aplicație."
+        },
+        "end_date": {
+          "name": "Dată de încheiere",
+          "description": "Marcaj de timp Unix (secunde) până la care codul este valabil. Cardul numără invers până atunci, iar serverul încheie activitatea când trece."
+        },
+        "sensitive": {
+          "name": "Confidențial",
+          "description": "Activat ține codul departe de ecranul de blocare blocat, de ceas, de cipul din bara de stare Android și de alertă; Dynamic Island și Mac îl arată în continuare. Dacă lipsește, se păstrează valoarea existentă."
+        },
+        "subtitle": {
+          "name": "Subtitrare",
+          "description": "Textul de subtitrare afișat în activitate."
+        },
+        "compact_label": {
+          "name": "Etichetă Island",
+          "description": "Până la 4 caractere care înlocuiesc conținutul implicit al șablonului în vizualizarea compactă. Pe iPhone este partea din față a Dynamic Island, în locul pictogramei, al inelului pașilor sau al stivei maxim/minim a cronologiei (prezentarea minimală le ignoră); pe Android 16 QPR2 și versiunile ulterioare este textul cipului din bara de stare."
+        },
+        "compact_trailing_label": {
+          "name": "Etichetă Island din spate",
+          "description": "Până la 4 caractere afișate în partea din spate a vizualizării compacte Dynamic Island în locul a ceea ce afișează șablonul acolo, cum ar fi contorul de pași sau cronometrul. Are prioritate față de pictograma din spate când sunt setate ambele. Prezentarea minimală le ignoră. Necesită PushWard 1.19.1 sau mai nou."
+        },
+        "compact_trailing_icon": {
+          "name": "Pictogramă Island din spate",
+          "description": "Pictogramă SF Symbol sau MDI (ex. airplane.departure, mdi:airplane-takeoff) afișată în partea din spate a vizualizării compacte Dynamic Island în locul a ceea ce afișează șablonul acolo, colorată cu culoarea de accent. Ignorată când este setată o etichetă Island din spate. Necesită PushWard 1.19.1 sau mai nou."
+        },
+        "icon": {
+          "name": "Pictogramă",
+          "description": "Numele unui SF Symbol sau pictogramă MDI (ex. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Mesaj de finalizare",
+          "description": "Mesajul afișat la încheierea activității."
+        },
+        "accent_color": {
+          "name": "Culoare accent",
+          "description": "Culoarea de accent pentru activitate. Hex (#RRGGBB) sau culoare numită."
+        },
+        "background_color": {
+          "name": "Culoare fundal",
+          "description": "Culoarea de fundal a Live Activity. Hex (#RRGGBB) sau culoare numită."
+        },
+        "text_color": {
+          "name": "Culoare text",
+          "description": "Culoarea textului Live Activity. Hex (#RRGGBB) sau culoare numită."
+        },
+        "tap_action": {
+          "name": "Acțiune la atingere",
+          "description": "Țintă de atingere pentru întreaga activitate, sub formă de obiect: url (obligatoriu), foreground opțional și, pentru un url http(s), un webhook silențios prin method/headers/body."
+        },
+        "sound": {
+          "name": "Sunet",
+          "description": "Sunetul de notificare redat pe dispozitiv pentru această actualizare."
+        },
+        "priority": {
+          "name": "Suprascriere prioritate",
+          "description": "Prioritate per actualizare (0-10). Suprascrie prioritatea configurată a activității doar pentru acest push."
+        },
+        "ended_ttl": {
+          "name": "TTL după încheiere",
+          "description": "Secunde pentru a păstra activitatea după ce se încheie."
+        },
+        "stale_ttl": {
+          "name": "TTL inactivitate",
+          "description": "Secunde înainte ca activitatea să fie considerată inactivă."
+        },
+        "dismissal_ttl": {
+          "name": "TTL de eliminare",
+          "description": "Numărul de secunde în care activitatea încheiată rămâne pe ecranul de blocare înainte de a fi eliminată. 0 o elimină imediat la încheiere."
+        }
+      }
+    },
+    "update_activity_queue": {
+      "name": "Actualizați activitatea (Queue)",
+      "description": "Actualizează o Live Activity PushWard de tip coadă: până la 8 rânduri, fiecare cu propriul stadiu, progres și o valoare scurtă, de exemplu descărcări sau aparate care merg în paralel. Serverul încheie activitatea la câteva secunde după ce toate rândurile sunt gata.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Cont",
+          "description": "Contul PushWard de folosit. Lăsați gol pentru a folosi fiecare cont PushWard adăugat în Home Assistant."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Identificatorul slug al activității."
+        },
+        "state": {
+          "name": "Stare",
+          "description": "Starea dorită a activității."
+        },
+        "rows": {
+          "name": "Rânduri",
+          "description": "Listă de 1-8 rânduri. Fiecare: label (obligatoriu, max. 40), opțional status (active, pending, done sau failed; active dacă lipsește), progress (0-1) și value (max. 16 caractere). Lista o înlocuiește pe cea salvată."
+        },
+        "row_progress": {
+          "name": "Progresul rândurilor",
+          "description": "Cum desenează ecranul de blocare progresul unui rând: bar sub fiecare rând (implicit) sau ring alături, care face loc pentru încă un rând."
+        },
+        "order": {
+          "name": "Ordinea rândurilor",
+          "description": "sender (implicit) păstrează ordinea trimisă; status pune întâi rândurile eșuate, apoi active, pending și done."
+        },
+        "auto_end": {
+          "name": "Încheiere automată",
+          "description": "Activat încheie activitatea la câteva secunde după ce toate rândurile sunt gata (un rând eșuat nu contează niciodată ca gata); dezactivat păstrează deschisă o coadă terminată până când este încheiată cu Finalizați activitatea. Activat implicit; dacă lipsește, se păstrează valoarea existentă."
+        },
+        "subtitle": {
+          "name": "Subtitrare",
+          "description": "Textul de subtitrare afișat în activitate."
+        },
+        "compact_label": {
+          "name": "Etichetă Island",
+          "description": "Până la 4 caractere care înlocuiesc conținutul implicit al șablonului în vizualizarea compactă. Pe iPhone este partea din față a Dynamic Island, în locul pictogramei, al inelului pașilor sau al stivei maxim/minim a cronologiei (prezentarea minimală le ignoră); pe Android 16 QPR2 și versiunile ulterioare este textul cipului din bara de stare."
+        },
+        "compact_trailing_label": {
+          "name": "Etichetă Island din spate",
+          "description": "Până la 4 caractere afișate în partea din spate a vizualizării compacte Dynamic Island în locul a ceea ce afișează șablonul acolo, cum ar fi contorul de pași sau cronometrul. Are prioritate față de pictograma din spate când sunt setate ambele. Prezentarea minimală le ignoră. Necesită PushWard 1.19.1 sau mai nou."
+        },
+        "compact_trailing_icon": {
+          "name": "Pictogramă Island din spate",
+          "description": "Pictogramă SF Symbol sau MDI (ex. airplane.departure, mdi:airplane-takeoff) afișată în partea din spate a vizualizării compacte Dynamic Island în locul a ceea ce afișează șablonul acolo, colorată cu culoarea de accent. Ignorată când este setată o etichetă Island din spate. Necesită PushWard 1.19.1 sau mai nou."
+        },
+        "icon": {
+          "name": "Pictogramă",
+          "description": "Numele unui SF Symbol sau pictogramă MDI (ex. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Mesaj de finalizare",
+          "description": "Mesajul afișat la încheierea activității."
+        },
+        "accent_color": {
+          "name": "Culoare accent",
+          "description": "Culoarea de accent pentru activitate. Hex (#RRGGBB) sau culoare numită."
+        },
+        "background_color": {
+          "name": "Culoare fundal",
+          "description": "Culoarea de fundal a Live Activity. Hex (#RRGGBB) sau culoare numită."
+        },
+        "text_color": {
+          "name": "Culoare text",
+          "description": "Culoarea textului Live Activity. Hex (#RRGGBB) sau culoare numită."
+        },
+        "tap_action": {
+          "name": "Acțiune la atingere",
+          "description": "Țintă de atingere pentru întreaga activitate, sub formă de obiect: url (obligatoriu), foreground opțional și, pentru un url http(s), un webhook silențios prin method/headers/body."
+        },
+        "url_action": {
+          "name": "Buton principal",
+          "description": "Buton principal apăsabil, sub formă de obiect: url (obligatoriu), title, icon, foreground opționale și method/headers/body http(s) pentru un webhook silențios."
+        },
+        "secondary_url_action": {
+          "name": "Buton secundar",
+          "description": "Buton secundar apăsabil — aceeași structură de obiect ca Butonul principal."
         },
         "sound": {
           "name": "Sunet",

@@ -1210,6 +1210,10 @@ update_activity_gauge:
       example: "°C"
       selector:
         text:
+    thresholds:
+      example: '[{"value": 21, "label": "Target"}]'
+      selector:
+        object:
     labels:
       collapsed: true
       fields:
@@ -2103,6 +2107,253 @@ update_activity_checklist:
         text:
     tap_action:
       example: '{"url": "homeassistant://navigate/lovelace/0"}'
+      selector:
+        object:
+    sound:
+      example: "chime"
+      selector:
+        select:
+          options:
+            - "default"
+            - "chime"
+            - "alert"
+            - "success"
+            - "warning"
+            - "bell"
+            - "ding"
+            - "buzz"
+            - "notification"
+    priority:
+      example: 5
+      selector:
+        number:
+          min: 0
+          max: 10
+          mode: slider
+    ended_ttl:
+      example: 300
+      selector:
+        number:
+          min: 1
+          max: 2592000
+          mode: box
+    stale_ttl:
+      example: 1800
+      selector:
+        number:
+          min: 1
+          max: 2592000
+          mode: box
+    dismissal_ttl:
+      example: 60
+      selector:
+        number:
+          min: 0
+          max: 14400
+          mode: box
+
+update_activity_code:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: pushward
+    slug:
+      required: true
+      example: "ha-parcel-pickup"
+      selector:
+        text:
+    state:
+      required: true
+      selector:
+        select:
+          options:
+            - "ongoing"
+            - "ended"
+    code:
+      required: true
+      example: "482 913"
+      selector:
+        text:
+    qr:
+      example: "P|48600100200|482913"
+      selector:
+        text:
+    end_date:
+      example: 1795870800
+      selector:
+        number:
+          min: 1
+          mode: box
+    sensitive:
+      selector:
+        boolean:
+    subtitle:
+      example: "Parcel locker WAW123M"
+      selector:
+        text:
+    compact_label:
+      example: "PKG"
+      selector:
+        text:
+    compact_trailing_label:
+      example: "2d"
+      selector:
+        text:
+    compact_trailing_icon:
+      example: "mdi:package-variant"
+      selector:
+        text:
+    icon:
+      example: "shippingbox.fill"
+      selector:
+        text:
+    completion_message:
+      example: "Picked up"
+      selector:
+        text:
+    accent_color:
+      example: "yellow"
+      selector:
+        text:
+    background_color:
+      example: "#1a2b3c"
+      selector:
+        text:
+    text_color:
+      example: "#ffffff"
+      selector:
+        text:
+    tap_action:
+      example: '{"url": "homeassistant://navigate/lovelace/0"}'
+      selector:
+        object:
+    sound:
+      example: "chime"
+      selector:
+        select:
+          options:
+            - "default"
+            - "chime"
+            - "alert"
+            - "success"
+            - "warning"
+            - "bell"
+            - "ding"
+            - "buzz"
+            - "notification"
+    priority:
+      example: 5
+      selector:
+        number:
+          min: 0
+          max: 10
+          mode: slider
+    ended_ttl:
+      example: 300
+      selector:
+        number:
+          min: 1
+          max: 2592000
+          mode: box
+    stale_ttl:
+      example: 1800
+      selector:
+        number:
+          min: 1
+          max: 2592000
+          mode: box
+    dismissal_ttl:
+      example: 60
+      selector:
+        number:
+          min: 0
+          max: 14400
+          mode: box
+
+update_activity_queue:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: pushward
+    slug:
+      required: true
+      example: "ha-laundry"
+      selector:
+        text:
+    state:
+      required: true
+      selector:
+        select:
+          options:
+            - "ongoing"
+            - "ended"
+    rows:
+      example: '[{"label": "Washer", "status": "active", "progress": 0.6, "value": "24 min"}, {"label": "Dryer", "status": "pending"}, {"label": "Dishwasher", "status": "done"}]'
+      selector:
+        object:
+    row_progress:
+      selector:
+        select:
+          options:
+            - "bar"
+            - "ring"
+    order:
+      selector:
+        select:
+          options:
+            - "sender"
+            - "status"
+    auto_end:
+      selector:
+        boolean:
+    subtitle:
+      example: "Laundry day"
+      selector:
+        text:
+    compact_label:
+      example: "WASH"
+      selector:
+        text:
+    compact_trailing_label:
+      example: "3/3"
+      selector:
+        text:
+    compact_trailing_icon:
+      example: "mdi:washing-machine"
+      selector:
+        text:
+    icon:
+      example: "washer"
+      selector:
+        text:
+    completion_message:
+      example: "All done"
+      selector:
+        text:
+    accent_color:
+      example: "blue"
+      selector:
+        text:
+    background_color:
+      example: "#1a2b3c"
+      selector:
+        text:
+    text_color:
+      example: "#ffffff"
+      selector:
+        text:
+    tap_action:
+      example: '{"url": "homeassistant://navigate/lovelace/0"}'
+      selector:
+        object:
+    url_action:
+      example: '{"url": "/api/webhook/pause-washer", "title": "Pause", "method": "POST"}'
+      selector:
+        object:
+    secondary_url_action:
+      example: '{"url": "/lovelace/laundry", "title": "Open", "foreground": true}'
       selector:
         object:
     sound:

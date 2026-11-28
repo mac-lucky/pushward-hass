@@ -949,6 +949,10 @@
           "name": "Unité",
           "description": "Unité d'affichage pour la valeur (ex. °C, %)."
         },
+        "thresholds": {
+          "name": "Seuils",
+          "description": "Jusqu'à 4 repères sur la jauge, chacun un objet : value (obligatoire), color et label facultatifs (12 max.). Un seuil dans la plage est dessiné comme cible à côté de la valeur ; deux ou plus, comme repères de zones."
+        },
         "state_text": {
           "name": "Texte d'état",
           "description": "Texte affiché comme état de la Live Activity."
@@ -1676,6 +1680,202 @@
         "tap_action": {
           "name": "Action d'appui",
           "description": "Cible d'appui pour toute la Live Activity, sous forme d'objet : url (requis), foreground facultatif, et pour une url http(s) un webhook silencieux via method/headers/body."
+        },
+        "sound": {
+          "name": "Son",
+          "description": "Son de notification joué sur l'appareil pour cette mise à jour."
+        },
+        "priority": {
+          "name": "Priorité ponctuelle",
+          "description": "Priorité par mise à jour (0-10). Remplace la priorité configurée de la Live Activity pour ce push uniquement."
+        },
+        "ended_ttl": {
+          "name": "TTL après fin",
+          "description": "Secondes pendant lesquelles conserver la Live Activity après sa fin."
+        },
+        "stale_ttl": {
+          "name": "TTL d'obsolescence",
+          "description": "Secondes avant que la Live Activity soit considérée comme obsolète."
+        },
+        "dismissal_ttl": {
+          "name": "TTL de suppression",
+          "description": "Nombre de secondes pendant lesquelles l'activité terminée reste sur l'écran verrouillé avant d'être supprimée. 0 la supprime immédiatement à la fin."
+        }
+      }
+    },
+    "update_activity_code": {
+      "name": "Mettre à jour la Live Activity (Code)",
+      "description": "Met à jour une Live Activity PushWard de type code : une ligne de code à montrer à une consigne à colis, un guichet ou une connexion, avec un QR code et une échéance facultatifs. Le serveur termine la Live Activity tout seul à la date de fin.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Compte",
+          "description": "Compte PushWard à utiliser. Laissez vide pour utiliser chaque compte PushWard ajouté à Home Assistant."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Identifiant slug de la Live Activity."
+        },
+        "state": {
+          "name": "État",
+          "description": "État souhaité de la Live Activity."
+        },
+        "code": {
+          "name": "Code",
+          "description": "Le code, sur une ligne exactement comme envoyé, espaces et tirets compris. 1-16 caractères, sans saut de ligne."
+        },
+        "qr": {
+          "name": "QR code",
+          "description": "Texte facultatif que le téléphone dessine en QR code à côté du code sur l'écran verrouillé, 84 octets au plus. Android l'affiche dans l'app."
+        },
+        "end_date": {
+          "name": "Date de fin",
+          "description": "Horodatage Unix (secondes) jusqu'auquel le code est valable. La carte décompte jusqu'à cette date et le serveur termine la Live Activity une fois passée."
+        },
+        "sensitive": {
+          "name": "Sensible",
+          "description": "Activé garde le code hors de l'écran verrouillé, de la montre, de la puce de la barre d'état Android et de l'alerte ; la Dynamic Island et le Mac l'affichent toujours. Omis, la valeur déjà enregistrée est conservée."
+        },
+        "subtitle": {
+          "name": "Sous-titre",
+          "description": "Texte du sous-titre affiché sur la Live Activity."
+        },
+        "compact_label": {
+          "name": "Libellé de l'Island",
+          "description": "Jusqu'à 4 caractères qui remplacent le contenu par défaut du modèle dans la vue compacte. Sur iPhone, c'est la partie avant de la Dynamic Island, à la place de l'icône, de l'anneau des étapes ou de la pile haut/bas de la chronologie (la présentation minimale l'ignore) ; sur Android 16 QPR2 et versions ultérieures, c'est le texte de la puce de la barre d'état."
+        },
+        "compact_trailing_label": {
+          "name": "Libellé arrière de l'Island",
+          "description": "Jusqu'à 4 caractères affichés dans la partie arrière de la vue compacte de la Dynamic Island à la place de ce que le modèle y affiche, comme le compteur d'étapes ou le minuteur. Prioritaire sur l'icône arrière quand les deux sont définis. La présentation minimale l'ignore. Nécessite PushWard 1.19.1 ou ultérieur."
+        },
+        "compact_trailing_icon": {
+          "name": "Icône arrière de l'Island",
+          "description": "Icône SF Symbol ou MDI (ex. airplane.departure, mdi:airplane-takeoff) affichée dans la partie arrière de la vue compacte de la Dynamic Island à la place de ce que le modèle y affiche, teintée de la couleur d'accentuation. Ignorée lorsqu'un libellé arrière de l'Island est défini. Nécessite PushWard 1.19.1 ou ultérieur."
+        },
+        "icon": {
+          "name": "Icône",
+          "description": "Nom d'icône SF Symbol ou MDI (ex. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Message de fin",
+          "description": "Message affiché lorsque la Live Activity se termine."
+        },
+        "accent_color": {
+          "name": "Couleur d'accentuation",
+          "description": "Couleur d'accentuation de la Live Activity. Hexadécimal (#RRGGBB) ou couleur nommée."
+        },
+        "background_color": {
+          "name": "Couleur d'arrière-plan",
+          "description": "Couleur d'arrière-plan de la Live Activity. Hexadécimal (#RRGGBB) ou couleur nommée."
+        },
+        "text_color": {
+          "name": "Couleur du texte",
+          "description": "Couleur du texte de la Live Activity. Hexadécimal (#RRGGBB) ou couleur nommée."
+        },
+        "tap_action": {
+          "name": "Action d'appui",
+          "description": "Cible d'appui pour toute la Live Activity, sous forme d'objet : url (requis), foreground facultatif, et pour une url http(s) un webhook silencieux via method/headers/body."
+        },
+        "sound": {
+          "name": "Son",
+          "description": "Son de notification joué sur l'appareil pour cette mise à jour."
+        },
+        "priority": {
+          "name": "Priorité ponctuelle",
+          "description": "Priorité par mise à jour (0-10). Remplace la priorité configurée de la Live Activity pour ce push uniquement."
+        },
+        "ended_ttl": {
+          "name": "TTL après fin",
+          "description": "Secondes pendant lesquelles conserver la Live Activity après sa fin."
+        },
+        "stale_ttl": {
+          "name": "TTL d'obsolescence",
+          "description": "Secondes avant que la Live Activity soit considérée comme obsolète."
+        },
+        "dismissal_ttl": {
+          "name": "TTL de suppression",
+          "description": "Nombre de secondes pendant lesquelles l'activité terminée reste sur l'écran verrouillé avant d'être supprimée. 0 la supprime immédiatement à la fin."
+        }
+      }
+    },
+    "update_activity_queue": {
+      "name": "Mettre à jour la Live Activity (Queue)",
+      "description": "Met à jour une Live Activity PushWard de type file : jusqu'à 8 lignes, chacune avec son état, sa progression et une courte valeur, par exemple des téléchargements ou des appareils qui tournent en même temps. Le serveur termine la Live Activity quelques secondes après que toutes les lignes sont terminées.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Compte",
+          "description": "Compte PushWard à utiliser. Laissez vide pour utiliser chaque compte PushWard ajouté à Home Assistant."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Identifiant slug de la Live Activity."
+        },
+        "state": {
+          "name": "État",
+          "description": "État souhaité de la Live Activity."
+        },
+        "rows": {
+          "name": "Lignes",
+          "description": "Liste de 1 à 8 lignes. Chacune : label (obligatoire, 40 max.), status facultatif (active, pending, done ou failed ; active si omis), progress (0-1) et value (16 caractères max.). La liste remplace celle enregistrée."
+        },
+        "row_progress": {
+          "name": "Progression des lignes",
+          "description": "Comment l'écran verrouillé dessine la progression d'une ligne : bar sous chaque ligne (par défaut) ou ring à côté, ce qui laisse la place pour une ligne de plus."
+        },
+        "order": {
+          "name": "Ordre des lignes",
+          "description": "sender (par défaut) garde l'ordre envoyé ; status met d'abord les lignes en échec, puis active, pending et done."
+        },
+        "auto_end": {
+          "name": "Fin automatique",
+          "description": "Activé termine la Live Activity quelques secondes après que toutes les lignes sont terminées (une ligne en échec ne compte jamais comme terminée) ; désactivé garde ouverte une file terminée jusqu'à ce que vous la terminiez avec Terminer la Live Activity. Activé par défaut ; omis, la valeur déjà enregistrée est conservée."
+        },
+        "subtitle": {
+          "name": "Sous-titre",
+          "description": "Texte du sous-titre affiché sur la Live Activity."
+        },
+        "compact_label": {
+          "name": "Libellé de l'Island",
+          "description": "Jusqu'à 4 caractères qui remplacent le contenu par défaut du modèle dans la vue compacte. Sur iPhone, c'est la partie avant de la Dynamic Island, à la place de l'icône, de l'anneau des étapes ou de la pile haut/bas de la chronologie (la présentation minimale l'ignore) ; sur Android 16 QPR2 et versions ultérieures, c'est le texte de la puce de la barre d'état."
+        },
+        "compact_trailing_label": {
+          "name": "Libellé arrière de l'Island",
+          "description": "Jusqu'à 4 caractères affichés dans la partie arrière de la vue compacte de la Dynamic Island à la place de ce que le modèle y affiche, comme le compteur d'étapes ou le minuteur. Prioritaire sur l'icône arrière quand les deux sont définis. La présentation minimale l'ignore. Nécessite PushWard 1.19.1 ou ultérieur."
+        },
+        "compact_trailing_icon": {
+          "name": "Icône arrière de l'Island",
+          "description": "Icône SF Symbol ou MDI (ex. airplane.departure, mdi:airplane-takeoff) affichée dans la partie arrière de la vue compacte de la Dynamic Island à la place de ce que le modèle y affiche, teintée de la couleur d'accentuation. Ignorée lorsqu'un libellé arrière de l'Island est défini. Nécessite PushWard 1.19.1 ou ultérieur."
+        },
+        "icon": {
+          "name": "Icône",
+          "description": "Nom d'icône SF Symbol ou MDI (ex. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Message de fin",
+          "description": "Message affiché lorsque la Live Activity se termine."
+        },
+        "accent_color": {
+          "name": "Couleur d'accentuation",
+          "description": "Couleur d'accentuation de la Live Activity. Hexadécimal (#RRGGBB) ou couleur nommée."
+        },
+        "background_color": {
+          "name": "Couleur d'arrière-plan",
+          "description": "Couleur d'arrière-plan de la Live Activity. Hexadécimal (#RRGGBB) ou couleur nommée."
+        },
+        "text_color": {
+          "name": "Couleur du texte",
+          "description": "Couleur du texte de la Live Activity. Hexadécimal (#RRGGBB) ou couleur nommée."
+        },
+        "tap_action": {
+          "name": "Action d'appui",
+          "description": "Cible d'appui pour toute la Live Activity, sous forme d'objet : url (requis), foreground facultatif, et pour une url http(s) un webhook silencieux via method/headers/body."
+        },
+        "url_action": {
+          "name": "Bouton principal",
+          "description": "Bouton principal cliquable sous forme d'objet : url (requis), title, icon, foreground facultatifs, et method/headers/body http(s) pour un webhook silencieux."
+        },
+        "secondary_url_action": {
+          "name": "Bouton secondaire",
+          "description": "Bouton secondaire cliquable — même forme d'objet que le bouton principal."
         },
         "sound": {
           "name": "Son",

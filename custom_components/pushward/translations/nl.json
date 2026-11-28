@@ -949,6 +949,10 @@
           "name": "Eenheid",
           "description": "Weergave-eenheid naast de waarde (bijv. °C, %)."
         },
+        "thresholds": {
+          "name": "Drempelwaarden",
+          "description": "Tot 4 markeringen op de meter, elk een object: value (verplicht), optioneel color en label (max. 12). Eén drempel binnen het bereik wordt als doel naast de waarde getekend; twee of meer als zonemarkeringen."
+        },
         "state_text": {
           "name": "Statustekst",
           "description": "Tekst die wordt weergegeven als activiteitsstatus."
@@ -1676,6 +1680,202 @@
         "tap_action": {
           "name": "Tikactie",
           "description": "Tikdoel voor de hele activiteit als object: url (verplicht), optionele foreground, en voor een http(s)-url een stille webhook via method/headers/body."
+        },
+        "sound": {
+          "name": "Geluid",
+          "description": "Meldingsgeluid dat op het apparaat wordt afgespeeld bij deze update."
+        },
+        "priority": {
+          "name": "Prioriteit overschrijven",
+          "description": "Prioriteit per update (0-10). Overschrijft de geconfigureerde prioriteit van de activiteit alleen voor deze push."
+        },
+        "ended_ttl": {
+          "name": "TTL na beëindigen",
+          "description": "Seconden om de activiteit te bewaren nadat deze is beëindigd."
+        },
+        "stale_ttl": {
+          "name": "TTL bij inactiviteit",
+          "description": "Seconden voordat de activiteit als verouderd wordt beschouwd."
+        },
+        "dismissal_ttl": {
+          "name": "TTL voor verwijderen",
+          "description": "Aantal seconden dat de beëindigde activiteit op het toegangsscherm blijft staan voordat deze wordt verwijderd. 0 verwijdert deze meteen bij beëindiging."
+        }
+      }
+    },
+    "update_activity_code": {
+      "name": "Activiteit bijwerken (Code)",
+      "description": "Werkt een PushWard-code-Live Activity bij: één regel code om te tonen bij een pakketautomaat, een balie of een inlogscherm, met een optionele QR-code en deadline. De server beëindigt de activiteit zelf op de einddatum.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Te gebruiken PushWard-account. Laat leeg om elk PushWard-account te gebruiken dat aan Home Assistant is toegevoegd."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Slug-identificator van de activiteit."
+        },
+        "state": {
+          "name": "Status",
+          "description": "Gewenste activiteitsstatus."
+        },
+        "code": {
+          "name": "Code",
+          "description": "De code, op één regel precies zoals verstuurd, inclusief spaties en streepjes. 1-16 tekens, geen regeleinden."
+        },
+        "qr": {
+          "name": "QR-code",
+          "description": "Optionele tekst die de telefoon als QR-code naast de code op het vergrendelscherm tekent, maximaal 84 bytes. Android toont hem in de app."
+        },
+        "end_date": {
+          "name": "Einddatum",
+          "description": "Unix-tijdstempel (seconden) tot wanneer de code geldig is. De kaart telt ernaar af en de server beëindigt de activiteit zodra die voorbij is."
+        },
+        "sensitive": {
+          "name": "Gevoelig",
+          "description": "Aan houdt de code weg van het vergrendelde vergrendelscherm, het horloge, de Android-statusbalkchip en de melding; het Dynamic Island en de Mac tonen hem nog wel. Weggelaten blijft de huidige waarde staan."
+        },
+        "subtitle": {
+          "name": "Ondertitel",
+          "description": "Ondertiteltekst op de activiteit."
+        },
+        "compact_label": {
+          "name": "Island-label",
+          "description": "Maximaal 4 tekens die in de compacte weergave de standaardinhoud van de sjabloon vervangen. Op de iPhone is dat de voorkant van de Dynamic Island, in plaats van het pictogram, de stappenring of de hoog/laag-stapel van de tijdlijn (de minimale weergave negeert ze); op Android 16 QPR2 en later is het de tekst van de chip in de statusbalk."
+        },
+        "compact_trailing_label": {
+          "name": "Achterste Island-label",
+          "description": "Maximaal 4 tekens die aan de achterkant van de compacte Dynamic Island-weergave worden getoond in plaats van wat de sjabloon daar toont, zoals de stappenteller of de timer. Gaat voor op het achterste pictogram als beide zijn ingesteld. De minimale weergave negeert ze. Vereist PushWard 1.19.1 of nieuwer."
+        },
+        "compact_trailing_icon": {
+          "name": "Achterste Island-pictogram",
+          "description": "SF Symbol- of MDI-pictogram (bijv. airplane.departure, mdi:airplane-takeoff) dat aan de achterkant van de compacte Dynamic Island-weergave wordt getoond in plaats van wat de sjabloon daar toont, gekleurd in de accentkleur. Wordt genegeerd als een achterste Island-label is ingesteld. Vereist PushWard 1.19.1 of nieuwer."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "SF Symbol- of MDI-pictogramnaam (bijv. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Voltooiingsbericht",
+          "description": "Bericht dat wordt weergegeven wanneer de activiteit eindigt."
+        },
+        "accent_color": {
+          "name": "Accentkleur",
+          "description": "Accentkleur voor de activiteit. Hexadecimaal (#RRGGBB) of kleurnaam."
+        },
+        "background_color": {
+          "name": "Achtergrondkleur",
+          "description": "Achtergrondkleur van de Live Activity. Hexadecimaal (#RRGGBB) of kleurnaam."
+        },
+        "text_color": {
+          "name": "Tekstkleur",
+          "description": "Tekstkleur van de Live Activity. Hexadecimaal (#RRGGBB) of kleurnaam."
+        },
+        "tap_action": {
+          "name": "Tikactie",
+          "description": "Tikdoel voor de hele activiteit als object: url (verplicht), optionele foreground, en voor een http(s)-url een stille webhook via method/headers/body."
+        },
+        "sound": {
+          "name": "Geluid",
+          "description": "Meldingsgeluid dat op het apparaat wordt afgespeeld bij deze update."
+        },
+        "priority": {
+          "name": "Prioriteit overschrijven",
+          "description": "Prioriteit per update (0-10). Overschrijft de geconfigureerde prioriteit van de activiteit alleen voor deze push."
+        },
+        "ended_ttl": {
+          "name": "TTL na beëindigen",
+          "description": "Seconden om de activiteit te bewaren nadat deze is beëindigd."
+        },
+        "stale_ttl": {
+          "name": "TTL bij inactiviteit",
+          "description": "Seconden voordat de activiteit als verouderd wordt beschouwd."
+        },
+        "dismissal_ttl": {
+          "name": "TTL voor verwijderen",
+          "description": "Aantal seconden dat de beëindigde activiteit op het toegangsscherm blijft staan voordat deze wordt verwijderd. 0 verwijdert deze meteen bij beëindiging."
+        }
+      }
+    },
+    "update_activity_queue": {
+      "name": "Activiteit bijwerken (Queue)",
+      "description": "Werkt een PushWard-wachtrij-Live Activity bij: tot 8 rijen, elk met een eigen status, voortgang en korte waarde, zoals downloads of apparaten die tegelijk draaien. De server beëindigt de activiteit een paar seconden nadat alle rijen klaar zijn.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Te gebruiken PushWard-account. Laat leeg om elk PushWard-account te gebruiken dat aan Home Assistant is toegevoegd."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Slug-identificator van de activiteit."
+        },
+        "state": {
+          "name": "Status",
+          "description": "Gewenste activiteitsstatus."
+        },
+        "rows": {
+          "name": "Rijen",
+          "description": "Lijst van 1-8 rijen. Elk: label (verplicht, max. 40), optioneel status (active, pending, done of failed; active als weggelaten), progress (0-1) en value (max. 16 tekens). De lijst vervangt de opgeslagen lijst."
+        },
+        "row_progress": {
+          "name": "Rijvoortgang",
+          "description": "Hoe het vergrendelscherm de voortgang van een rij tekent: bar onder elke rij (standaard) of ring ernaast, waardoor er een rij meer past."
+        },
+        "order": {
+          "name": "Rijvolgorde",
+          "description": "sender (standaard) houdt de verstuurde volgorde aan; status zet mislukte rijen vooraan, dan active, pending en done."
+        },
+        "auto_end": {
+          "name": "Automatisch beëindigen",
+          "description": "Aan beëindigt de activiteit een paar seconden nadat alle rijen klaar zijn (een mislukte rij telt nooit als klaar); uit houdt een afgeronde wachtrij open tot je hem beëindigt met Activiteit beëindigen. Standaard aan; weggelaten blijft de huidige waarde staan."
+        },
+        "subtitle": {
+          "name": "Ondertitel",
+          "description": "Ondertiteltekst op de activiteit."
+        },
+        "compact_label": {
+          "name": "Island-label",
+          "description": "Maximaal 4 tekens die in de compacte weergave de standaardinhoud van de sjabloon vervangen. Op de iPhone is dat de voorkant van de Dynamic Island, in plaats van het pictogram, de stappenring of de hoog/laag-stapel van de tijdlijn (de minimale weergave negeert ze); op Android 16 QPR2 en later is het de tekst van de chip in de statusbalk."
+        },
+        "compact_trailing_label": {
+          "name": "Achterste Island-label",
+          "description": "Maximaal 4 tekens die aan de achterkant van de compacte Dynamic Island-weergave worden getoond in plaats van wat de sjabloon daar toont, zoals de stappenteller of de timer. Gaat voor op het achterste pictogram als beide zijn ingesteld. De minimale weergave negeert ze. Vereist PushWard 1.19.1 of nieuwer."
+        },
+        "compact_trailing_icon": {
+          "name": "Achterste Island-pictogram",
+          "description": "SF Symbol- of MDI-pictogram (bijv. airplane.departure, mdi:airplane-takeoff) dat aan de achterkant van de compacte Dynamic Island-weergave wordt getoond in plaats van wat de sjabloon daar toont, gekleurd in de accentkleur. Wordt genegeerd als een achterste Island-label is ingesteld. Vereist PushWard 1.19.1 of nieuwer."
+        },
+        "icon": {
+          "name": "Pictogram",
+          "description": "SF Symbol- of MDI-pictogramnaam (bijv. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Voltooiingsbericht",
+          "description": "Bericht dat wordt weergegeven wanneer de activiteit eindigt."
+        },
+        "accent_color": {
+          "name": "Accentkleur",
+          "description": "Accentkleur voor de activiteit. Hexadecimaal (#RRGGBB) of kleurnaam."
+        },
+        "background_color": {
+          "name": "Achtergrondkleur",
+          "description": "Achtergrondkleur van de Live Activity. Hexadecimaal (#RRGGBB) of kleurnaam."
+        },
+        "text_color": {
+          "name": "Tekstkleur",
+          "description": "Tekstkleur van de Live Activity. Hexadecimaal (#RRGGBB) of kleurnaam."
+        },
+        "tap_action": {
+          "name": "Tikactie",
+          "description": "Tikdoel voor de hele activiteit als object: url (verplicht), optionele foreground, en voor een http(s)-url een stille webhook via method/headers/body."
+        },
+        "url_action": {
+          "name": "Primaire knop",
+          "description": "Primaire aantikbare knop als object: url (verplicht), optionele title, icon, foreground, en http(s) method/headers/body voor een stille webhook."
+        },
+        "secondary_url_action": {
+          "name": "Secundaire knop",
+          "description": "Secundaire aantikbare knop — zelfde objectvorm als de primaire knop."
         },
         "sound": {
           "name": "Geluid",

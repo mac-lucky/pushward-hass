@@ -949,6 +949,10 @@
           "name": "Yunit",
           "description": "Yunit na ipinapakita para sa halaga (hal. °C, %)."
         },
+        "thresholds": {
+          "name": "Mga Threshold",
+          "description": "Hanggang 4 na marka sa gauge, bawat isa ay object: value (kailangan), opsyonal na color at label (max 12). Ang iisang threshold sa loob ng range ay iginuguhit bilang target sa tabi ng value; ang dalawa o higit pa ay bilang mga marka ng zone."
+        },
         "state_text": {
           "name": "Teksto ng Estado",
           "description": "Tekstong ipinapakita bilang estado ng activity."
@@ -1676,6 +1680,202 @@
         "tap_action": {
           "name": "Tap Action",
           "description": "Tap target ng buong activity bilang object: url (kinakailangan), opsyonal na foreground, at para sa http(s) url, isang silent webhook sa pamamagitan ng method/headers/body."
+        },
+        "sound": {
+          "name": "Tunog",
+          "description": "Tunog ng notification na tinutugtog sa device para sa update na ito."
+        },
+        "priority": {
+          "name": "Override ng Priyoridad",
+          "description": "Priyoridad kada update (0-10). Nino-override ang naka-configure na priyoridad ng activity para sa push na ito lamang."
+        },
+        "ended_ttl": {
+          "name": "Ended TTL",
+          "description": "Mga segundo na panatilihin ang activity pagkatapos itong matapos."
+        },
+        "stale_ttl": {
+          "name": "Stale TTL",
+          "description": "Mga segundo bago ituring na luma ang activity."
+        },
+        "dismissal_ttl": {
+          "name": "TTL ng pag-alis",
+          "description": "Bilang ng segundo na nananatili sa Lock Screen ang natapos na aktibidad bago ito alisin. Ang 0 ay agad itong inaalis kapag natapos."
+        }
+      }
+    },
+    "update_activity_code": {
+      "name": "I-update ang Activity (Code)",
+      "description": "I-update ang isang code na Live Activity ng PushWard: isang linya ng code na ipapakita sa parcel locker, sa counter o sa login screen, may opsyonal na QR code at deadline. Kusang tinatapos ng server ang activity sa petsa ng pagtatapos.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Ang PushWard account na gagamitin. Iwanang blangko para gamitin ang bawat PushWard account na idinagdag sa Home Assistant."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Slug identifier ng activity."
+        },
+        "state": {
+          "name": "Estado",
+          "description": "Nais na estado ng activity."
+        },
+        "code": {
+          "name": "Code",
+          "description": "Ang code, sa isang linya na eksaktong gaya ng ipinadala, kasama ang mga espasyo at gitling. 1-16 na character, walang line break."
+        },
+        "qr": {
+          "name": "QR Code",
+          "description": "Opsyonal na text na iginuguhit ng telepono bilang QR code sa tabi ng code sa Lock Screen, hanggang 84 byte. Ipinapakita ito ng Android sa app."
+        },
+        "end_date": {
+          "name": "Petsa ng Pagtatapos",
+          "description": "Unix timestamp (segundo) kung hanggang kailan valid ang code. Nagbibilang pababa ang card hanggang doon at tinatapos ng server ang activity kapag lumipas na."
+        },
+        "sensitive": {
+          "name": "Sensitibo",
+          "description": "Kapag naka-on, hindi ipinapakita ang code sa naka-lock na Lock Screen, sa relo, sa status bar chip ng Android at sa alert; ipinapakita pa rin ito ng Dynamic Island at ng Mac. Kapag hindi ibinigay, nananatili ang kasalukuyang value."
+        },
+        "subtitle": {
+          "name": "Subtitle",
+          "description": "Subtitle na teksto na ipinapakita sa activity."
+        },
+        "compact_label": {
+          "name": "Island Label",
+          "description": "Hanggang 4 na character na pumapalit sa default ng template sa compact view. Sa iPhone, ito ang harapang bahagi ng Dynamic Island, sa halip na ang icon, ang steps ring, o ang high/low stack ng timeline (hindi ito pinapansin ng minimal na presentasyon); sa Android 16 QPR2 at mas bago, ito ang text ng status-bar chip."
+        },
+        "compact_trailing_label": {
+          "name": "Likurang Island Label",
+          "description": "Hanggang 4 na character na ipinapakita sa likurang bahagi ng compact view ng Dynamic Island sa halip na ang ipinapakita roon ng template, gaya ng step counter o timer. Nangingibabaw ito sa likurang icon kapag pareho silang nakatakda. Hindi ito pinapansin ng minimal na presentasyon. Kailangan ang PushWard 1.19.1 o mas bago."
+        },
+        "compact_trailing_icon": {
+          "name": "Likurang Island Icon",
+          "description": "SF Symbol o MDI icon (hal. airplane.departure, mdi:airplane-takeoff) na ipinapakita sa likurang bahagi ng compact view ng Dynamic Island sa halip na ang ipinapakita roon ng template, na kinukulayan ng accent color. Binabalewala ito kapag may nakatakdang likurang Island label. Kailangan ang PushWard 1.19.1 o mas bago."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "Pangalan ng SF Symbol o MDI icon (hal. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Mensahe ng Pagkumpleto",
+          "description": "Mensaheng ipinapakita kapag natapos ang activity."
+        },
+        "accent_color": {
+          "name": "Accent na Kulay",
+          "description": "Accent color para sa activity. Hex (#RRGGBB) o pangalan ng kulay."
+        },
+        "background_color": {
+          "name": "Kulay ng Background",
+          "description": "Background color para sa Live Activity. Hex (#RRGGBB) o pangalan ng kulay."
+        },
+        "text_color": {
+          "name": "Kulay ng Teksto",
+          "description": "Kulay ng teksto para sa Live Activity. Hex (#RRGGBB) o pangalan ng kulay."
+        },
+        "tap_action": {
+          "name": "Tap Action",
+          "description": "Tap target ng buong activity bilang object: url (kinakailangan), opsyonal na foreground, at para sa http(s) url, isang silent webhook sa pamamagitan ng method/headers/body."
+        },
+        "sound": {
+          "name": "Tunog",
+          "description": "Tunog ng notification na tinutugtog sa device para sa update na ito."
+        },
+        "priority": {
+          "name": "Override ng Priyoridad",
+          "description": "Priyoridad kada update (0-10). Nino-override ang naka-configure na priyoridad ng activity para sa push na ito lamang."
+        },
+        "ended_ttl": {
+          "name": "Ended TTL",
+          "description": "Mga segundo na panatilihin ang activity pagkatapos itong matapos."
+        },
+        "stale_ttl": {
+          "name": "Stale TTL",
+          "description": "Mga segundo bago ituring na luma ang activity."
+        },
+        "dismissal_ttl": {
+          "name": "TTL ng pag-alis",
+          "description": "Bilang ng segundo na nananatili sa Lock Screen ang natapos na aktibidad bago ito alisin. Ang 0 ay agad itong inaalis kapag natapos."
+        }
+      }
+    },
+    "update_activity_queue": {
+      "name": "I-update ang Activity (Queue)",
+      "description": "I-update ang isang queue na Live Activity ng PushWard: hanggang 8 row, bawat isa may sariling status, progreso at maikling value, gaya ng mga download o mga appliance na sabay na tumatakbo. Tinatapos ng server ang activity ilang segundo pagkatapos makumpleto ang lahat ng row.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Ang PushWard account na gagamitin. Iwanang blangko para gamitin ang bawat PushWard account na idinagdag sa Home Assistant."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Slug identifier ng activity."
+        },
+        "state": {
+          "name": "Estado",
+          "description": "Nais na estado ng activity."
+        },
+        "rows": {
+          "name": "Mga Row",
+          "description": "Listahan ng 1-8 row. Bawat isa: label (kailangan, max 40), opsyonal na status (active, pending, done o failed; active kapag wala), progress (0-1) at value (max 16 na character). Pinapalitan ng listahan ang naka-save."
+        },
+        "row_progress": {
+          "name": "Progreso ng Row",
+          "description": "Kung paano iginuguhit ng Lock Screen ang progreso ng row: bar sa ilalim ng bawat row (default) o ring sa tabi nito, na nagkakasya ng isa pang row."
+        },
+        "order": {
+          "name": "Ayos ng mga Row",
+          "description": "Pinapanatili ng sender (default) ang ipinadalang ayos; inuuna ng status ang mga failed na row, saka ang active, pending at done."
+        },
+        "auto_end": {
+          "name": "Awtomatikong tapusin",
+          "description": "Kapag naka-on, tinatapos ang activity ilang segundo pagkatapos makumpleto ang lahat ng row (hindi kailanman bilang tapos ang failed na row); kapag naka-off, nananatiling bukas ang tapos nang queue hanggang tapusin mo ito gamit ang Tapusin ang Activity. Naka-on bilang default; kapag hindi ibinigay, nananatili ang kasalukuyang value."
+        },
+        "subtitle": {
+          "name": "Subtitle",
+          "description": "Subtitle na teksto na ipinapakita sa activity."
+        },
+        "compact_label": {
+          "name": "Island Label",
+          "description": "Hanggang 4 na character na pumapalit sa default ng template sa compact view. Sa iPhone, ito ang harapang bahagi ng Dynamic Island, sa halip na ang icon, ang steps ring, o ang high/low stack ng timeline (hindi ito pinapansin ng minimal na presentasyon); sa Android 16 QPR2 at mas bago, ito ang text ng status-bar chip."
+        },
+        "compact_trailing_label": {
+          "name": "Likurang Island Label",
+          "description": "Hanggang 4 na character na ipinapakita sa likurang bahagi ng compact view ng Dynamic Island sa halip na ang ipinapakita roon ng template, gaya ng step counter o timer. Nangingibabaw ito sa likurang icon kapag pareho silang nakatakda. Hindi ito pinapansin ng minimal na presentasyon. Kailangan ang PushWard 1.19.1 o mas bago."
+        },
+        "compact_trailing_icon": {
+          "name": "Likurang Island Icon",
+          "description": "SF Symbol o MDI icon (hal. airplane.departure, mdi:airplane-takeoff) na ipinapakita sa likurang bahagi ng compact view ng Dynamic Island sa halip na ang ipinapakita roon ng template, na kinukulayan ng accent color. Binabalewala ito kapag may nakatakdang likurang Island label. Kailangan ang PushWard 1.19.1 o mas bago."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "Pangalan ng SF Symbol o MDI icon (hal. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Mensahe ng Pagkumpleto",
+          "description": "Mensaheng ipinapakita kapag natapos ang activity."
+        },
+        "accent_color": {
+          "name": "Accent na Kulay",
+          "description": "Accent color para sa activity. Hex (#RRGGBB) o pangalan ng kulay."
+        },
+        "background_color": {
+          "name": "Kulay ng Background",
+          "description": "Background color para sa Live Activity. Hex (#RRGGBB) o pangalan ng kulay."
+        },
+        "text_color": {
+          "name": "Kulay ng Teksto",
+          "description": "Kulay ng teksto para sa Live Activity. Hex (#RRGGBB) o pangalan ng kulay."
+        },
+        "tap_action": {
+          "name": "Tap Action",
+          "description": "Tap target ng buong activity bilang object: url (kinakailangan), opsyonal na foreground, at para sa http(s) url, isang silent webhook sa pamamagitan ng method/headers/body."
+        },
+        "url_action": {
+          "name": "Pangunahing Button",
+          "description": "Pangunahing matatap na button bilang object: url (kinakailangan), opsyonal na title, icon, foreground, at http(s) method/headers/body para sa silent webhook."
+        },
+        "secondary_url_action": {
+          "name": "Pangalawang Button",
+          "description": "Pangalawang matatap na button — kaparehong object shape ng Pangunahing Button."
         },
         "sound": {
           "name": "Tunog",

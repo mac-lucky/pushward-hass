@@ -949,6 +949,10 @@
           "name": "एकक",
           "description": "मूल्यासाठी प्रदर्शन एकक (उदा. °C, %)."
         },
+        "thresholds": {
+          "name": "थ्रेशोल्ड",
+          "description": "गेजवर जास्तीत जास्त 4 खुणा, प्रत्येक एक ऑब्जेक्ट: value (आवश्यक), पर्यायी color आणि label (कमाल 12). श्रेणीतील एकच मर्यादा मूल्याशेजारी लक्ष्य म्हणून काढली जाते; दोन किंवा अधिक झोनच्या खुणा म्हणून."
+        },
         "state_text": {
           "name": "स्थिती मजकूर",
           "description": "Activity च्या स्थितीत दाखवला जाणारा मजकूर."
@@ -1676,6 +1680,202 @@
         "tap_action": {
           "name": "टॅप क्रिया",
           "description": "संपूर्ण activity टॅप लक्ष्य एक ऑब्जेक्ट म्हणून: url (आवश्यक), पर्यायी foreground, आणि http(s) url साठी method/headers/body द्वारे सायलेंट वेबहूक."
+        },
+        "sound": {
+          "name": "ध्वनी",
+          "description": "या अपडेटसाठी डिव्हाइसवर वाजवला जाणारा सूचना ध्वनी."
+        },
+        "priority": {
+          "name": "प्राधान्य ओव्हरराइड",
+          "description": "प्रति-अपडेट प्राधान्य (0-10). फक्त या पुशसाठी activity च्या कॉन्फिगर केलेल्या प्राधान्याला ओव्हरराइड करते."
+        },
+        "ended_ttl": {
+          "name": "समाप्त TTL",
+          "description": "Activity समाप्त झाल्यानंतर ती किती सेकंद ठेवायची."
+        },
+        "stale_ttl": {
+          "name": "जुना TTL",
+          "description": "Activity जुनी मानली जाण्यापूर्वीचे सेकंद."
+        },
+        "dismissal_ttl": {
+          "name": "काढून टाकण्याची TTL",
+          "description": "संपलेली अ‍ॅक्टिव्हिटी काढून टाकण्यापूर्वी लॉक स्क्रीनवर किती सेकंद राहते. 0 दिल्यास ती संपताच लगेच काढून टाकली जाते."
+        }
+      }
+    },
+    "update_activity_code": {
+      "name": "Activity अपडेट करा (Code)",
+      "description": "PushWard कोड Live Activity अपडेट करा: पार्सल लॉकर, काउंटर किंवा लॉगिन स्क्रीनवर दाखवण्यासाठी एका ओळीचा कोड, पर्यायी QR कोड आणि अंतिम मुदतीसह. समाप्ती तारखेला सर्व्हर Activity आपोआप समाप्त करतो.",
+      "fields": {
+        "config_entry_id": {
+          "name": "खाते",
+          "description": "वापरायचे PushWard खाते. Home Assistant मध्ये जोडलेले प्रत्येक PushWard खाते वापरण्यासाठी रिकामे ठेवा."
+        },
+        "slug": {
+          "name": "स्लग",
+          "description": "Activity चा slug ओळखकर्ता."
+        },
+        "state": {
+          "name": "स्थिती",
+          "description": "Activity ची इच्छित स्थिती."
+        },
+        "code": {
+          "name": "कोड",
+          "description": "कोड, पाठवला तसाच एका ओळीत, स्पेस आणि डॅशसह. 1-16 अक्षरे, ओळ खंड नाही."
+        },
+        "qr": {
+          "name": "QR कोड",
+          "description": "पर्यायी मजकूर, जो फोन लॉक स्क्रीनवर कोडशेजारी QR कोड म्हणून काढतो, जास्तीत जास्त 84 बाइट. Android तो ॲपमध्ये दाखवतो."
+        },
+        "end_date": {
+          "name": "समाप्ती तारीख",
+          "description": "कोड वैध असण्याचा Unix टाइमस्टॅम्प (सेकंद). कार्ड त्यापर्यंत उलटी मोजणी करते आणि तो उलटल्यावर सर्व्हर Activity समाप्त करतो."
+        },
+        "sensitive": {
+          "name": "संवेदनशील",
+          "description": "चालू असल्यास कोड लॉक असलेल्या लॉक स्क्रीनवर, घड्याळावर, Android स्टेटस बार चिपमध्ये आणि अलर्टमध्ये दिसत नाही; Dynamic Island आणि Mac तो दाखवत राहतात. न दिल्यास आधीचे मूल्य कायम राहते."
+        },
+        "subtitle": {
+          "name": "उपशीर्षक",
+          "description": "Activity वर दाखवला जाणारा उपशीर्षक मजकूर."
+        },
+        "compact_label": {
+          "name": "Island लेबल",
+          "description": "कॉम्पॅक्ट व्ह्यूमध्ये टेम्पलेटच्या डीफॉल्ट सामग्रीची जागा घेणारी जास्तीत जास्त 4 अक्षरे. iPhone वर हा Dynamic Island चा पुढचा भाग असतो, आयकन, स्टेप्स रिंग किंवा टाइमलाइनच्या उच्च/निम्न स्टॅकऐवजी (मिनिमल प्रेझेंटेशन याकडे दुर्लक्ष करते); Android 16 QPR2 आणि नंतरच्या आवृत्त्यांवर हा स्टेटस बार चिपचा मजकूर असतो."
+        },
+        "compact_trailing_label": {
+          "name": "मागील Island लेबल",
+          "description": "Dynamic Island च्या कॉम्पॅक्ट व्ह्यूच्या मागच्या भागात टेम्पलेट तिथे जे दाखवते त्याऐवजी (जसे स्टेप काउंटर किंवा टाइमर) दाखवली जाणारी जास्तीत जास्त 4 अक्षरे. दोन्ही सेट केल्यास याला मागील आयकॉनपेक्षा प्राधान्य मिळते. मिनिमल प्रेझेंटेशन याकडे दुर्लक्ष करते. PushWard 1.19.1 किंवा नंतरची आवृत्ती आवश्यक आहे."
+        },
+        "compact_trailing_icon": {
+          "name": "मागील Island आयकॉन",
+          "description": "SF Symbol किंवा MDI आयकॉन (उदा. airplane.departure, mdi:airplane-takeoff), जो Dynamic Island च्या कॉम्पॅक्ट व्ह्यूच्या मागच्या भागात टेम्पलेट तिथे जे दाखवते त्याऐवजी accent रंगात दाखवला जातो. मागील Island लेबल सेट असल्यास याकडे दुर्लक्ष केले जाते. PushWard 1.19.1 किंवा नंतरची आवृत्ती आवश्यक आहे."
+        },
+        "icon": {
+          "name": "आयकॉन",
+          "description": "SF Symbol किंवा MDI आयकॉनचे नाव (उदा. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "पूर्णता संदेश",
+          "description": "Activity समाप्त झाल्यावर दाखवला जाणारा संदेश."
+        },
+        "accent_color": {
+          "name": "Accent रंग",
+          "description": "Activity साठी accent रंग. Hex (#RRGGBB) किंवा नामित रंग."
+        },
+        "background_color": {
+          "name": "पार्श्वभूमी रंग",
+          "description": "Live Activity पार्श्वभूमी रंग. Hex (#RRGGBB) किंवा नामित रंग."
+        },
+        "text_color": {
+          "name": "मजकूर रंग",
+          "description": "Live Activity मजकूर रंग. Hex (#RRGGBB) किंवा नामित रंग."
+        },
+        "tap_action": {
+          "name": "टॅप क्रिया",
+          "description": "संपूर्ण activity टॅप लक्ष्य एक ऑब्जेक्ट म्हणून: url (आवश्यक), पर्यायी foreground, आणि http(s) url साठी method/headers/body द्वारे सायलेंट वेबहूक."
+        },
+        "sound": {
+          "name": "ध्वनी",
+          "description": "या अपडेटसाठी डिव्हाइसवर वाजवला जाणारा सूचना ध्वनी."
+        },
+        "priority": {
+          "name": "प्राधान्य ओव्हरराइड",
+          "description": "प्रति-अपडेट प्राधान्य (0-10). फक्त या पुशसाठी activity च्या कॉन्फिगर केलेल्या प्राधान्याला ओव्हरराइड करते."
+        },
+        "ended_ttl": {
+          "name": "समाप्त TTL",
+          "description": "Activity समाप्त झाल्यानंतर ती किती सेकंद ठेवायची."
+        },
+        "stale_ttl": {
+          "name": "जुना TTL",
+          "description": "Activity जुनी मानली जाण्यापूर्वीचे सेकंद."
+        },
+        "dismissal_ttl": {
+          "name": "काढून टाकण्याची TTL",
+          "description": "संपलेली अ‍ॅक्टिव्हिटी काढून टाकण्यापूर्वी लॉक स्क्रीनवर किती सेकंद राहते. 0 दिल्यास ती संपताच लगेच काढून टाकली जाते."
+        }
+      }
+    },
+    "update_activity_queue": {
+      "name": "Activity अपडेट करा (Queue)",
+      "description": "PushWard रांग Live Activity अपडेट करा: जास्तीत जास्त 8 ओळी, प्रत्येकीची स्वतःची स्थिती, प्रगती आणि छोटे मूल्य, जसे डाउनलोड किंवा एकाच वेळी चालणारी उपकरणे. सर्व ओळी पूर्ण झाल्यानंतर काही सेकंदांनी सर्व्हर Activity समाप्त करतो.",
+      "fields": {
+        "config_entry_id": {
+          "name": "खाते",
+          "description": "वापरायचे PushWard खाते. Home Assistant मध्ये जोडलेले प्रत्येक PushWard खाते वापरण्यासाठी रिकामे ठेवा."
+        },
+        "slug": {
+          "name": "स्लग",
+          "description": "Activity चा slug ओळखकर्ता."
+        },
+        "state": {
+          "name": "स्थिती",
+          "description": "Activity ची इच्छित स्थिती."
+        },
+        "rows": {
+          "name": "ओळी",
+          "description": "1-8 ओळींची यादी. प्रत्येक: label (आवश्यक, कमाल 40), पर्यायी status (active, pending, done किंवा failed; न दिल्यास active), progress (0-1) आणि value (कमाल 16 अक्षरे). ही यादी जतन केलेल्या यादीची जागा घेते."
+        },
+        "row_progress": {
+          "name": "ओळ प्रगती",
+          "description": "लॉक स्क्रीन ओळीची प्रगती कशी काढते: प्रत्येक ओळीखाली bar (डीफॉल्ट) किंवा शेजारी ring, ज्यामुळे एक ओळ जास्त बसते."
+        },
+        "order": {
+          "name": "ओळींचा क्रम",
+          "description": "sender (डीफॉल्ट) पाठवलेला क्रम ठेवतो; status अयशस्वी ओळी आधी ठेवतो, मग active, pending आणि done."
+        },
+        "auto_end": {
+          "name": "आपोआप समाप्त",
+          "description": "चालू असल्यास सर्व ओळी पूर्ण झाल्यानंतर काही सेकंदांनी Activity समाप्त होते (अयशस्वी ओळ कधीच पूर्ण मानली जात नाही); बंद असल्यास पूर्ण झालेली रांग तुम्ही Activity समाप्त करा ने बंद करेपर्यंत उघडी राहते. डीफॉल्टनुसार चालू; न दिल्यास आधीचे मूल्य कायम राहते."
+        },
+        "subtitle": {
+          "name": "उपशीर्षक",
+          "description": "Activity वर दाखवला जाणारा उपशीर्षक मजकूर."
+        },
+        "compact_label": {
+          "name": "Island लेबल",
+          "description": "कॉम्पॅक्ट व्ह्यूमध्ये टेम्पलेटच्या डीफॉल्ट सामग्रीची जागा घेणारी जास्तीत जास्त 4 अक्षरे. iPhone वर हा Dynamic Island चा पुढचा भाग असतो, आयकन, स्टेप्स रिंग किंवा टाइमलाइनच्या उच्च/निम्न स्टॅकऐवजी (मिनिमल प्रेझेंटेशन याकडे दुर्लक्ष करते); Android 16 QPR2 आणि नंतरच्या आवृत्त्यांवर हा स्टेटस बार चिपचा मजकूर असतो."
+        },
+        "compact_trailing_label": {
+          "name": "मागील Island लेबल",
+          "description": "Dynamic Island च्या कॉम्पॅक्ट व्ह्यूच्या मागच्या भागात टेम्पलेट तिथे जे दाखवते त्याऐवजी (जसे स्टेप काउंटर किंवा टाइमर) दाखवली जाणारी जास्तीत जास्त 4 अक्षरे. दोन्ही सेट केल्यास याला मागील आयकॉनपेक्षा प्राधान्य मिळते. मिनिमल प्रेझेंटेशन याकडे दुर्लक्ष करते. PushWard 1.19.1 किंवा नंतरची आवृत्ती आवश्यक आहे."
+        },
+        "compact_trailing_icon": {
+          "name": "मागील Island आयकॉन",
+          "description": "SF Symbol किंवा MDI आयकॉन (उदा. airplane.departure, mdi:airplane-takeoff), जो Dynamic Island च्या कॉम्पॅक्ट व्ह्यूच्या मागच्या भागात टेम्पलेट तिथे जे दाखवते त्याऐवजी accent रंगात दाखवला जातो. मागील Island लेबल सेट असल्यास याकडे दुर्लक्ष केले जाते. PushWard 1.19.1 किंवा नंतरची आवृत्ती आवश्यक आहे."
+        },
+        "icon": {
+          "name": "आयकॉन",
+          "description": "SF Symbol किंवा MDI आयकॉनचे नाव (उदा. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "पूर्णता संदेश",
+          "description": "Activity समाप्त झाल्यावर दाखवला जाणारा संदेश."
+        },
+        "accent_color": {
+          "name": "Accent रंग",
+          "description": "Activity साठी accent रंग. Hex (#RRGGBB) किंवा नामित रंग."
+        },
+        "background_color": {
+          "name": "पार्श्वभूमी रंग",
+          "description": "Live Activity पार्श्वभूमी रंग. Hex (#RRGGBB) किंवा नामित रंग."
+        },
+        "text_color": {
+          "name": "मजकूर रंग",
+          "description": "Live Activity मजकूर रंग. Hex (#RRGGBB) किंवा नामित रंग."
+        },
+        "tap_action": {
+          "name": "टॅप क्रिया",
+          "description": "संपूर्ण activity टॅप लक्ष्य एक ऑब्जेक्ट म्हणून: url (आवश्यक), पर्यायी foreground, आणि http(s) url साठी method/headers/body द्वारे सायलेंट वेबहूक."
+        },
+        "url_action": {
+          "name": "प्राथमिक बटण",
+          "description": "प्राथमिक टॅप करण्यायोग्य बटण एक ऑब्जेक्ट म्हणून: url (आवश्यक), पर्यायी title, icon, foreground, आणि सायलेंट वेबहूकसाठी http(s) method/headers/body."
+        },
+        "secondary_url_action": {
+          "name": "दुय्यम बटण",
+          "description": "दुय्यम टॅप करण्यायोग्य बटण — प्राथमिक बटणासारखीच ऑब्जेक्ट रचना."
         },
         "sound": {
           "name": "ध्वनी",

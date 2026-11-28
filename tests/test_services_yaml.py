@@ -96,17 +96,32 @@ def test_deprecated_update_activity_still_registered() -> None:
     assert "update_activity" in _services()
 
 
-def test_checklist_action_lists_its_schema_fields_named_in_every_locale() -> None:
-    """update_activity_checklist shows exactly the fields its schema takes, each with a name in every locale."""
+@pytest.mark.parametrize(
+    "template, own_fields, server_state",
+    [
+        ("checklist", {"items", "auto_end"}, True),
+        ("code", {"code", "qr", "end_date", "sensitive"}, True),
+        ("queue", {"rows", "row_progress", "order", "auto_end", "url_action", "secondary_url_action"}, True),
+        ("gauge", {"thresholds"}, False),
+    ],
+)
+def test_action_lists_its_schema_fields_named_in_every_locale(
+    template: str, own_fields: set[str], server_state: bool
+) -> None:
+    """The action shows exactly the fields its schema takes, each with a name in every locale.
+
+    The templates whose state text the server writes take no state_text.
+    """
     from custom_components.pushward import _UPDATE_TEMPLATE_SCHEMAS
 
-    leaves = _leaf_fields(_services()["update_activity_checklist"])
-    assert set(leaves) == {str(key) for key in _UPDATE_TEMPLATE_SCHEMAS["checklist"].schema}
-    assert "items" in leaves
-    assert "state_text" not in leaves
+    name = f"update_activity_{template}"
+    leaves = _leaf_fields(_services()[name])
+    assert set(leaves) == {str(key) for key in _UPDATE_TEMPLATE_SCHEMAS[template].schema}
+    assert own_fields <= set(leaves)
+    assert ("state_text" not in leaves) is server_state
 
     for locale_file in sorted(_TRANSLATIONS.glob("*.json")):
-        service = json.loads(locale_file.read_text())["services"]["update_activity_checklist"]
+        service = json.loads(locale_file.read_text())["services"][name]
         assert service["name"].strip() and service["description"].strip(), locale_file.name
         for field in leaves:
             assert service["fields"][field]["name"].strip(), f"{locale_file.name}: {field} has no name"

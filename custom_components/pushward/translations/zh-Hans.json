@@ -949,6 +949,10 @@
           "name": "单位",
           "description": "值的显示单位（例如 °C、%）。"
         },
+        "thresholds": {
+          "name": "阈值",
+          "description": "仪表上最多 4 个标记，每个都是对象：value（必填）、可选的 color 和 label（最多 12）。范围内只有一个阈值时，它作为目标显示在数值旁；两个或以上时显示为区域标记。"
+        },
         "state_text": {
           "name": "状态文本",
           "description": "显示为活动状态的文本。"
@@ -1676,6 +1680,202 @@
         "tap_action": {
           "name": "点击动作",
           "description": "整个活动的点击目标，为一个对象：url（必填）、可选的 foreground，以及对于 http(s) URL 可通过 method/headers/body 设置静默 webhook。"
+        },
+        "sound": {
+          "name": "声音",
+          "description": "本次更新在设备上播放的通知声音。"
+        },
+        "priority": {
+          "name": "优先级覆盖",
+          "description": "单次更新优先级（0-10）。仅在此次推送中覆盖活动配置的优先级。"
+        },
+        "ended_ttl": {
+          "name": "结束后保留时长",
+          "description": "活动结束后保留的秒数。"
+        },
+        "stale_ttl": {
+          "name": "过期时长",
+          "description": "活动被视为过期前的秒数。"
+        },
+        "dismissal_ttl": {
+          "name": "移除 TTL",
+          "description": "已结束的活动在从锁定屏幕移除前保留的秒数。0 表示结束时立即移除。"
+        }
+      }
+    },
+    "update_activity_code": {
+      "name": "更新活动 (Code)",
+      "description": "更新 PushWard 代码 Live Activity：一行代码，用于在快递柜、柜台或登录界面出示，可附带二维码和截止时间。到结束日期时，服务器会自动结束活动。",
+      "fields": {
+        "config_entry_id": {
+          "name": "账户",
+          "description": "要使用的 PushWard 账户。留空则使用添加到 Home Assistant 的每个 PushWard 账户。"
+        },
+        "slug": {
+          "name": "标识符",
+          "description": "活动的 slug 标识符。"
+        },
+        "state": {
+          "name": "状态",
+          "description": "所需的活动状态。"
+        },
+        "code": {
+          "name": "代码",
+          "description": "代码，按发送的原样显示为一行，包括空格和连字符。1-16 个字符，不能换行。"
+        },
+        "qr": {
+          "name": "二维码",
+          "description": "可选文本，手机会在锁屏上把它画成代码旁的二维码，最多 84 字节。Android 在应用内显示。"
+        },
+        "end_date": {
+          "name": "结束日期",
+          "description": "代码有效期截止的 Unix 时间戳（秒）。卡片会倒计时到该时间，过后服务器结束活动。"
+        },
+        "sensitive": {
+          "name": "敏感",
+          "description": "开启后，锁定状态的锁屏、手表、Android 状态栏胶囊和提醒中都不显示代码；灵动岛和 Mac 仍会显示。省略时保留当前值。"
+        },
+        "subtitle": {
+          "name": "副标题",
+          "description": "活动上显示的副标题文本。"
+        },
+        "compact_label": {
+          "name": "灵动岛标签",
+          "description": "最多 4 个字符，在紧凑视图中代替模板的默认内容。在 iPhone 上是灵动岛的前端区域，代替图标、步骤环或时间线的最高/最低堆叠（最小视图会忽略它）；在 Android 16 QPR2 及更高版本上是状态栏胶囊中的文字。"
+        },
+        "compact_trailing_label": {
+          "name": "灵动岛尾端标签",
+          "description": "在灵动岛紧凑视图的尾端区域中代替模板在此处显示的内容（例如步骤计数器或计时器）显示的最多 4 个字符。两者都设置时优先于尾端图标。最小视图会忽略它。需要 PushWard 1.19.1 或更高版本。"
+        },
+        "compact_trailing_icon": {
+          "name": "灵动岛尾端图标",
+          "description": "SF Symbol 或 MDI 图标（例如 airplane.departure、mdi:airplane-takeoff），显示在灵动岛紧凑视图的尾端区域中，代替模板在此处显示的内容，并以强调色着色。设置了灵动岛尾端标签时会被忽略。需要 PushWard 1.19.1 或更高版本。"
+        },
+        "icon": {
+          "name": "图标",
+          "description": "SF Symbol 或 MDI 图标名称（例如 arrow.down.circle.fill、mdi:download）。"
+        },
+        "completion_message": {
+          "name": "完成消息",
+          "description": "活动结束时显示的消息。"
+        },
+        "accent_color": {
+          "name": "强调色",
+          "description": "活动的强调色。十六进制（#RRGGBB）或颜色名称。"
+        },
+        "background_color": {
+          "name": "背景颜色",
+          "description": "Live Activity 的背景颜色。十六进制（#RRGGBB）或颜色名称。"
+        },
+        "text_color": {
+          "name": "文字颜色",
+          "description": "Live Activity 的文字颜色。十六进制（#RRGGBB）或颜色名称。"
+        },
+        "tap_action": {
+          "name": "点击动作",
+          "description": "整个活动的点击目标，为一个对象：url（必填）、可选的 foreground，以及对于 http(s) URL 可通过 method/headers/body 设置静默 webhook。"
+        },
+        "sound": {
+          "name": "声音",
+          "description": "本次更新在设备上播放的通知声音。"
+        },
+        "priority": {
+          "name": "优先级覆盖",
+          "description": "单次更新优先级（0-10）。仅在此次推送中覆盖活动配置的优先级。"
+        },
+        "ended_ttl": {
+          "name": "结束后保留时长",
+          "description": "活动结束后保留的秒数。"
+        },
+        "stale_ttl": {
+          "name": "过期时长",
+          "description": "活动被视为过期前的秒数。"
+        },
+        "dismissal_ttl": {
+          "name": "移除 TTL",
+          "description": "已结束的活动在从锁定屏幕移除前保留的秒数。0 表示结束时立即移除。"
+        }
+      }
+    },
+    "update_activity_queue": {
+      "name": "更新活动 (Queue)",
+      "description": "更新 PushWard 队列 Live Activity：最多 8 行，每行有自己的状态、进度和简短数值，例如下载任务或同时运行的家电。所有行完成几秒后，服务器会结束活动。",
+      "fields": {
+        "config_entry_id": {
+          "name": "账户",
+          "description": "要使用的 PushWard 账户。留空则使用添加到 Home Assistant 的每个 PushWard 账户。"
+        },
+        "slug": {
+          "name": "标识符",
+          "description": "活动的 slug 标识符。"
+        },
+        "state": {
+          "name": "状态",
+          "description": "所需的活动状态。"
+        },
+        "rows": {
+          "name": "行",
+          "description": "1-8 行的列表。每行：label（必填，最多 40）、可选的 status（active、pending、done 或 failed；省略时为 active）、progress（0-1）和 value（最多 16 个字符）。列表会替换已保存的列表。"
+        },
+        "row_progress": {
+          "name": "行进度样式",
+          "description": "锁屏绘制行进度的方式：每行下方的 bar（默认）或旁边的 ring，ring 能多放一行。"
+        },
+        "order": {
+          "name": "行顺序",
+          "description": "sender（默认）保持发送的顺序；status 把失败的行排在最前，然后是 active、pending 和 done。"
+        },
+        "auto_end": {
+          "name": "自动结束",
+          "description": "开启时，所有行完成几秒后结束活动（失败的行永远不算完成）；关闭时，已完成的队列会一直保留，直到你用结束活动操作结束它。默认开启；省略时保留当前值。"
+        },
+        "subtitle": {
+          "name": "副标题",
+          "description": "活动上显示的副标题文本。"
+        },
+        "compact_label": {
+          "name": "灵动岛标签",
+          "description": "最多 4 个字符，在紧凑视图中代替模板的默认内容。在 iPhone 上是灵动岛的前端区域，代替图标、步骤环或时间线的最高/最低堆叠（最小视图会忽略它）；在 Android 16 QPR2 及更高版本上是状态栏胶囊中的文字。"
+        },
+        "compact_trailing_label": {
+          "name": "灵动岛尾端标签",
+          "description": "在灵动岛紧凑视图的尾端区域中代替模板在此处显示的内容（例如步骤计数器或计时器）显示的最多 4 个字符。两者都设置时优先于尾端图标。最小视图会忽略它。需要 PushWard 1.19.1 或更高版本。"
+        },
+        "compact_trailing_icon": {
+          "name": "灵动岛尾端图标",
+          "description": "SF Symbol 或 MDI 图标（例如 airplane.departure、mdi:airplane-takeoff），显示在灵动岛紧凑视图的尾端区域中，代替模板在此处显示的内容，并以强调色着色。设置了灵动岛尾端标签时会被忽略。需要 PushWard 1.19.1 或更高版本。"
+        },
+        "icon": {
+          "name": "图标",
+          "description": "SF Symbol 或 MDI 图标名称（例如 arrow.down.circle.fill、mdi:download）。"
+        },
+        "completion_message": {
+          "name": "完成消息",
+          "description": "活动结束时显示的消息。"
+        },
+        "accent_color": {
+          "name": "强调色",
+          "description": "活动的强调色。十六进制（#RRGGBB）或颜色名称。"
+        },
+        "background_color": {
+          "name": "背景颜色",
+          "description": "Live Activity 的背景颜色。十六进制（#RRGGBB）或颜色名称。"
+        },
+        "text_color": {
+          "name": "文字颜色",
+          "description": "Live Activity 的文字颜色。十六进制（#RRGGBB）或颜色名称。"
+        },
+        "tap_action": {
+          "name": "点击动作",
+          "description": "整个活动的点击目标，为一个对象：url（必填）、可选的 foreground，以及对于 http(s) URL 可通过 method/headers/body 设置静默 webhook。"
+        },
+        "url_action": {
+          "name": "主按钮",
+          "description": "可点击的主按钮，为一个对象：url（必填）、可选的 title、icon、foreground，以及用于静默 webhook 的 http(s) method/headers/body。"
+        },
+        "secondary_url_action": {
+          "name": "次按钮",
+          "description": "可点击的次按钮——对象结构与主按钮相同。"
         },
         "sound": {
           "name": "声音",

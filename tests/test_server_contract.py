@@ -205,6 +205,42 @@ def valid_checklist() -> dict:
     }
 
 
+def valid_code() -> dict:
+    # No state, progress, start_date or live_progress: the server fills them.
+    return {
+        "template": "code",
+        "code": "482 913",
+        "qr": "P|48600100200|482913",
+        "end_date": int(time.time()) + 48 * 3600,
+        "sensitive": False,
+        "subtitle": "Parcel locker WAW123M",
+        "icon": "shippingbox.fill",
+        "accent_color": "yellow",
+        "tap_action": {"url": "inpost://"},
+    }
+
+
+def valid_queue() -> dict:
+    # No state or progress: the server fills both from the rows.
+    return {
+        "template": "queue",
+        "subtitle": "Laundry day",
+        "icon": "washer",
+        "rows": [
+            {"label": "Washer", "status": "active", "progress": 0.6, "value": "24 min"},
+            {"label": "Dryer", "status": "pending"},
+            {"label": "Dishwasher"},
+            {"label": "Oven", "status": "done"},
+            {"label": "Robot vacuum", "status": "failed", "value": "stuck"},
+        ],
+        "row_progress": "ring",
+        "order": "status",
+        "auto_end": False,
+        "url_action": {"url": "https://ha.example.com/api/webhook/pause", "title": "Pause", "method": "POST"},
+        "secondary_url_action": {"url": "homeassistant://navigate/lovelace/laundry", "title": "Open"},
+    }
+
+
 def _approval_options(n: int, *, icons: bool = True) -> list:
     """n answer buttons, carrying the icon three-plus options require unless icons=False."""
     icon = {"icon": "checkmark"} if icons else {}
@@ -246,6 +282,8 @@ def _rm(factory, *keys) -> dict:
         valid_media,
         valid_approval,
         valid_checklist,
+        valid_code,
+        valid_queue,
     ],
     ids=[
         "generic",
@@ -259,6 +297,8 @@ def _rm(factory, *keys) -> dict:
         "media",
         "approval",
         "checklist",
+        "code",
+        "queue",
     ],
 )
 def test_valid_activity_payloads_pass(factory) -> None:
@@ -611,6 +651,51 @@ _ACTIVITY_INVALID = [
     pytest.param(lambda: _mut(valid_generic, items=[{"id": "a", "label": "A"}]), id="items_off_checklist"),
     pytest.param(lambda: _mut(valid_checklist, auto_end="no"), id="checklist_auto_end_str"),
     pytest.param(lambda: _mut(valid_generic, auto_end=False), id="auto_end_off_checklist"),
+    pytest.param(lambda: _rm(valid_code, "code"), id="code_missing"),
+    pytest.param(lambda: _mut(valid_code, code=""), id="code_empty"),
+    pytest.param(lambda: _mut(valid_code, code=482913), id="code_not_a_string"),
+    pytest.param(lambda: _mut(valid_code, code="x" * 17), id="code_too_long"),
+    pytest.param(lambda: _mut(valid_code, code="482\n913"), id="code_newline"),
+    pytest.param(lambda: _mut(valid_code, code="482\u2029913"), id="code_paragraph_separator"),
+    pytest.param(lambda: _mut(valid_code, qr="\u00e9" * 43), id="qr_over_84_bytes"),
+    pytest.param(lambda: _mut(valid_code, sensitive="yes"), id="sensitive_str"),
+    pytest.param(lambda: _mut(valid_code, end_date=0), id="code_end_date_zero"),
+    pytest.param(lambda: _mut(valid_code, state="482 913"), id="code_sends_state"),
+    pytest.param(lambda: _mut(valid_code, progress=0.0), id="code_sends_progress"),
+    pytest.param(lambda: _mut(valid_code, start_date=int(time.time())), id="code_sends_start_date"),
+    pytest.param(lambda: _mut(valid_code, live_progress=True), id="code_sends_live_progress"),
+    pytest.param(lambda: _mut(valid_code, url_action={"url": IMAGE_OK}), id="url_action_on_code"),
+    # A null for a refused key is still a key the server is asked about.
+    pytest.param(lambda: _mut(valid_code, secondary_url_action=None), id="null_secondary_url_action_on_code"),
+    pytest.param(lambda: _mut(valid_code, url=IMAGE_OK), id="url_on_code"),
+    pytest.param(lambda: _mut(valid_code, alarm=True), id="alarm_on_code"),
+    pytest.param(lambda: _mut(valid_code, image_url=IMAGE_OK), id="image_on_code"),
+    pytest.param(lambda: _mut(valid_code, auto_end=False), id="auto_end_on_code"),
+    pytest.param(lambda: _mut(valid_generic, code="1234"), id="code_off_code"),
+    pytest.param(lambda: _mut(valid_generic, sensitive=True), id="sensitive_off_code"),
+    pytest.param(lambda: _mut(valid_queue, rows=[]), id="queue_no_rows"),
+    pytest.param(lambda: _mut(valid_queue, rows=[{"label": f"r{n}"} for n in range(9)]), id="queue_nine_rows"),
+    pytest.param(lambda: _mut(valid_queue, rows=[{"status": "done"}]), id="queue_label_missing"),
+    pytest.param(lambda: _mut(valid_queue, rows=[{"label": "x" * 41}]), id="queue_label_long"),
+    pytest.param(lambda: _mut(valid_queue, rows=[{"label": "A", "status": "running"}]), id="queue_status_unknown"),
+    pytest.param(lambda: _mut(valid_queue, rows=[{"label": "A", "progress": 1.5}]), id="queue_row_progress_high"),
+    pytest.param(lambda: _mut(valid_queue, rows=[{"label": "A", "progress": float("nan")}]), id="queue_row_nan"),
+    pytest.param(lambda: _mut(valid_queue, rows=[{"label": "A", "value": 12}]), id="queue_value_not_a_string"),
+    pytest.param(lambda: _mut(valid_queue, rows=[{"label": "A", "value": "x" * 17}]), id="queue_value_long"),
+    pytest.param(lambda: _mut(valid_queue, row_progress="dots"), id="queue_row_progress_unknown"),
+    pytest.param(lambda: _mut(valid_queue, order="name"), id="queue_order_unknown"),
+    pytest.param(lambda: _mut(valid_queue, state="3 of 7"), id="queue_sends_state"),
+    pytest.param(lambda: _mut(valid_queue, progress=0.5), id="queue_sends_progress"),
+    pytest.param(lambda: _mut(valid_queue, tiles=[{"label": "L", "value": "V"}]), id="tiles_on_queue"),
+    pytest.param(lambda: _mut(valid_queue, alarm=True), id="alarm_on_queue"),
+    pytest.param(lambda: _mut(valid_queue, items=[{"id": "a", "label": "A"}]), id="items_on_queue"),
+    pytest.param(lambda: _mut(valid_checklist, rows=[{"label": "A"}]), id="rows_off_queue"),
+    pytest.param(lambda: _mut(valid_generic, order="status"), id="order_off_queue"),
+    pytest.param(lambda: _mut(valid_gauge, thresholds=[{"value": float(i)} for i in range(5)]), id="gauge_five_thresh"),
+    pytest.param(lambda: _mut(valid_gauge, thresholds=[{"value": "x"}]), id="gauge_threshold_value_nan"),
+    pytest.param(
+        lambda: _mut(valid_gauge, thresholds=[{"value": 1.0, "label": "x" * 13}]), id="gauge_thresh_label_long"
+    ),
 ]
 
 
@@ -618,6 +703,19 @@ _ACTIVITY_INVALID = [
 def test_invalid_activity_payloads_rejected(builder) -> None:
     with pytest.raises(PushWardContractError):
         assert_valid_activity_content(builder())
+
+
+def test_valid_gauge_thresholds_pass() -> None:
+    """Four marks fit a gauge, and a target outside min..max is accepted (just not drawn)."""
+    assert_valid_activity_content(_mut(valid_gauge, thresholds=[{"value": float(v)} for v in (20, 40, 60, 80)]))
+    assert_valid_activity_content(_mut(valid_gauge, thresholds=[{"value": 150.0, "label": "Target", "color": "red"}]))
+
+
+def test_valid_code_and_queue_edge_payloads_pass() -> None:
+    """A bare code at the caps, a sensitive one, and a queue update that leaves the rows stored."""
+    assert_valid_activity_content({"template": "code", "code": "WDJB MJHT-1234 5", "qr": "\u00e9" * 42})
+    assert_valid_activity_content(_mut(valid_code, sensitive=True))
+    assert_valid_activity_content({"template": "queue", "order": "sender", "auto_end": True})
 
 
 def test_valid_image_payloads_pass() -> None:

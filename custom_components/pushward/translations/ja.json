@@ -949,6 +949,10 @@
           "name": "単位",
           "description": "値の表示単位（例: °C, %）。"
         },
+        "thresholds": {
+          "name": "しきい値",
+          "description": "ゲージ上の最大 4 個の目盛り。それぞれ value（必須）、任意の color と label（最大 12）を持つオブジェクトです。範囲内のしきい値が 1 個なら値の横に目標として、2 個以上ならゾーンの目盛りとして描かれます。"
+        },
         "state_text": {
           "name": "状態テキスト",
           "description": "アクティビティの状態として表示されるテキスト。"
@@ -1676,6 +1680,202 @@
         "tap_action": {
           "name": "タップアクション",
           "description": "アクティビティ全体のタップ先をオブジェクトで指定: url（必須）、任意の foreground、http(s) URL の場合は method/headers/body によるサイレント Webhook。"
+        },
+        "sound": {
+          "name": "サウンド",
+          "description": "この更新でデバイスで再生される通知サウンド。"
+        },
+        "priority": {
+          "name": "優先度の上書き",
+          "description": "更新ごとの優先度（0〜10）。このプッシュにのみ、アクティビティに設定された優先度を上書きします。"
+        },
+        "ended_ttl": {
+          "name": "終了後TTL",
+          "description": "アクティビティ終了後に保持する秒数。"
+        },
+        "stale_ttl": {
+          "name": "古いTTL",
+          "description": "アクティビティが古いと見なされるまでの秒数。"
+        },
+        "dismissal_ttl": {
+          "name": "削除TTL",
+          "description": "終了したアクティビティが削除されるまでロック画面に残る秒数です。0 を指定すると終了と同時にすぐ削除されます。"
+        }
+      }
+    },
+    "update_activity_code": {
+      "name": "アクティビティを更新 (Code)",
+      "description": "PushWard のコード Live Activity を更新します。宅配ロッカー、窓口、ログイン画面で見せる 1 行のコードで、QR コードと期限は任意です。終了日時になるとサーバーがアクティビティを自動で終了します。",
+      "fields": {
+        "config_entry_id": {
+          "name": "アカウント",
+          "description": "使用する PushWard アカウント。空欄にすると、Home Assistant に追加したすべての PushWard アカウントを使用します。"
+        },
+        "slug": {
+          "name": "スラッグ",
+          "description": "アクティビティのスラッグ識別子。"
+        },
+        "state": {
+          "name": "状態",
+          "description": "アクティビティの目標状態。"
+        },
+        "code": {
+          "name": "コード",
+          "description": "送ったとおりに 1 行で表示されるコード（スペースやハイフンも含む）。1-16 文字、改行なし。"
+        },
+        "qr": {
+          "name": "QR コード",
+          "description": "ロック画面でコードの横に QR コードとして描かれる任意のテキスト。最大 84 バイト。Android ではアプリ内に表示されます。"
+        },
+        "end_date": {
+          "name": "終了日時",
+          "description": "コードが有効な期限の Unix タイムスタンプ（秒）。カードはそこまでカウントダウンし、過ぎるとサーバーがアクティビティを終了します。"
+        },
+        "sensitive": {
+          "name": "機密",
+          "description": "オンにすると、ロック中のロック画面、ウォッチ、Android のステータスバーのチップ、通知にコードを表示しません。Dynamic Island と Mac には表示されます。省略すると現在の値を保ちます。"
+        },
+        "subtitle": {
+          "name": "サブタイトル",
+          "description": "アクティビティに表示されるサブタイトルテキスト。"
+        },
+        "compact_label": {
+          "name": "Islandラベル",
+          "description": "コンパクト表示でテンプレートの既定の内容の代わりに表示される最大4文字。iPhone では Dynamic Island の先頭側で、アイコン、ステップリング、タイムラインの高低スタックの代わりになります（最小表示では無視されます）。Android 16 QPR2 以降ではステータスバーのチップのテキストになります。"
+        },
+        "compact_trailing_label": {
+          "name": "Island末尾ラベル",
+          "description": "Dynamic Islandのコンパクト表示の末尾側に、テンプレートがそこに表示する内容（ステップカウンターやタイマーなど）の代わりに表示される最大4文字。両方を設定した場合は末尾アイコンより優先されます。最小表示では無視されます。PushWard 1.19.1 以降が必要です。"
+        },
+        "compact_trailing_icon": {
+          "name": "Island末尾アイコン",
+          "description": "Dynamic Islandのコンパクト表示の末尾側に、テンプレートがそこに表示する内容の代わりにアクセントカラーで表示される SF Symbol またはMDIアイコン（例: airplane.departure, mdi:airplane-takeoff）。Island末尾ラベルが設定されている場合は無視されます。PushWard 1.19.1 以降が必要です。"
+        },
+        "icon": {
+          "name": "アイコン",
+          "description": "SF Symbol またはMDIアイコン名（例: arrow.down.circle.fill, mdi:download）。"
+        },
+        "completion_message": {
+          "name": "完了メッセージ",
+          "description": "アクティビティ終了時に表示されるメッセージ。"
+        },
+        "accent_color": {
+          "name": "アクセントカラー",
+          "description": "アクティビティのアクセントカラー。16進数（#RRGGBB）または色名。"
+        },
+        "background_color": {
+          "name": "背景色",
+          "description": "Live Activity の背景色。16進数（#RRGGBB）または色名。"
+        },
+        "text_color": {
+          "name": "テキスト色",
+          "description": "Live Activity のテキスト色。16進数（#RRGGBB）または色名。"
+        },
+        "tap_action": {
+          "name": "タップアクション",
+          "description": "アクティビティ全体のタップ先をオブジェクトで指定: url（必須）、任意の foreground、http(s) URL の場合は method/headers/body によるサイレント Webhook。"
+        },
+        "sound": {
+          "name": "サウンド",
+          "description": "この更新でデバイスで再生される通知サウンド。"
+        },
+        "priority": {
+          "name": "優先度の上書き",
+          "description": "更新ごとの優先度（0〜10）。このプッシュにのみ、アクティビティに設定された優先度を上書きします。"
+        },
+        "ended_ttl": {
+          "name": "終了後TTL",
+          "description": "アクティビティ終了後に保持する秒数。"
+        },
+        "stale_ttl": {
+          "name": "古いTTL",
+          "description": "アクティビティが古いと見なされるまでの秒数。"
+        },
+        "dismissal_ttl": {
+          "name": "削除TTL",
+          "description": "終了したアクティビティが削除されるまでロック画面に残る秒数です。0 を指定すると終了と同時にすぐ削除されます。"
+        }
+      }
+    },
+    "update_activity_queue": {
+      "name": "アクティビティを更新 (Queue)",
+      "description": "PushWard のキュー Live Activity を更新します。それぞれ状態、進捗、短い値を持つ最大 8 行で、ダウンロードや同時に動く家電などに使えます。すべての行が完了すると、数秒後にサーバーがアクティビティを終了します。",
+      "fields": {
+        "config_entry_id": {
+          "name": "アカウント",
+          "description": "使用する PushWard アカウント。空欄にすると、Home Assistant に追加したすべての PushWard アカウントを使用します。"
+        },
+        "slug": {
+          "name": "スラッグ",
+          "description": "アクティビティのスラッグ識別子。"
+        },
+        "state": {
+          "name": "状態",
+          "description": "アクティビティの目標状態。"
+        },
+        "rows": {
+          "name": "行",
+          "description": "1-8 行のリスト。各行: label（必須、最大 40）、任意の status（active、pending、done、failed。省略時は active）、progress（0-1）、value（最大 16 文字）。リストは保存済みのものを置き換えます。"
+        },
+        "row_progress": {
+          "name": "行の進捗表示",
+          "description": "ロック画面での行の進捗の描き方: 各行の下に bar（既定）か、横に ring。ring なら 1 行多く入ります。"
+        },
+        "order": {
+          "name": "行の順序",
+          "description": "sender（既定）は送った順序のまま。status は失敗した行を先頭に、続いて active、pending、done の順に並べます。"
+        },
+        "auto_end": {
+          "name": "自動終了",
+          "description": "オンにすると、すべての行が完了した数秒後にアクティビティを終了します（失敗した行は完了に数えません）。オフにすると、完了したキューを「アクティビティを終了」で終えるまで開いたままにします。既定でオン。省略すると現在の値を保ちます。"
+        },
+        "subtitle": {
+          "name": "サブタイトル",
+          "description": "アクティビティに表示されるサブタイトルテキスト。"
+        },
+        "compact_label": {
+          "name": "Islandラベル",
+          "description": "コンパクト表示でテンプレートの既定の内容の代わりに表示される最大4文字。iPhone では Dynamic Island の先頭側で、アイコン、ステップリング、タイムラインの高低スタックの代わりになります（最小表示では無視されます）。Android 16 QPR2 以降ではステータスバーのチップのテキストになります。"
+        },
+        "compact_trailing_label": {
+          "name": "Island末尾ラベル",
+          "description": "Dynamic Islandのコンパクト表示の末尾側に、テンプレートがそこに表示する内容（ステップカウンターやタイマーなど）の代わりに表示される最大4文字。両方を設定した場合は末尾アイコンより優先されます。最小表示では無視されます。PushWard 1.19.1 以降が必要です。"
+        },
+        "compact_trailing_icon": {
+          "name": "Island末尾アイコン",
+          "description": "Dynamic Islandのコンパクト表示の末尾側に、テンプレートがそこに表示する内容の代わりにアクセントカラーで表示される SF Symbol またはMDIアイコン（例: airplane.departure, mdi:airplane-takeoff）。Island末尾ラベルが設定されている場合は無視されます。PushWard 1.19.1 以降が必要です。"
+        },
+        "icon": {
+          "name": "アイコン",
+          "description": "SF Symbol またはMDIアイコン名（例: arrow.down.circle.fill, mdi:download）。"
+        },
+        "completion_message": {
+          "name": "完了メッセージ",
+          "description": "アクティビティ終了時に表示されるメッセージ。"
+        },
+        "accent_color": {
+          "name": "アクセントカラー",
+          "description": "アクティビティのアクセントカラー。16進数（#RRGGBB）または色名。"
+        },
+        "background_color": {
+          "name": "背景色",
+          "description": "Live Activity の背景色。16進数（#RRGGBB）または色名。"
+        },
+        "text_color": {
+          "name": "テキスト色",
+          "description": "Live Activity のテキスト色。16進数（#RRGGBB）または色名。"
+        },
+        "tap_action": {
+          "name": "タップアクション",
+          "description": "アクティビティ全体のタップ先をオブジェクトで指定: url（必須）、任意の foreground、http(s) URL の場合は method/headers/body によるサイレント Webhook。"
+        },
+        "url_action": {
+          "name": "プライマリボタン",
+          "description": "タップ可能なプライマリボタンをオブジェクトで指定: url（必須）、任意の title、icon、foreground、サイレント Webhook 用の http(s) method/headers/body。"
+        },
+        "secondary_url_action": {
+          "name": "セカンダリボタン",
+          "description": "タップ可能なセカンダリボタン — プライマリボタンと同じオブジェクト形式。"
         },
         "sound": {
           "name": "サウンド",

@@ -949,6 +949,10 @@
           "name": "Đơn Vị",
           "description": "Đơn vị hiển thị cho giá trị (ví dụ: °C, %)."
         },
+        "thresholds": {
+          "name": "Ngưỡng",
+          "description": "Tối đa 4 vạch trên đồng hồ đo, mỗi vạch là một đối tượng: value (bắt buộc), color và label tùy chọn (tối đa 12). Một ngưỡng nằm trong khoảng được vẽ thành mục tiêu cạnh giá trị; hai ngưỡng trở lên được vẽ thành vạch vùng."
+        },
         "state_text": {
           "name": "Văn Bản Trạng Thái",
           "description": "Văn bản hiển thị làm trạng thái hoạt động."
@@ -1676,6 +1680,202 @@
         "tap_action": {
           "name": "Hành động khi chạm",
           "description": "Mục tiêu chạm cho toàn bộ activity dưới dạng đối tượng: url (bắt buộc), foreground tùy chọn, và với url http(s) là một webhook im lặng qua method/headers/body."
+        },
+        "sound": {
+          "name": "Âm Thanh",
+          "description": "Tên âm thanh thông báo cho bản cập nhật. Để trống để dùng âm thanh hệ thống iOS."
+        },
+        "priority": {
+          "name": "Ưu tiên ghi đè",
+          "description": "Mức ưu tiên cho từng lần cập nhật (0-10). Chỉ ghi đè mức ưu tiên đã cấu hình của hoạt động cho lần đẩy này."
+        },
+        "ended_ttl": {
+          "name": "TTL Kết Thúc",
+          "description": "Số giây giữ hoạt động sau khi kết thúc."
+        },
+        "stale_ttl": {
+          "name": "TTL Hết Hạn",
+          "description": "Số giây trước khi hoạt động được coi là hết hạn."
+        },
+        "dismissal_ttl": {
+          "name": "TTL gỡ bỏ",
+          "description": "Số giây hoạt động đã kết thúc còn hiển thị trên Màn hình khóa trước khi bị gỡ bỏ. 0 sẽ gỡ bỏ ngay khi kết thúc."
+        }
+      }
+    },
+    "update_activity_code": {
+      "name": "Cập Nhật Hoạt Động (Code)",
+      "description": "Cập nhật Live Activity mã của PushWard: một dòng mã để đưa ra ở tủ nhận hàng, quầy hoặc màn hình đăng nhập, kèm mã QR và hạn chót tùy chọn. Máy chủ tự kết thúc hoạt động vào ngày kết thúc.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Tài khoản",
+          "description": "Tài khoản PushWard cần dùng. Để trống để dùng mọi tài khoản PushWard đã thêm vào Home Assistant."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Mã định danh slug của hoạt động."
+        },
+        "state": {
+          "name": "Trạng Thái",
+          "description": "Trạng thái hoạt động mong muốn."
+        },
+        "code": {
+          "name": "Mã",
+          "description": "Mã, trên một dòng đúng như đã gửi, gồm cả dấu cách và gạch nối. 1-16 ký tự, không xuống dòng."
+        },
+        "qr": {
+          "name": "Mã QR",
+          "description": "Văn bản tùy chọn mà điện thoại vẽ thành mã QR cạnh mã trên màn hình khóa, tối đa 84 byte. Android hiển thị nó trong ứng dụng."
+        },
+        "end_date": {
+          "name": "Ngày Kết Thúc",
+          "description": "Dấu thời gian Unix (giây) mà mã còn hiệu lực đến đó. Thẻ đếm ngược đến lúc đó và máy chủ kết thúc hoạt động khi đã qua."
+        },
+        "sensitive": {
+          "name": "Nhạy cảm",
+          "description": "Bật sẽ giữ mã khỏi màn hình khóa khi khóa, đồng hồ, chip thanh trạng thái Android và cảnh báo; Dynamic Island và Mac vẫn hiển thị mã. Nếu bỏ trống, giá trị hiện có được giữ nguyên."
+        },
+        "subtitle": {
+          "name": "Phụ Đề",
+          "description": "Văn bản phụ đề hiển thị trên hoạt động."
+        },
+        "compact_label": {
+          "name": "Nhãn Island",
+          "description": "Tối đa 4 ký tự thay cho nội dung mặc định của mẫu trong chế độ xem thu gọn. Trên iPhone, đó là phần đầu của Dynamic Island, thay cho biểu tượng, vòng các bước hoặc chồng cao/thấp của dòng thời gian (chế độ hiển thị tối giản bỏ qua giá trị này); trên Android 16 QPR2 trở lên, đó là văn bản của chip trên thanh trạng thái."
+        },
+        "compact_trailing_label": {
+          "name": "Nhãn Cuối Island",
+          "description": "Tối đa 4 ký tự hiển thị ở phần cuối của chế độ xem thu gọn trên Dynamic Island thay cho nội dung mẫu hiển thị ở đó, chẳng hạn bộ đếm bước hoặc bộ hẹn giờ. Được ưu tiên hơn biểu tượng cuối khi cả hai đều được đặt. Chế độ hiển thị tối giản bỏ qua giá trị này. Cần PushWard 1.19.1 trở lên."
+        },
+        "compact_trailing_icon": {
+          "name": "Biểu Tượng Cuối Island",
+          "description": "Biểu tượng SF Symbol hoặc MDI (ví dụ: airplane.departure, mdi:airplane-takeoff) hiển thị ở phần cuối của chế độ xem thu gọn trên Dynamic Island thay cho nội dung mẫu hiển thị ở đó, được tô bằng màu nhấn. Bị bỏ qua khi đã đặt nhãn cuối Island. Cần PushWard 1.19.1 trở lên."
+        },
+        "icon": {
+          "name": "Biểu Tượng",
+          "description": "Tên biểu tượng SF Symbol hoặc MDI (ví dụ: arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Thông Báo Hoàn Thành",
+          "description": "Thông báo hiển thị khi hoạt động kết thúc."
+        },
+        "accent_color": {
+          "name": "Màu Nhấn",
+          "description": "Màu nhấn cho hoạt động. #RRGGBB hoặc tên màu. Để trống để dùng giá trị mặc định của hệ thống."
+        },
+        "background_color": {
+          "name": "Màu Nền",
+          "description": "Màu nền Live Activity. #RRGGBB hoặc tên màu. Để trống để dùng giá trị mặc định của hệ thống."
+        },
+        "text_color": {
+          "name": "Màu Chữ",
+          "description": "Màu chữ Live Activity. #RRGGBB hoặc tên màu. Để trống để dùng giá trị mặc định của hệ thống."
+        },
+        "tap_action": {
+          "name": "Hành động khi chạm",
+          "description": "Mục tiêu chạm cho toàn bộ activity dưới dạng đối tượng: url (bắt buộc), foreground tùy chọn, và với url http(s) là một webhook im lặng qua method/headers/body."
+        },
+        "sound": {
+          "name": "Âm Thanh",
+          "description": "Tên âm thanh thông báo cho bản cập nhật. Để trống để dùng âm thanh hệ thống iOS."
+        },
+        "priority": {
+          "name": "Ưu tiên ghi đè",
+          "description": "Mức ưu tiên cho từng lần cập nhật (0-10). Chỉ ghi đè mức ưu tiên đã cấu hình của hoạt động cho lần đẩy này."
+        },
+        "ended_ttl": {
+          "name": "TTL Kết Thúc",
+          "description": "Số giây giữ hoạt động sau khi kết thúc."
+        },
+        "stale_ttl": {
+          "name": "TTL Hết Hạn",
+          "description": "Số giây trước khi hoạt động được coi là hết hạn."
+        },
+        "dismissal_ttl": {
+          "name": "TTL gỡ bỏ",
+          "description": "Số giây hoạt động đã kết thúc còn hiển thị trên Màn hình khóa trước khi bị gỡ bỏ. 0 sẽ gỡ bỏ ngay khi kết thúc."
+        }
+      }
+    },
+    "update_activity_queue": {
+      "name": "Cập Nhật Hoạt Động (Queue)",
+      "description": "Cập nhật Live Activity hàng đợi của PushWard: tối đa 8 hàng, mỗi hàng có trạng thái, tiến độ và một giá trị ngắn riêng, như các bản tải xuống hoặc thiết bị chạy cùng lúc. Máy chủ kết thúc hoạt động vài giây sau khi mọi hàng xong.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Tài khoản",
+          "description": "Tài khoản PushWard cần dùng. Để trống để dùng mọi tài khoản PushWard đã thêm vào Home Assistant."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Mã định danh slug của hoạt động."
+        },
+        "state": {
+          "name": "Trạng Thái",
+          "description": "Trạng thái hoạt động mong muốn."
+        },
+        "rows": {
+          "name": "Hàng",
+          "description": "Danh sách 1-8 hàng. Mỗi hàng: label (bắt buộc, tối đa 40), status tùy chọn (active, pending, done hoặc failed; mặc định active), progress (0-1) và value (tối đa 16 ký tự). Danh sách thay thế danh sách đã lưu."
+        },
+        "row_progress": {
+          "name": "Tiến độ hàng",
+          "description": "Cách màn hình khóa vẽ tiến độ của một hàng: bar dưới mỗi hàng (mặc định) hoặc ring bên cạnh, vừa thêm được một hàng."
+        },
+        "order": {
+          "name": "Thứ tự hàng",
+          "description": "sender (mặc định) giữ thứ tự đã gửi; status đưa các hàng lỗi lên trước, rồi đến active, pending và done."
+        },
+        "auto_end": {
+          "name": "Tự động kết thúc",
+          "description": "Bật sẽ kết thúc hoạt động vài giây sau khi mọi hàng xong (hàng lỗi không bao giờ tính là xong); tắt sẽ giữ hàng đợi đã xong ở trạng thái mở cho đến khi bạn kết thúc bằng Kết Thúc Hoạt Động. Bật theo mặc định; nếu bỏ trống, giá trị hiện có được giữ nguyên."
+        },
+        "subtitle": {
+          "name": "Phụ Đề",
+          "description": "Văn bản phụ đề hiển thị trên hoạt động."
+        },
+        "compact_label": {
+          "name": "Nhãn Island",
+          "description": "Tối đa 4 ký tự thay cho nội dung mặc định của mẫu trong chế độ xem thu gọn. Trên iPhone, đó là phần đầu của Dynamic Island, thay cho biểu tượng, vòng các bước hoặc chồng cao/thấp của dòng thời gian (chế độ hiển thị tối giản bỏ qua giá trị này); trên Android 16 QPR2 trở lên, đó là văn bản của chip trên thanh trạng thái."
+        },
+        "compact_trailing_label": {
+          "name": "Nhãn Cuối Island",
+          "description": "Tối đa 4 ký tự hiển thị ở phần cuối của chế độ xem thu gọn trên Dynamic Island thay cho nội dung mẫu hiển thị ở đó, chẳng hạn bộ đếm bước hoặc bộ hẹn giờ. Được ưu tiên hơn biểu tượng cuối khi cả hai đều được đặt. Chế độ hiển thị tối giản bỏ qua giá trị này. Cần PushWard 1.19.1 trở lên."
+        },
+        "compact_trailing_icon": {
+          "name": "Biểu Tượng Cuối Island",
+          "description": "Biểu tượng SF Symbol hoặc MDI (ví dụ: airplane.departure, mdi:airplane-takeoff) hiển thị ở phần cuối của chế độ xem thu gọn trên Dynamic Island thay cho nội dung mẫu hiển thị ở đó, được tô bằng màu nhấn. Bị bỏ qua khi đã đặt nhãn cuối Island. Cần PushWard 1.19.1 trở lên."
+        },
+        "icon": {
+          "name": "Biểu Tượng",
+          "description": "Tên biểu tượng SF Symbol hoặc MDI (ví dụ: arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Thông Báo Hoàn Thành",
+          "description": "Thông báo hiển thị khi hoạt động kết thúc."
+        },
+        "accent_color": {
+          "name": "Màu Nhấn",
+          "description": "Màu nhấn cho hoạt động. #RRGGBB hoặc tên màu. Để trống để dùng giá trị mặc định của hệ thống."
+        },
+        "background_color": {
+          "name": "Màu Nền",
+          "description": "Màu nền Live Activity. #RRGGBB hoặc tên màu. Để trống để dùng giá trị mặc định của hệ thống."
+        },
+        "text_color": {
+          "name": "Màu Chữ",
+          "description": "Màu chữ Live Activity. #RRGGBB hoặc tên màu. Để trống để dùng giá trị mặc định của hệ thống."
+        },
+        "tap_action": {
+          "name": "Hành động khi chạm",
+          "description": "Mục tiêu chạm cho toàn bộ activity dưới dạng đối tượng: url (bắt buộc), foreground tùy chọn, và với url http(s) là một webhook im lặng qua method/headers/body."
+        },
+        "url_action": {
+          "name": "Nút chính",
+          "description": "Nút chính có thể chạm dưới dạng đối tượng: url (bắt buộc), title, icon, foreground tùy chọn, và method/headers/body http(s) cho một webhook im lặng."
+        },
+        "secondary_url_action": {
+          "name": "Nút phụ",
+          "description": "Nút phụ có thể chạm — cùng dạng đối tượng như Nút chính."
         },
         "sound": {
           "name": "Âm Thanh",

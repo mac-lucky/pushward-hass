@@ -71,7 +71,7 @@ The surfaces are independent (separate config, managers, and caches) and share o
 ## Features
 
 - **Track any HA entity** as a PushWard Live Activity (Dynamic Island + Lock Screen)
-- **11 activity templates**: generic, countdown, alert, steps, gauge, timeline, board, log, media, approval, checklist
+- **13 activity templates**: generic, countdown, alert, steps, gauge, timeline, board, log, media, approval, checklist, code, queue
 - **11 widget templates**: value, progress, gauge, status, stat_list, trend, countdown, battery, schedule, flow, heatmap,
   each with an optional [style](#style) that overrides the one picked in the app
 - **Two widget trigger modes**: `event` (state-change) or `poll` (10-3600 s interval), plus an optional
@@ -108,6 +108,8 @@ The PushWard app is on [Google Play](https://play.google.com/store/apps/details?
 - The notification shade shows at most 3 action buttons. The notification's detail screen in the app lists all of them.
 - An approval activity shows at most 3 of its up to 4 options as buttons.
 - A checklist activity gets a button for each of the next 3 unticked items at most; the body lists them all.
+- A code activity's QR code is not drawn in the shade; the app shows it.
+- A queue activity lists 4 rows in the expanded notification, then "+N more".
 - A notification `media` of type video or audio is not shown in the shade. Images are.
 - `level: critical` needs Do Not Disturb access, granted in the app, and `volume` is ignored.
 - The PushWard widget is a home-screen widget on Android; there is no lock-screen widget.
@@ -699,7 +701,7 @@ The state is read from PushWard at setup, after each change and every 15 minutes
 
 ## Services
 
-All services live in the `pushward` domain. There are 27 in total: the sixteen described below plus a per-template `update_activity_<template>` for each of the 11 activity templates (and the deprecated `update_activity` alias).
+All services live in the `pushward` domain. There are 29 in total: the sixteen described below plus a per-template `update_activity_<template>` for each of the 13 activity templates (and the deprecated `update_activity` alias).
 
 ### Choosing the account
 
@@ -767,7 +769,8 @@ Push a content update to an existing activity. There is **one action per templat
 `update_activity_generic`, `update_activity_countdown`, `update_activity_steps`,
 `update_activity_alert`, `update_activity_gauge`, `update_activity_timeline`,
 `update_activity_board`, `update_activity_log`, `update_activity_media`,
-`update_activity_approval`, `update_activity_checklist`, so the UI shows only
+`update_activity_approval`, `update_activity_checklist`, `update_activity_code`,
+`update_activity_queue`, so the UI shows only
 the fields that template supports (Home Assistant cannot hide service fields based on another field's value, so a single
 action with collapsed sections would always surface every template's fields). The template is
 implied by the action name; you no longer pass a `template` field.
@@ -829,13 +832,15 @@ implied by the action name; you no longer pass a `template` field.
 | `update_activity_countdown` | `end_date`, `duration`, `start_date`, `warning_threshold`, `alarm`, `snooze_seconds`, `direction`, `goal`, `show_ruler`, `paused` |
 | `update_activity_steps` | `total_steps` (max 64), `current_step`, `step_labels`, `step_rows`, `step_weights`, `step_colors`, `duration`, `live_progress`, `image_url`, `image_shape`, `image_thumbhash` |
 | `update_activity_alert` | `severity`, `fired_at` |
-| `update_activity_gauge` | `value`, `min_value`, `max_value`, `unit` |
+| `update_activity_gauge` | `value`, `min_value`, `max_value`, `unit`, `thresholds` (up to 4) |
 | `update_activity_timeline` | `value`, `unit`, `units`, `scale`, `decimals`, `smoothing`, `thresholds`, `history` |
 | `update_activity_board` | `tiles` |
 | `update_activity_log` | `lines` |
 | `update_activity_media` | `media_title` (max 128), `playback_state`, `position_seconds`, `duration_seconds`, `position_at`, `volume`, `favorite`, `controls`, `image_url`, `image_shape`, `image_thumbhash` |
 | `update_activity_approval` | `options` (2-4 answer buttons), `source` (max 24), `details` (up to 2 label/value rows), `on_expire`, `end_date` |
 | `update_activity_checklist` | `items` (1-8 rows, each `{ id, label, checked? }`), `auto_end` |
+| `update_activity_code` | `code` (required, 1-16 characters), `qr` (max 84 bytes), `end_date`, `sensitive` |
+| `update_activity_queue` | `rows` (1-8, each `{ label, status?, progress?, value? }`), `row_progress`, `order`, `auto_end`, `url_action`, `secondary_url_action` |
 
 > **`board` / `log` / `media` / `approval` use a lean schema.** They render no progress bar and no
 > whole-activity button slots, so `update_activity_board`, `update_activity_log`,
@@ -849,8 +854,10 @@ implied by the action name; you no longer pass a `template` field.
 > buttons live in `options`). `tiles` is a list of 1-4 objects
 > `{ label, value, unit?, icon?, color?, trend?, url_action? }` (`value` is a string max 16
 > chars). `lines` is a list of 1-20 newest-first objects `{ text, at?, level? }` where `level`
-> is `info`/`warn`/`error`. `update_activity_checklist` is lean too and also leaves out
-> `state_text`: the server writes the state text itself from the ticks.
+> is `info`/`warn`/`error`. `update_activity_checklist`, `update_activity_code` and
+> `update_activity_queue` are lean too and also leave out `state_text`: the server writes the
+> state text itself (the tick count, the code, the done count). `update_activity_queue` is the
+> one lean action that takes `url_action` and `secondary_url_action`.
 
 > `duration` (integer seconds or a string like `"30m"` / `"1h30m"`) is the set-and-forget
 > alternative to `end_date`: the server re-anchors `start_date = now` and
@@ -1033,6 +1040,95 @@ implied by the action name; you no longer pass a `template` field.
 >       - id: bins
 >         label: Bins out
 >         checked: true
+> ```
+
+> **`code`** shows one line of code to type or read out: a parcel locker pickup code, a gate code
+> for guests, a device login code. `code` is required on every call, 1-16 characters with no line
+> break, drawn exactly as sent (spaces and dashes too); a template that renders a number is fine,
+> it goes out as text. Quote a code typed straight into YAML, though: unquoted, `012345` is read
+> as an octal number and sent as `5349`. `qr` is an optional payload the Lock Screen draws as a QR code next to it,
+> at most 84 bytes. With `end_date` the card counts down, and the server ends the activity itself
+> once it passes, so nothing has to call `end_activity`. The card has no buttons; `tap_action`
+> still works.
+>
+> `sensitive: true` keeps the code off the locked Lock Screen (dots instead), the watch, the
+> Android status bar chip and the start alert, which reads the subtitle instead (or the activity
+> name). The Dynamic Island and the Mac still show it, since they are only seen unlocked. Leave
+> `sensitive` out of a later call and the code stays hidden; only an explicit `false` shows it
+> again.
+>
+> A parcel waiting in a locker. Sensor and attribute names depend on the InPost integration you
+> run, so the ones below are placeholders: look yours up in **Developer Tools > States**.
+>
+> ```yaml
+> - action: pushward.create_activity
+>   data:
+>     slug: inpost-pickup
+>     name: InPost
+> - action: pushward.update_activity_code
+>   data:
+>     slug: inpost-pickup
+>     state: ongoing
+>     code: "{{ state_attr('sensor.inpost_parcel', 'open_code') }}"
+>     end_date: "{{ as_timestamp(state_attr('sensor.inpost_parcel', 'expiry_date')) | int }}"
+>     subtitle: "{{ state_attr('sensor.inpost_parcel', 'pickup_point') }}"
+>     icon: shippingbox.fill
+>     accent_color: yellow
+> ```
+>
+> **`queue`** is a short list of things running side by side, each row with its own status
+> (`active`, `pending`, `done` or `failed`; `active` when left out), an optional `progress`
+> (0-1) and a short `value` (at most 16 characters). Rows replace the stored ones on every call,
+> like board tiles, so send all of them each time. `row_progress: ring` draws a ring beside each
+> row instead of a bar under it and fits one more row on the Lock Screen; `order: status` puts
+> failed rows first, then active, pending and done. The server fills the progress bar and the
+> "3 of 5" count itself. Once every row is `done` it ends the activity a few seconds later, unless
+> `auto_end` is `false`; a failed row never counts as done.
+>
+> ```yaml
+> - action: pushward.update_activity_queue
+>   data:
+>     slug: laundry
+>     state: ongoing
+>     subtitle: Laundry day
+>     icon: washer
+>     rows:
+>       - label: Washer
+>         status: "{{ 'done' if is_state('sensor.washer_state', 'idle') else 'active' }}"
+>         progress: "{{ states('sensor.washer_progress') | float(0) / 100 }}"
+>         value: "{{ states('sensor.washer_remaining') }} min"
+>       - label: Dryer
+>         status: pending
+>       - label: Dishwasher
+>         status: done
+>     url_action:
+>       url: /api/webhook/pause-washer
+>       title: Pause
+>       method: POST
+> ```
+>
+> `code` and `queue` need PushWard 1.34.0 on iPhone, iPad, watch and Mac, or 1.8.0 on Android.
+> Older builds show a generic card: the code (the subtitle when it is sensitive) with a countdown,
+> or the done count with a progress bar.
+
+> **Gauge thresholds.** `update_activity_gauge` takes up to 4 `thresholds`, each
+> `{ value, color?, label? }` (label at most 12 characters). A single threshold inside
+> `min_value`..`max_value` is the target: the card shows it next to the value (`19.5 °C -> 21 °C`),
+> so don't repeat it in `state_text`. Two or more are drawn as zone marks only, and one outside
+> the range is accepted and not drawn. The same app releases draw them; older builds ignore them.
+>
+> ```yaml
+> - action: pushward.update_activity_gauge
+>   data:
+>     slug: living-room
+>     state: ongoing
+>     value: "{{ states('sensor.living_room_temperature') | float }}"
+>     min_value: 15
+>     max_value: 28
+>     unit: "°C"
+>     thresholds:
+>       - value: 21
+>         label: Target
 > ```
 
 #### Activity images

@@ -949,6 +949,10 @@
           "name": "Unidade",
           "description": "Unidade de exibição para o valor (ex.: °C, %)."
         },
+        "thresholds": {
+          "name": "Limites",
+          "description": "Até 4 marcas no medidor, cada uma um objeto: value (obrigatório), color e label opcionais (máx. 12). Um limite dentro da faixa é desenhado como meta ao lado do valor; dois ou mais, como marcas de zona."
+        },
         "state_text": {
           "name": "Texto do Estado",
           "description": "Texto exibido como estado da atividade."
@@ -1676,6 +1680,202 @@
         "tap_action": {
           "name": "Ação de toque",
           "description": "Alvo de toque da atividade inteira como um objeto: url (obrigatório), foreground opcional e, para uma url http(s), um webhook silencioso via method/headers/body."
+        },
+        "sound": {
+          "name": "Som",
+          "description": "Som de notificação reproduzido no dispositivo para esta atualização."
+        },
+        "priority": {
+          "name": "Substituição de Prioridade",
+          "description": "Prioridade por atualização (0-10). Substitui a prioridade configurada da atividade apenas para este push."
+        },
+        "ended_ttl": {
+          "name": "TTL de Encerramento",
+          "description": "Segundos para manter a atividade após o encerramento."
+        },
+        "stale_ttl": {
+          "name": "TTL de Inatividade",
+          "description": "Segundos antes de a atividade ser considerada inativa."
+        },
+        "dismissal_ttl": {
+          "name": "TTL de remoção",
+          "description": "Segundos que a atividade encerrada permanece na Tela Bloqueada antes de ser removida. 0 a remove imediatamente ao encerrar."
+        }
+      }
+    },
+    "update_activity_code": {
+      "name": "Atualizar Atividade (Code)",
+      "description": "Atualiza uma Live Activity de código do PushWard: uma linha de código para mostrar num armário de encomendas, num balcão ou num login, com QR code e prazo opcionais. O servidor encerra a atividade sozinho na data de término.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Conta",
+          "description": "Conta PushWard a usar. Deixe vazio para usar todas as contas PushWard adicionadas ao Home Assistant."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Identificador slug da atividade."
+        },
+        "state": {
+          "name": "Estado",
+          "description": "Estado de atividade desejado."
+        },
+        "code": {
+          "name": "Código",
+          "description": "O código, numa linha exatamente como enviado, com espaços e hífens. 1-16 caracteres, sem quebras de linha."
+        },
+        "qr": {
+          "name": "QR Code",
+          "description": "Texto opcional que o celular desenha como QR code ao lado do código na tela de bloqueio, no máximo 84 bytes. O Android mostra no app."
+        },
+        "end_date": {
+          "name": "Data de Término",
+          "description": "Timestamp Unix (segundos) até quando o código vale. O cartão faz a contagem regressiva até ele e o servidor encerra a atividade quando passa."
+        },
+        "sensitive": {
+          "name": "Sigiloso",
+          "description": "Ativado mantém o código fora da tela de bloqueio bloqueada, do relógio, do chip da barra de status do Android e do alerta; a Dynamic Island e o Mac continuam mostrando. Se omitido, o valor atual é mantido."
+        },
+        "subtitle": {
+          "name": "Subtítulo",
+          "description": "Texto de subtítulo exibido na atividade."
+        },
+        "compact_label": {
+          "name": "Rótulo da Island",
+          "description": "Até 4 caracteres que substituem o conteúdo padrão do modelo na visualização compacta. No iPhone é a parte frontal da Dynamic Island, no lugar do ícone, do anel de etapas ou da pilha máximo/mínimo da linha do tempo (a apresentação mínima os ignora); no Android 16 QPR2 e posterior é o texto do chip da barra de status."
+        },
+        "compact_trailing_label": {
+          "name": "Rótulo traseiro da Island",
+          "description": "Até 4 caracteres exibidos na parte traseira da visualização compacta da Dynamic Island no lugar do que o modelo mostra ali, como o contador de etapas ou o timer. Tem prioridade sobre o ícone traseiro quando ambos estão definidos. A apresentação mínima os ignora. Requer PushWard 1.19.1 ou posterior."
+        },
+        "compact_trailing_icon": {
+          "name": "Ícone traseiro da Island",
+          "description": "Ícone SF Symbol ou MDI (ex.: airplane.departure, mdi:airplane-takeoff) exibido na parte traseira da visualização compacta da Dynamic Island no lugar do que o modelo mostra ali, tingido com a cor de destaque. Ignorado quando um rótulo traseiro da Island está definido. Requer PushWard 1.19.1 ou posterior."
+        },
+        "icon": {
+          "name": "Ícone",
+          "description": "Nome do ícone SF Symbol ou MDI (ex.: arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Mensagem de Conclusão",
+          "description": "Mensagem exibida quando a atividade é encerrada."
+        },
+        "accent_color": {
+          "name": "Cor de Destaque",
+          "description": "Cor de destaque para a atividade. Hexadecimal (#RRGGBB) ou nome de cor."
+        },
+        "background_color": {
+          "name": "Cor de Fundo",
+          "description": "Cor de fundo da Live Activity. Hexadecimal (#RRGGBB) ou nome de cor."
+        },
+        "text_color": {
+          "name": "Cor do Texto",
+          "description": "Cor do texto da Live Activity. Hexadecimal (#RRGGBB) ou nome de cor."
+        },
+        "tap_action": {
+          "name": "Ação de toque",
+          "description": "Alvo de toque da atividade inteira como um objeto: url (obrigatório), foreground opcional e, para uma url http(s), um webhook silencioso via method/headers/body."
+        },
+        "sound": {
+          "name": "Som",
+          "description": "Som de notificação reproduzido no dispositivo para esta atualização."
+        },
+        "priority": {
+          "name": "Substituição de Prioridade",
+          "description": "Prioridade por atualização (0-10). Substitui a prioridade configurada da atividade apenas para este push."
+        },
+        "ended_ttl": {
+          "name": "TTL de Encerramento",
+          "description": "Segundos para manter a atividade após o encerramento."
+        },
+        "stale_ttl": {
+          "name": "TTL de Inatividade",
+          "description": "Segundos antes de a atividade ser considerada inativa."
+        },
+        "dismissal_ttl": {
+          "name": "TTL de remoção",
+          "description": "Segundos que a atividade encerrada permanece na Tela Bloqueada antes de ser removida. 0 a remove imediatamente ao encerrar."
+        }
+      }
+    },
+    "update_activity_queue": {
+      "name": "Atualizar Atividade (Queue)",
+      "description": "Atualiza uma Live Activity de fila do PushWard: até 8 linhas, cada uma com status, progresso e um valor curto próprios, como downloads ou eletrodomésticos funcionando ao mesmo tempo. O servidor encerra a atividade alguns segundos depois que todas as linhas são concluídas.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Conta",
+          "description": "Conta PushWard a usar. Deixe vazio para usar todas as contas PushWard adicionadas ao Home Assistant."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Identificador slug da atividade."
+        },
+        "state": {
+          "name": "Estado",
+          "description": "Estado de atividade desejado."
+        },
+        "rows": {
+          "name": "Linhas",
+          "description": "Lista de 1-8 linhas. Cada uma: label (obrigatório, máx. 40), status opcional (active, pending, done ou failed; active se omitido), progress (0-1) e value (máx. 16 caracteres). A lista substitui a salva."
+        },
+        "row_progress": {
+          "name": "Progresso da linha",
+          "description": "Como a tela de bloqueio desenha o progresso de uma linha: bar embaixo de cada linha (padrão) ou ring ao lado, que cabe uma linha a mais."
+        },
+        "order": {
+          "name": "Ordem das linhas",
+          "description": "sender (padrão) mantém a ordem enviada; status põe primeiro as linhas com falha, depois active, pending e done."
+        },
+        "auto_end": {
+          "name": "Encerrar automaticamente",
+          "description": "Ativado encerra a atividade alguns segundos depois que todas as linhas são concluídas (uma linha com falha nunca conta como concluída); desativado mantém aberta uma fila terminada até você encerrá-la com Encerrar Atividade. Ativado por padrão; se omitido, o valor atual é mantido."
+        },
+        "subtitle": {
+          "name": "Subtítulo",
+          "description": "Texto de subtítulo exibido na atividade."
+        },
+        "compact_label": {
+          "name": "Rótulo da Island",
+          "description": "Até 4 caracteres que substituem o conteúdo padrão do modelo na visualização compacta. No iPhone é a parte frontal da Dynamic Island, no lugar do ícone, do anel de etapas ou da pilha máximo/mínimo da linha do tempo (a apresentação mínima os ignora); no Android 16 QPR2 e posterior é o texto do chip da barra de status."
+        },
+        "compact_trailing_label": {
+          "name": "Rótulo traseiro da Island",
+          "description": "Até 4 caracteres exibidos na parte traseira da visualização compacta da Dynamic Island no lugar do que o modelo mostra ali, como o contador de etapas ou o timer. Tem prioridade sobre o ícone traseiro quando ambos estão definidos. A apresentação mínima os ignora. Requer PushWard 1.19.1 ou posterior."
+        },
+        "compact_trailing_icon": {
+          "name": "Ícone traseiro da Island",
+          "description": "Ícone SF Symbol ou MDI (ex.: airplane.departure, mdi:airplane-takeoff) exibido na parte traseira da visualização compacta da Dynamic Island no lugar do que o modelo mostra ali, tingido com a cor de destaque. Ignorado quando um rótulo traseiro da Island está definido. Requer PushWard 1.19.1 ou posterior."
+        },
+        "icon": {
+          "name": "Ícone",
+          "description": "Nome do ícone SF Symbol ou MDI (ex.: arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Mensagem de Conclusão",
+          "description": "Mensagem exibida quando a atividade é encerrada."
+        },
+        "accent_color": {
+          "name": "Cor de Destaque",
+          "description": "Cor de destaque para a atividade. Hexadecimal (#RRGGBB) ou nome de cor."
+        },
+        "background_color": {
+          "name": "Cor de Fundo",
+          "description": "Cor de fundo da Live Activity. Hexadecimal (#RRGGBB) ou nome de cor."
+        },
+        "text_color": {
+          "name": "Cor do Texto",
+          "description": "Cor do texto da Live Activity. Hexadecimal (#RRGGBB) ou nome de cor."
+        },
+        "tap_action": {
+          "name": "Ação de toque",
+          "description": "Alvo de toque da atividade inteira como um objeto: url (obrigatório), foreground opcional e, para uma url http(s), um webhook silencioso via method/headers/body."
+        },
+        "url_action": {
+          "name": "Botão principal",
+          "description": "Botão principal tocável como um objeto: url (obrigatório), title, icon, foreground opcionais e method/headers/body http(s) para um webhook silencioso."
+        },
+        "secondary_url_action": {
+          "name": "Botão secundário",
+          "description": "Botão secundário tocável — mesmo formato de objeto do Botão principal."
         },
         "sound": {
           "name": "Som",

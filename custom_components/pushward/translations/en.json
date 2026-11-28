@@ -949,6 +949,10 @@
           "name": "Unit",
           "description": "Display unit for the value (e.g. °C, %)."
         },
+        "thresholds": {
+          "name": "Thresholds",
+          "description": "Up to 4 marks on the gauge, each an object: value (required), optional color and label (max 12). One threshold inside the range is drawn as the target next to the value; two or more are drawn as zone marks."
+        },
         "state_text": {
           "name": "State Text",
           "description": "Text shown as the activity state."
@@ -1676,6 +1680,202 @@
         "tap_action": {
           "name": "Tap Action",
           "description": "Whole-activity tap target as an object: url (required), optional foreground, and for an http(s) url a silent webhook via method/headers/body."
+        },
+        "sound": {
+          "name": "Sound",
+          "description": "Notification sound played on the device for this update."
+        },
+        "priority": {
+          "name": "Priority Override",
+          "description": "Per-update priority (0-10). Overrides the activity's configured priority for this push only."
+        },
+        "ended_ttl": {
+          "name": "Ended TTL",
+          "description": "Seconds to keep the activity after it ends."
+        },
+        "stale_ttl": {
+          "name": "Stale TTL",
+          "description": "Seconds before the activity is considered stale."
+        },
+        "dismissal_ttl": {
+          "name": "Dismissal TTL",
+          "description": "Seconds the ended activity lingers on the Lock Screen before it is removed. 0 removes it immediately on end."
+        }
+      }
+    },
+    "update_activity_code": {
+      "name": "Update Activity (Code)",
+      "description": "Update a PushWard code Live Activity: one line of code to show at a parcel locker, a counter or a login prompt, with an optional QR code and a deadline. The server ends the activity at the end date by itself.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "PushWard account to use. Leave empty to use every PushWard account added to Home Assistant."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Activity slug identifier."
+        },
+        "state": {
+          "name": "State",
+          "description": "Desired activity state."
+        },
+        "code": {
+          "name": "Code",
+          "description": "The code, shown on one line exactly as sent, spaces and dashes included. 1-16 characters, no line breaks."
+        },
+        "qr": {
+          "name": "QR Code",
+          "description": "Optional text the phone draws as a QR code beside the code on the Lock Screen, at most 84 bytes. Android shows it in the app."
+        },
+        "end_date": {
+          "name": "End Date",
+          "description": "Unix timestamp (seconds) until which the code is valid. The card counts down to it, and the server ends the activity when it passes."
+        },
+        "sensitive": {
+          "name": "Sensitive",
+          "description": "On keeps the code off the locked Lock Screen, the watch, the Android status bar chip and the alert; the Dynamic Island and the Mac still show it. Leave it out to keep the value already set."
+        },
+        "subtitle": {
+          "name": "Subtitle",
+          "description": "Subtitle text shown on the activity."
+        },
+        "compact_label": {
+          "name": "Island Label",
+          "description": "Up to 4 characters that replace the template's default in the compact view. On iPhone it is the Dynamic Island's leading ear, in place of the icon, the steps ring, or the timeline high/low stack (the minimal presentation ignores it); on Android 16 QPR2 and later it is the status-bar chip text."
+        },
+        "compact_trailing_label": {
+          "name": "Island Trailing Label",
+          "description": "Up to 4 characters shown in the Dynamic Island compact trailing ear in place of what that template shows there, such as the step counter or the timer. Wins over the trailing icon when both are set. The minimal presentation ignores it. Needs PushWard 1.19.1 or later."
+        },
+        "compact_trailing_icon": {
+          "name": "Island Trailing Icon",
+          "description": "SF Symbol or MDI icon (e.g. airplane.departure, mdi:airplane-takeoff) shown in the Dynamic Island compact trailing ear in place of what that template shows there, tinted with the accent color. Ignored when an island trailing label is set. Needs PushWard 1.19.1 or later."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "SF Symbol or MDI icon name (e.g. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Completion Message",
+          "description": "Message shown when the activity ends."
+        },
+        "accent_color": {
+          "name": "Accent Color",
+          "description": "Accent color for the activity. Hex (#RRGGBB) or named color."
+        },
+        "background_color": {
+          "name": "Background Color",
+          "description": "Background color for the Live Activity. Hex (#RRGGBB) or named color."
+        },
+        "text_color": {
+          "name": "Text Color",
+          "description": "Text color for the Live Activity. Hex (#RRGGBB) or named color."
+        },
+        "tap_action": {
+          "name": "Tap Action",
+          "description": "Whole-activity tap target as an object: url (required), optional foreground, and for an http(s) url a silent webhook via method/headers/body."
+        },
+        "sound": {
+          "name": "Sound",
+          "description": "Notification sound played on the device for this update."
+        },
+        "priority": {
+          "name": "Priority Override",
+          "description": "Per-update priority (0-10). Overrides the activity's configured priority for this push only."
+        },
+        "ended_ttl": {
+          "name": "Ended TTL",
+          "description": "Seconds to keep the activity after it ends."
+        },
+        "stale_ttl": {
+          "name": "Stale TTL",
+          "description": "Seconds before the activity is considered stale."
+        },
+        "dismissal_ttl": {
+          "name": "Dismissal TTL",
+          "description": "Seconds the ended activity lingers on the Lock Screen before it is removed. 0 removes it immediately on end."
+        }
+      }
+    },
+    "update_activity_queue": {
+      "name": "Update Activity (Queue)",
+      "description": "Update a PushWard queue Live Activity: up to 8 rows, each with its own status, progress and a short value, such as downloads or appliances running side by side. The server ends the activity a few seconds after every row is done.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "PushWard account to use. Leave empty to use every PushWard account added to Home Assistant."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Activity slug identifier."
+        },
+        "state": {
+          "name": "State",
+          "description": "Desired activity state."
+        },
+        "rows": {
+          "name": "Rows",
+          "description": "List of 1-8 rows. Each: label (required, max 40), optional status (active, pending, done or failed; active when left out), progress (0-1) and value (max 16 characters). The list replaces the stored one."
+        },
+        "row_progress": {
+          "name": "Row Progress",
+          "description": "How the Lock Screen draws a row's progress: bar under each row (the default) or ring beside it, which fits one more row."
+        },
+        "order": {
+          "name": "Row Order",
+          "description": "sender (the default) keeps the order you send; status puts failed rows first, then active, pending and done."
+        },
+        "auto_end": {
+          "name": "Auto End",
+          "description": "On ends the activity a few seconds after every row is done (a failed row never counts as done); off keeps a finished queue open until you end it with End Activity. On by default; leave it out to keep the value already set."
+        },
+        "subtitle": {
+          "name": "Subtitle",
+          "description": "Subtitle text shown on the activity."
+        },
+        "compact_label": {
+          "name": "Island Label",
+          "description": "Up to 4 characters that replace the template's default in the compact view. On iPhone it is the Dynamic Island's leading ear, in place of the icon, the steps ring, or the timeline high/low stack (the minimal presentation ignores it); on Android 16 QPR2 and later it is the status-bar chip text."
+        },
+        "compact_trailing_label": {
+          "name": "Island Trailing Label",
+          "description": "Up to 4 characters shown in the Dynamic Island compact trailing ear in place of what that template shows there, such as the step counter or the timer. Wins over the trailing icon when both are set. The minimal presentation ignores it. Needs PushWard 1.19.1 or later."
+        },
+        "compact_trailing_icon": {
+          "name": "Island Trailing Icon",
+          "description": "SF Symbol or MDI icon (e.g. airplane.departure, mdi:airplane-takeoff) shown in the Dynamic Island compact trailing ear in place of what that template shows there, tinted with the accent color. Ignored when an island trailing label is set. Needs PushWard 1.19.1 or later."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "SF Symbol or MDI icon name (e.g. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Completion Message",
+          "description": "Message shown when the activity ends."
+        },
+        "accent_color": {
+          "name": "Accent Color",
+          "description": "Accent color for the activity. Hex (#RRGGBB) or named color."
+        },
+        "background_color": {
+          "name": "Background Color",
+          "description": "Background color for the Live Activity. Hex (#RRGGBB) or named color."
+        },
+        "text_color": {
+          "name": "Text Color",
+          "description": "Text color for the Live Activity. Hex (#RRGGBB) or named color."
+        },
+        "tap_action": {
+          "name": "Tap Action",
+          "description": "Whole-activity tap target as an object: url (required), optional foreground, and for an http(s) url a silent webhook via method/headers/body."
+        },
+        "url_action": {
+          "name": "Primary Button",
+          "description": "Primary tappable button as an object: url (required), optional title, icon, foreground, and http(s) method/headers/body for a silent webhook."
+        },
+        "secondary_url_action": {
+          "name": "Secondary Button",
+          "description": "Secondary tappable button, same object shape as the Primary Button."
         },
         "sound": {
           "name": "Sound",

@@ -949,6 +949,10 @@
           "name": "Einheit",
           "description": "Anzeigeeinheit für den Wert (z. B. °C, %)."
         },
+        "thresholds": {
+          "name": "Schwellenwerte",
+          "description": "Bis zu 4 Markierungen auf der Anzeige, je ein Objekt: value (Pflicht), optional color und label (max. 12). Ein Schwellenwert im Bereich wird als Ziel neben dem Wert gezeichnet, zwei oder mehr als Zonenmarken."
+        },
         "state_text": {
           "name": "Zustandstext",
           "description": "Als Zustand angezeigter Text."
@@ -1676,6 +1680,202 @@
         "tap_action": {
           "name": "Tippaktion",
           "description": "Tippziel der gesamten Live Activity als Objekt: url (erforderlich), optional foreground und - bei einer http(s)-URL - ein stiller Webhook über method/headers/body."
+        },
+        "sound": {
+          "name": "Ton",
+          "description": "Benachrichtigungston, der bei diesem Update auf dem Gerät abgespielt wird."
+        },
+        "priority": {
+          "name": "Priorität überschreiben",
+          "description": "Priorität pro Update (0-10). Überschreibt die konfigurierte Priorität der Live Activity nur für diesen Push."
+        },
+        "ended_ttl": {
+          "name": "TTL nach Beendigung",
+          "description": "Sekunden, die die Live Activity nach dem Beenden erhalten bleibt."
+        },
+        "stale_ttl": {
+          "name": "TTL bei Inaktivität",
+          "description": "Sekunden, bevor die Live Activity als veraltet gilt."
+        },
+        "dismissal_ttl": {
+          "name": "TTL für Entfernung",
+          "description": "Sekunden, die die beendete Aktivität auf dem Sperrbildschirm verbleibt, bevor sie entfernt wird. 0 entfernt sie sofort bei Ende."
+        }
+      }
+    },
+    "update_activity_code": {
+      "name": "Live Activity aktualisieren (Code)",
+      "description": "Aktualisiert eine PushWard-Code-Live-Activity: eine Zeile Code für den Paketautomaten, einen Schalter oder eine Anmeldung, mit optionalem QR-Code und Frist. Der Server beendet die Live Activity am Enddatum von selbst.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Zu verwendendes PushWard-Konto. Leer lassen, um jedes in Home Assistant hinzugefügte PushWard-Konto zu verwenden."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Slug-Kennung der Live Activity."
+        },
+        "state": {
+          "name": "Zustand",
+          "description": "Gewünschter Zustand der Live Activity."
+        },
+        "code": {
+          "name": "Code",
+          "description": "Der Code, einzeilig genau wie gesendet, mit Leerzeichen und Bindestrichen. 1-16 Zeichen, kein Zeilenumbruch."
+        },
+        "qr": {
+          "name": "QR-Code",
+          "description": "Optionaler Text, den das Telefon auf dem Sperrbildschirm als QR-Code neben dem Code zeichnet, höchstens 84 Byte. Android zeigt ihn in der App."
+        },
+        "end_date": {
+          "name": "Enddatum",
+          "description": "Unix-Zeitstempel (Sekunden), bis zu dem der Code gilt. Die Karte zählt bis dahin herunter, danach beendet der Server die Live Activity."
+        },
+        "sensitive": {
+          "name": "Vertraulich",
+          "description": "An hält den Code vom gesperrten Sperrbildschirm, der Uhr, dem Android-Statusleisten-Chip und der Benachrichtigung fern; Dynamic Island und Mac zeigen ihn weiter. Weggelassen bleibt der bisherige Wert."
+        },
+        "subtitle": {
+          "name": "Untertitel",
+          "description": "Auf der Live Activity angezeigter Untertitel."
+        },
+        "compact_label": {
+          "name": "Island-Beschriftung",
+          "description": "Bis zu 4 Zeichen, die in der kompakten Ansicht den Standardinhalt der Vorlage ersetzen. Auf dem iPhone ist das der vordere Bereich der Dynamic Island, anstelle des Symbols, des Schritterings oder des Hoch/Tief-Stapels der Zeitleiste (die minimale Darstellung ignoriert sie); ab Android 16 QPR2 ist es der Text des Chips in der Statusleiste."
+        },
+        "compact_trailing_label": {
+          "name": "Hintere Island-Beschriftung",
+          "description": "Bis zu 4 Zeichen, die im hinteren Bereich der kompakten Dynamic-Island-Ansicht angezeigt werden und ersetzen, was die Vorlage dort zeigt, etwa den Schrittzähler oder den Timer. Hat Vorrang vor dem hinteren Symbol, wenn beide gesetzt sind. Die minimale Darstellung ignoriert sie. Erfordert PushWard 1.19.1 oder neuer."
+        },
+        "compact_trailing_icon": {
+          "name": "Hinteres Island-Symbol",
+          "description": "SF Symbol oder MDI-Symbol (z. B. airplane.departure, mdi:airplane-takeoff), das in der Akzentfarbe eingefärbt im hinteren Bereich der kompakten Dynamic-Island-Ansicht angezeigt wird und ersetzt, was die Vorlage dort zeigt. Wird ignoriert, wenn eine hintere Island-Beschriftung gesetzt ist. Erfordert PushWard 1.19.1 oder neuer."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Name eines SF Symbols oder MDI-Symbols (z. B. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Abschlussnachricht",
+          "description": "Nachricht, die beim Beenden der Live Activity angezeigt wird."
+        },
+        "accent_color": {
+          "name": "Akzentfarbe",
+          "description": "Akzentfarbe für die Live Activity. Hexadezimal (#RRGGBB) oder Farbname."
+        },
+        "background_color": {
+          "name": "Hintergrundfarbe",
+          "description": "Hintergrundfarbe der Live Activity. Hexadezimal (#RRGGBB) oder Farbname."
+        },
+        "text_color": {
+          "name": "Textfarbe",
+          "description": "Textfarbe der Live Activity. Hexadezimal (#RRGGBB) oder Farbname."
+        },
+        "tap_action": {
+          "name": "Tippaktion",
+          "description": "Tippziel der gesamten Live Activity als Objekt: url (erforderlich), optional foreground und - bei einer http(s)-URL - ein stiller Webhook über method/headers/body."
+        },
+        "sound": {
+          "name": "Ton",
+          "description": "Benachrichtigungston, der bei diesem Update auf dem Gerät abgespielt wird."
+        },
+        "priority": {
+          "name": "Priorität überschreiben",
+          "description": "Priorität pro Update (0-10). Überschreibt die konfigurierte Priorität der Live Activity nur für diesen Push."
+        },
+        "ended_ttl": {
+          "name": "TTL nach Beendigung",
+          "description": "Sekunden, die die Live Activity nach dem Beenden erhalten bleibt."
+        },
+        "stale_ttl": {
+          "name": "TTL bei Inaktivität",
+          "description": "Sekunden, bevor die Live Activity als veraltet gilt."
+        },
+        "dismissal_ttl": {
+          "name": "TTL für Entfernung",
+          "description": "Sekunden, die die beendete Aktivität auf dem Sperrbildschirm verbleibt, bevor sie entfernt wird. 0 entfernt sie sofort bei Ende."
+        }
+      }
+    },
+    "update_activity_queue": {
+      "name": "Live Activity aktualisieren (Queue)",
+      "description": "Aktualisiert eine PushWard-Warteschlangen-Live-Activity: bis zu 8 Zeilen mit eigenem Status, Fortschritt und kurzem Wert, etwa Downloads oder parallel laufende Geräte. Der Server beendet die Live Activity wenige Sekunden, nachdem alle Zeilen erledigt sind.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Zu verwendendes PushWard-Konto. Leer lassen, um jedes in Home Assistant hinzugefügte PushWard-Konto zu verwenden."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Slug-Kennung der Live Activity."
+        },
+        "state": {
+          "name": "Zustand",
+          "description": "Gewünschter Zustand der Live Activity."
+        },
+        "rows": {
+          "name": "Zeilen",
+          "description": "Liste mit 1-8 Zeilen. Jede: label (Pflicht, max. 40), optional status (active, pending, done oder failed; weggelassen active), progress (0-1) und value (max. 16 Zeichen). Die Liste ersetzt die gespeicherte."
+        },
+        "row_progress": {
+          "name": "Zeilenfortschritt",
+          "description": "Wie der Sperrbildschirm den Fortschritt einer Zeile zeichnet: bar unter jeder Zeile (Standard) oder ring daneben, womit eine Zeile mehr passt."
+        },
+        "order": {
+          "name": "Zeilenreihenfolge",
+          "description": "sender (Standard) behält die gesendete Reihenfolge; status stellt fehlgeschlagene Zeilen nach vorn, dann active, pending und done."
+        },
+        "auto_end": {
+          "name": "Automatisch beenden",
+          "description": "An beendet die Live Activity wenige Sekunden, nachdem alle Zeilen erledigt sind (eine fehlgeschlagene Zeile zählt nie als erledigt); aus lässt eine fertige Warteschlange offen, bis sie mit Live Activity beenden geschlossen wird. Standardmäßig an; weggelassen bleibt der bisherige Wert."
+        },
+        "subtitle": {
+          "name": "Untertitel",
+          "description": "Auf der Live Activity angezeigter Untertitel."
+        },
+        "compact_label": {
+          "name": "Island-Beschriftung",
+          "description": "Bis zu 4 Zeichen, die in der kompakten Ansicht den Standardinhalt der Vorlage ersetzen. Auf dem iPhone ist das der vordere Bereich der Dynamic Island, anstelle des Symbols, des Schritterings oder des Hoch/Tief-Stapels der Zeitleiste (die minimale Darstellung ignoriert sie); ab Android 16 QPR2 ist es der Text des Chips in der Statusleiste."
+        },
+        "compact_trailing_label": {
+          "name": "Hintere Island-Beschriftung",
+          "description": "Bis zu 4 Zeichen, die im hinteren Bereich der kompakten Dynamic-Island-Ansicht angezeigt werden und ersetzen, was die Vorlage dort zeigt, etwa den Schrittzähler oder den Timer. Hat Vorrang vor dem hinteren Symbol, wenn beide gesetzt sind. Die minimale Darstellung ignoriert sie. Erfordert PushWard 1.19.1 oder neuer."
+        },
+        "compact_trailing_icon": {
+          "name": "Hinteres Island-Symbol",
+          "description": "SF Symbol oder MDI-Symbol (z. B. airplane.departure, mdi:airplane-takeoff), das in der Akzentfarbe eingefärbt im hinteren Bereich der kompakten Dynamic-Island-Ansicht angezeigt wird und ersetzt, was die Vorlage dort zeigt. Wird ignoriert, wenn eine hintere Island-Beschriftung gesetzt ist. Erfordert PushWard 1.19.1 oder neuer."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Name eines SF Symbols oder MDI-Symbols (z. B. arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Abschlussnachricht",
+          "description": "Nachricht, die beim Beenden der Live Activity angezeigt wird."
+        },
+        "accent_color": {
+          "name": "Akzentfarbe",
+          "description": "Akzentfarbe für die Live Activity. Hexadezimal (#RRGGBB) oder Farbname."
+        },
+        "background_color": {
+          "name": "Hintergrundfarbe",
+          "description": "Hintergrundfarbe der Live Activity. Hexadezimal (#RRGGBB) oder Farbname."
+        },
+        "text_color": {
+          "name": "Textfarbe",
+          "description": "Textfarbe der Live Activity. Hexadezimal (#RRGGBB) oder Farbname."
+        },
+        "tap_action": {
+          "name": "Tippaktion",
+          "description": "Tippziel der gesamten Live Activity als Objekt: url (erforderlich), optional foreground und - bei einer http(s)-URL - ein stiller Webhook über method/headers/body."
+        },
+        "url_action": {
+          "name": "Primäre Schaltfläche",
+          "description": "Primäre tippbare Schaltfläche als Objekt: url (erforderlich), optional title, icon, foreground sowie http(s)-method/headers/body für einen stillen Webhook."
+        },
+        "secondary_url_action": {
+          "name": "Sekundäre Schaltfläche",
+          "description": "Sekundäre tippbare Schaltfläche – dieselbe Objektform wie die primäre Schaltfläche."
         },
         "sound": {
           "name": "Ton",

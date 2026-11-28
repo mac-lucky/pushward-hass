@@ -949,6 +949,10 @@
           "name": "Satuan",
           "description": "Satuan tampilan untuk nilai (misalnya °C, %)."
         },
+        "thresholds": {
+          "name": "Ambang Batas",
+          "description": "Hingga 4 tanda pada gauge, masing-masing objek: value (wajib), color dan label opsional (maks. 12). Satu ambang di dalam rentang digambar sebagai target di samping nilai; dua atau lebih digambar sebagai tanda zona."
+        },
         "state_text": {
           "name": "Teks Status",
           "description": "Teks yang ditampilkan sebagai status aktivitas."
@@ -1676,6 +1680,202 @@
         "tap_action": {
           "name": "Aksi Ketuk",
           "description": "Target ketuk seluruh aktivitas sebagai objek: url (wajib), foreground opsional, dan untuk url http(s) webhook senyap melalui method/headers/body."
+        },
+        "sound": {
+          "name": "Suara",
+          "description": "Nama suara notifikasi untuk pembaruan ini. Kosongkan untuk menggunakan suara sistem iOS."
+        },
+        "priority": {
+          "name": "Override Prioritas",
+          "description": "Prioritas per pembaruan (0-10). Hanya menimpa prioritas yang dikonfigurasi pada aktivitas untuk push ini."
+        },
+        "ended_ttl": {
+          "name": "TTL Berakhir",
+          "description": "Detik untuk menyimpan aktivitas setelah berakhir."
+        },
+        "stale_ttl": {
+          "name": "TTL Kedaluwarsa",
+          "description": "Detik sebelum aktivitas dianggap kedaluwarsa."
+        },
+        "dismissal_ttl": {
+          "name": "TTL penghapusan",
+          "description": "Jumlah detik aktivitas yang telah berakhir tetap tampil di Layar Terkunci sebelum dihapus. 0 menghapusnya segera saat berakhir."
+        }
+      }
+    },
+    "update_activity_code": {
+      "name": "Perbarui Aktivitas (Code)",
+      "description": "Memperbarui Live Activity kode PushWard: satu baris kode untuk ditunjukkan di loker paket, loket, atau layar masuk, dengan kode QR dan tenggat opsional. Server mengakhiri aktivitas sendiri pada tanggal akhir.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Akun",
+          "description": "Akun PushWard yang digunakan. Biarkan kosong untuk menggunakan setiap akun PushWard yang ditambahkan ke Home Assistant."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Identifikasi slug aktivitas."
+        },
+        "state": {
+          "name": "Status",
+          "description": "Status aktivitas yang diinginkan."
+        },
+        "code": {
+          "name": "Kode",
+          "description": "Kode, dalam satu baris persis seperti dikirim, termasuk spasi dan tanda hubung. 1-16 karakter, tanpa baris baru."
+        },
+        "qr": {
+          "name": "Kode QR",
+          "description": "Teks opsional yang digambar ponsel sebagai kode QR di samping kode pada layar kunci, paling banyak 84 byte. Android menampilkannya di aplikasi."
+        },
+        "end_date": {
+          "name": "Tanggal Akhir",
+          "description": "Stempel waktu Unix (detik) hingga kode berlaku. Kartu menghitung mundur ke sana dan server mengakhiri aktivitas setelah lewat."
+        },
+        "sensitive": {
+          "name": "Rahasia",
+          "description": "Aktif menjauhkan kode dari layar kunci yang terkunci, jam tangan, chip bilah status Android, dan peringatan; Dynamic Island dan Mac tetap menampilkannya. Jika tidak diisi, nilai yang sudah ada dipertahankan."
+        },
+        "subtitle": {
+          "name": "Subjudul",
+          "description": "Teks subjudul yang ditampilkan pada aktivitas."
+        },
+        "compact_label": {
+          "name": "Label Island",
+          "description": "Hingga 4 karakter yang menggantikan konten bawaan templat di tampilan ringkas. Di iPhone, ini adalah bagian depan Dynamic Island, sebagai pengganti ikon, cincin langkah, atau tumpukan tinggi/rendah linimasa (tampilan minimal mengabaikannya); di Android 16 QPR2 dan yang lebih baru, ini adalah teks chip bilah status."
+        },
+        "compact_trailing_label": {
+          "name": "Label Island Belakang",
+          "description": "Hingga 4 karakter yang ditampilkan di bagian belakang tampilan ringkas Dynamic Island sebagai pengganti apa yang ditampilkan templat di sana, seperti penghitung langkah atau timer. Lebih diutamakan daripada ikon belakang jika keduanya diatur. Tampilan minimal mengabaikannya. Memerlukan PushWard 1.19.1 atau yang lebih baru."
+        },
+        "compact_trailing_icon": {
+          "name": "Ikon Island Belakang",
+          "description": "Ikon SF Symbol atau MDI (misalnya airplane.departure, mdi:airplane-takeoff) yang ditampilkan di bagian belakang tampilan ringkas Dynamic Island sebagai pengganti apa yang ditampilkan templat di sana, diwarnai dengan warna aksen. Diabaikan jika label Island belakang diatur. Memerlukan PushWard 1.19.1 atau yang lebih baru."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Nama ikon SF Symbol atau MDI (misalnya arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Pesan Penyelesaian",
+          "description": "Pesan yang ditampilkan saat aktivitas berakhir."
+        },
+        "accent_color": {
+          "name": "Warna Aksen",
+          "description": "Warna aksen untuk aktivitas. #RRGGBB atau nama warna. Kosongkan untuk default sistem."
+        },
+        "background_color": {
+          "name": "Warna Latar",
+          "description": "Warna latar Live Activity. #RRGGBB atau nama warna. Kosongkan untuk default sistem."
+        },
+        "text_color": {
+          "name": "Warna Teks",
+          "description": "Warna teks Live Activity. #RRGGBB atau nama warna. Kosongkan untuk default sistem."
+        },
+        "tap_action": {
+          "name": "Aksi Ketuk",
+          "description": "Target ketuk seluruh aktivitas sebagai objek: url (wajib), foreground opsional, dan untuk url http(s) webhook senyap melalui method/headers/body."
+        },
+        "sound": {
+          "name": "Suara",
+          "description": "Nama suara notifikasi untuk pembaruan ini. Kosongkan untuk menggunakan suara sistem iOS."
+        },
+        "priority": {
+          "name": "Override Prioritas",
+          "description": "Prioritas per pembaruan (0-10). Hanya menimpa prioritas yang dikonfigurasi pada aktivitas untuk push ini."
+        },
+        "ended_ttl": {
+          "name": "TTL Berakhir",
+          "description": "Detik untuk menyimpan aktivitas setelah berakhir."
+        },
+        "stale_ttl": {
+          "name": "TTL Kedaluwarsa",
+          "description": "Detik sebelum aktivitas dianggap kedaluwarsa."
+        },
+        "dismissal_ttl": {
+          "name": "TTL penghapusan",
+          "description": "Jumlah detik aktivitas yang telah berakhir tetap tampil di Layar Terkunci sebelum dihapus. 0 menghapusnya segera saat berakhir."
+        }
+      }
+    },
+    "update_activity_queue": {
+      "name": "Perbarui Aktivitas (Queue)",
+      "description": "Memperbarui Live Activity antrean PushWard: hingga 8 baris, masing-masing dengan status, progres, dan nilai singkatnya sendiri, misalnya unduhan atau peralatan yang berjalan bersamaan. Server mengakhiri aktivitas beberapa detik setelah semua baris selesai.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Akun",
+          "description": "Akun PushWard yang digunakan. Biarkan kosong untuk menggunakan setiap akun PushWard yang ditambahkan ke Home Assistant."
+        },
+        "slug": {
+          "name": "Slug",
+          "description": "Identifikasi slug aktivitas."
+        },
+        "state": {
+          "name": "Status",
+          "description": "Status aktivitas yang diinginkan."
+        },
+        "rows": {
+          "name": "Baris",
+          "description": "Daftar 1-8 baris. Masing-masing: label (wajib, maks. 40), status opsional (active, pending, done, atau failed; active jika tidak diisi), progress (0-1), dan value (maks. 16 karakter). Daftar ini menggantikan yang tersimpan."
+        },
+        "row_progress": {
+          "name": "Progres Baris",
+          "description": "Cara layar kunci menggambar progres baris: bar di bawah tiap baris (bawaan) atau ring di sampingnya, yang memberi ruang satu baris lagi."
+        },
+        "order": {
+          "name": "Urutan Baris",
+          "description": "sender (bawaan) mempertahankan urutan yang dikirim; status menaruh baris gagal di depan, lalu active, pending, dan done."
+        },
+        "auto_end": {
+          "name": "Akhiri Otomatis",
+          "description": "Aktif mengakhiri aktivitas beberapa detik setelah semua baris selesai (baris gagal tidak pernah dihitung selesai); nonaktif membiarkan antrean yang selesai tetap terbuka sampai Anda mengakhirinya dengan Akhiri Aktivitas. Aktif secara bawaan; jika tidak diisi, nilai yang sudah ada dipertahankan."
+        },
+        "subtitle": {
+          "name": "Subjudul",
+          "description": "Teks subjudul yang ditampilkan pada aktivitas."
+        },
+        "compact_label": {
+          "name": "Label Island",
+          "description": "Hingga 4 karakter yang menggantikan konten bawaan templat di tampilan ringkas. Di iPhone, ini adalah bagian depan Dynamic Island, sebagai pengganti ikon, cincin langkah, atau tumpukan tinggi/rendah linimasa (tampilan minimal mengabaikannya); di Android 16 QPR2 dan yang lebih baru, ini adalah teks chip bilah status."
+        },
+        "compact_trailing_label": {
+          "name": "Label Island Belakang",
+          "description": "Hingga 4 karakter yang ditampilkan di bagian belakang tampilan ringkas Dynamic Island sebagai pengganti apa yang ditampilkan templat di sana, seperti penghitung langkah atau timer. Lebih diutamakan daripada ikon belakang jika keduanya diatur. Tampilan minimal mengabaikannya. Memerlukan PushWard 1.19.1 atau yang lebih baru."
+        },
+        "compact_trailing_icon": {
+          "name": "Ikon Island Belakang",
+          "description": "Ikon SF Symbol atau MDI (misalnya airplane.departure, mdi:airplane-takeoff) yang ditampilkan di bagian belakang tampilan ringkas Dynamic Island sebagai pengganti apa yang ditampilkan templat di sana, diwarnai dengan warna aksen. Diabaikan jika label Island belakang diatur. Memerlukan PushWard 1.19.1 atau yang lebih baru."
+        },
+        "icon": {
+          "name": "Ikon",
+          "description": "Nama ikon SF Symbol atau MDI (misalnya arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "Pesan Penyelesaian",
+          "description": "Pesan yang ditampilkan saat aktivitas berakhir."
+        },
+        "accent_color": {
+          "name": "Warna Aksen",
+          "description": "Warna aksen untuk aktivitas. #RRGGBB atau nama warna. Kosongkan untuk default sistem."
+        },
+        "background_color": {
+          "name": "Warna Latar",
+          "description": "Warna latar Live Activity. #RRGGBB atau nama warna. Kosongkan untuk default sistem."
+        },
+        "text_color": {
+          "name": "Warna Teks",
+          "description": "Warna teks Live Activity. #RRGGBB atau nama warna. Kosongkan untuk default sistem."
+        },
+        "tap_action": {
+          "name": "Aksi Ketuk",
+          "description": "Target ketuk seluruh aktivitas sebagai objek: url (wajib), foreground opsional, dan untuk url http(s) webhook senyap melalui method/headers/body."
+        },
+        "url_action": {
+          "name": "Tombol Utama",
+          "description": "Tombol utama yang dapat diketuk sebagai objek: url (wajib), title, icon, foreground opsional, dan method/headers/body http(s) untuk webhook senyap."
+        },
+        "secondary_url_action": {
+          "name": "Tombol Sekunder",
+          "description": "Tombol sekunder yang dapat diketuk — bentuk objek sama dengan Tombol Utama."
         },
         "sound": {
           "name": "Suara",

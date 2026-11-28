@@ -1416,6 +1416,11 @@ async def test_update_activity_compact_label_over_cap_rejected(hass: HomeAssista
     api.update_activity.assert_not_called()
 
 
+# What an action requires besides slug and state, so a call meant for the shared
+# fields still passes the template's own schema.
+_REQUIRED_FIELDS = {"code": {"code": "482913"}}
+
+
 @pytest.mark.parametrize("service", [*(f"update_activity_{t}" for t in SERVICE_TEMPLATES), "update_activity"])
 async def test_update_activity_compact_trailing_fields_land_in_content(hass: HomeAssistant, service: str) -> None:
     """Both trailing ear fields ride content on every template, the lean schema and the alias included."""
@@ -1426,6 +1431,7 @@ async def test_update_activity_compact_trailing_fields_land_in_content(hass: Hom
         DOMAIN,
         service,
         {
+            **_REQUIRED_FIELDS.get(service.removeprefix("update_activity_"), {}),
             "slug": "x",
             "state": "ongoing",
             "compact_label": "A359",
@@ -1560,8 +1566,11 @@ async def test_per_template_services_registered_and_persist(hass: HomeAssistant)
         assert hass.services.has_service(DOMAIN, f"update_activity_{template}")
 
 
-# checklist takes no state_text: the server writes that text from the ticks.
-@pytest.mark.parametrize("template", [t for t in SERVICE_TEMPLATES if t != "checklist"])
+# checklist, code and queue take no state_text: the server writes that text itself.
+_SERVER_STATE_TEMPLATES = ("checklist", "code", "queue")
+
+
+@pytest.mark.parametrize("template", [t for t in SERVICE_TEMPLATES if t not in _SERVER_STATE_TEMPLATES])
 async def test_update_activity_template_injects_template(hass: HomeAssistant, template: str) -> None:
     """The service name implies the template; the handler injects it and remaps state_text -> state."""
     api = _mock_api()
@@ -1591,7 +1600,7 @@ async def test_per_template_keeps_sound_priority_top_level(hass: HomeAssistant, 
     await hass.services.async_call(
         DOMAIN,
         f"update_activity_{template}",
-        {"slug": "x", "state": "ongoing", "sound": "chime", "priority": 7},
+        {**_REQUIRED_FIELDS.get(template, {}), "slug": "x", "state": "ongoing", "sound": "chime", "priority": 7},
         blocking=True,
     )
 
@@ -1611,7 +1620,14 @@ async def test_per_template_keeps_ttls_top_level(hass: HomeAssistant, template: 
     await hass.services.async_call(
         DOMAIN,
         f"update_activity_{template}",
-        {"slug": "x", "state": "ongoing", "ended_ttl": 300, "stale_ttl": 1800, "dismissal_ttl": 60},
+        {
+            **_REQUIRED_FIELDS.get(template, {}),
+            "slug": "x",
+            "state": "ongoing",
+            "ended_ttl": 300,
+            "stale_ttl": 1800,
+            "dismissal_ttl": 60,
+        },
         blocking=True,
     )
 
@@ -2512,11 +2528,12 @@ async def test_pause_timer_rejects_a_bad_slug(hass: HomeAssistant) -> None:
 
 # --- universal action fields (all templates that render button slots) ---
 
-# board/log/media/approval/checklist use a lean schema: only the whole-activity
+# board/log/media/approval/checklist/code/queue use a lean schema: only the whole-activity
 # tap_action, no url / secondary_url / url_action / secondary_url_action slots (board
 # uses per-tile url_action; log has no buttons; media has its transport row; approval
-# has its answer buttons; checklist rows are the tap targets).
-_LEAN_TEMPLATES = ("board", "log", "media", "approval", "checklist")
+# has its answer buttons; checklist rows are the tap targets; a code card has no
+# buttons). queue adds back url_action and secondary_url_action, not the url strings.
+_LEAN_TEMPLATES = ("board", "log", "media", "approval", "checklist", "code", "queue")
 _UNIVERSAL_ACTION_TEMPLATES = [t for t in SERVICE_TEMPLATES if t not in _LEAN_TEMPLATES]
 
 
@@ -3527,7 +3544,7 @@ async def test_media_fields_are_not_accepted_on_other_templates(hass: HomeAssist
         await hass.services.async_call(
             DOMAIN,
             f"update_activity_{template}",
-            {"slug": "x", "state": "ongoing", "media_title": "Snooze"},
+            {**_REQUIRED_FIELDS.get(template, {}), "slug": "x", "state": "ongoing", "media_title": "Snooze"},
             blocking=True,
         )
     api.update_activity.assert_not_awaited()
@@ -3713,7 +3730,12 @@ async def test_approval_fields_are_not_accepted_on_other_templates(hass: HomeAss
         await hass.services.async_call(
             DOMAIN,
             f"update_activity_{template}",
-            {"slug": "x", "state": "ongoing", "options": [{"id": "a", "title": "A"}, {"id": "b", "title": "B"}]},
+            {
+                **_REQUIRED_FIELDS.get(template, {}),
+                "slug": "x",
+                "state": "ongoing",
+                "options": [{"id": "a", "title": "A"}, {"id": "b", "title": "B"}],
+            },
             blocking=True,
         )
     api.update_activity.assert_not_awaited()
@@ -3842,9 +3864,21 @@ async def test_update_activity_checklist_rejects_out_of_contract_values(hass: Ho
 
 
 @pytest.mark.parametrize(
-    "field", [{"items": [{"id": "a", "label": "A"}]}, {"auto_end": False}], ids=["items", "auto_end"]
+    "template, field",
+    [
+        *(
+            pytest.param(t, {"items": [{"id": "a", "label": "A"}]}, id=f"{t}-items")
+            for t in SERVICE_TEMPLATES
+            if t != "checklist"
+        ),
+        # queue shares auto_end with checklist.
+        *(
+            pytest.param(t, {"auto_end": False}, id=f"{t}-auto_end")
+            for t in SERVICE_TEMPLATES
+            if t not in ("checklist", "queue")
+        ),
+    ],
 )
-@pytest.mark.parametrize("template", [t for t in SERVICE_TEMPLATES if t != "checklist"])
 async def test_checklist_items_are_not_accepted_on_other_templates(
     hass: HomeAssistant, template: str, field: dict
 ) -> None:
@@ -3855,7 +3889,7 @@ async def test_checklist_items_are_not_accepted_on_other_templates(
         await hass.services.async_call(
             DOMAIN,
             f"update_activity_{template}",
-            {"slug": "x", "state": "ongoing", **field},
+            {**_REQUIRED_FIELDS.get(template, {}), "slug": "x", "state": "ongoing", **field},
             blocking=True,
         )
     api.update_activity.assert_not_awaited()
@@ -3876,6 +3910,372 @@ async def test_deprecated_update_activity_takes_checklist_items(hass: HomeAssist
     content = api.update_activity.call_args[0][2]
     assert content["template"] == "checklist"
     assert content["items"] == [{"id": "a", "label": "A"}]
+
+
+# --- code --------------------------------------------------------------------
+
+
+def _assert_patch(api: MagicMock, slug: str, content: dict) -> None:
+    """The one PATCH the action made: this slug, ongoing, this content, and no sound, priority or TTLs."""
+    api.update_activity.assert_awaited_once()
+    assert api.update_activity.call_args.args == (slug, "ongoing", content)
+    assert api.update_activity.call_args.kwargs == dict.fromkeys(
+        ("sound", "priority", "ended_ttl", "stale_ttl", "dismissal_ttl")
+    )
+
+
+async def test_update_activity_code_sends_exact_patch(hass: HomeAssistant) -> None:
+    """The code, QR and deadline reach the PATCH as sent, and nothing the server fills
+    (state, progress, start_date, live_progress) is written by the action."""
+    api = _mock_api()
+    await _setup_entry(hass, api)
+    end_date = int(time.time()) + 48 * 3600
+
+    await hass.services.async_call(
+        DOMAIN,
+        "update_activity_code",
+        {
+            "slug": "inpost-pickup",
+            "state": "ongoing",
+            "code": "482 913",
+            "qr": "P|48600100200|482913",
+            "end_date": end_date,
+            "subtitle": "Parcel locker WAW123M",
+            "icon": "shippingbox.fill",
+            "accent_color": "yellow",
+            "tap_action": {"url": "inpost://"},
+        },
+        blocking=True,
+    )
+
+    content = {
+        "template": "code",
+        "code": "482 913",
+        "qr": "P|48600100200|482913",
+        "end_date": end_date,
+        "subtitle": "Parcel locker WAW123M",
+        "icon": "shippingbox.fill",
+        "accent_color": "yellow",
+        "tap_action": {"url": "inpost://"},
+    }
+    _assert_patch(api, "inpost-pickup", content)
+    assert_valid_activity_content(content, where="update_activity_code")
+
+
+async def test_update_activity_code_sends_sensitive_only_when_given(hass: HomeAssistant) -> None:
+    """Left out, sensitive stays off the PATCH so the server keeps a hidden code hidden;
+    true and false go out as sent."""
+    api = _mock_api()
+    await _setup_entry(hass, api)
+
+    for data in ({}, {"sensitive": True}, {"sensitive": False}):
+        await hass.services.async_call(
+            DOMAIN, "update_activity_code", {"slug": "x", "state": "ongoing", "code": "735190", **data}, blocking=True
+        )
+    left_out, hidden, shown = (c.args[2] for c in api.update_activity.call_args_list)
+    assert left_out == {"template": "code", "code": "735190"}
+    assert hidden == {"template": "code", "code": "735190", "sensitive": True}
+    assert shown == {"template": "code", "code": "735190", "sensitive": False}
+    for content in (left_out, hidden, shown):
+        assert_valid_activity_content(content, where="update_activity_code")
+
+
+async def test_update_activity_code_takes_a_numeric_code_as_text(hass: HomeAssistant) -> None:
+    """YAML (or a template) hands a numeric code over as an int; it goes out as the string."""
+    api = _mock_api()
+    await _setup_entry(hass, api)
+
+    await hass.services.async_call(
+        DOMAIN, "update_activity_code", {"slug": "x", "state": "ongoing", "code": 482913}, blocking=True
+    )
+
+    assert api.update_activity.call_args.args[2] == {"template": "code", "code": "482913"}
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        pytest.param({}, id="code_missing"),
+        pytest.param({"code": ""}, id="code_empty"),
+        pytest.param({"code": None}, id="code_null"),
+        pytest.param({"code": "x" * 17}, id="code_too_long"),
+        pytest.param({"code": "482\n913"}, id="code_newline"),
+        pytest.param({"code": "482913\r"}, id="code_carriage_return"),
+        pytest.param({"code": "482\u2028913"}, id="code_line_separator"),
+        # 43 characters, 86 bytes: the cap counts bytes.
+        pytest.param({"code": "1", "qr": "\u00e9" * 43}, id="qr_over_84_bytes"),
+        pytest.param({"code": "1", "sensitive": "maybe"}, id="sensitive_not_bool"),
+        # Server-filled on this template.
+        pytest.param({"code": "1", "state_text": "482 913"}, id="state_text"),
+        pytest.param({"code": "1", "progress": 0}, id="progress"),
+        pytest.param({"code": "1", "start_date": 1795698000}, id="start_date"),
+        pytest.param({"code": "1", "live_progress": True}, id="live_progress"),
+        # The card has no buttons and no alarm.
+        pytest.param({"code": "1", "url": "https://example.com"}, id="url"),
+        pytest.param({"code": "1", "url_action": {"url": "https://example.com"}}, id="url_action"),
+        pytest.param({"code": "1", "secondary_url_action": {"url": "https://example.com"}}, id="secondary_url_action"),
+        pytest.param({"code": "1", "alarm": True}, id="alarm"),
+        pytest.param({"code": "1", "image_url": IMAGE_URL}, id="image_url"),
+        pytest.param({"code": "1", "rows": [{"label": "A"}]}, id="queue_rows"),
+    ],
+)
+async def test_update_activity_code_rejects_out_of_contract_values(hass: HomeAssistant, data: dict) -> None:
+    api = _mock_api()
+    await _setup_entry(hass, api)
+
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            DOMAIN, "update_activity_code", {"slug": "x", "state": "ongoing", **data}, blocking=True
+        )
+    api.update_activity.assert_not_awaited()
+
+
+async def test_update_activity_code_accepts_the_caps(hass: HomeAssistant) -> None:
+    """16 characters of code (spaces count) and 84 bytes of QR are still in."""
+    api = _mock_api()
+    await _setup_entry(hass, api)
+
+    await hass.services.async_call(
+        DOMAIN,
+        "update_activity_code",
+        {"slug": "x", "state": "ongoing", "code": "WDJB MJHT-1234 5", "qr": "\u00e9" * 42},
+        blocking=True,
+    )
+
+    content = api.update_activity.call_args.args[2]
+    assert content["code"] == "WDJB MJHT-1234 5"
+    assert_valid_activity_content(content, where="update_activity_code")
+
+
+# --- queue -------------------------------------------------------------------
+
+_QUEUE_ROWS = [
+    {"label": "Washer", "status": "active", "progress": 0.6, "value": "24 min"},
+    {"label": "Dryer", "status": "pending"},
+    # No status: the server reads it as active.
+    {"label": "Dishwasher", "progress": 0.1},
+    {"label": "Oven", "status": "done"},
+    {"label": "Robot vacuum", "status": "failed", "value": "stuck"},
+]
+
+
+async def test_update_activity_queue_sends_exact_patch(hass: HomeAssistant) -> None:
+    """Rows, their look and order and both buttons reach the PATCH as sent; progress and
+    the state text are the server's to fill."""
+    api = _mock_api()
+    await _setup_entry(hass, api)
+
+    await hass.services.async_call(
+        DOMAIN,
+        "update_activity_queue",
+        {
+            "slug": "laundry",
+            "state": "ongoing",
+            "rows": _QUEUE_ROWS,
+            "row_progress": "ring",
+            "order": "status",
+            "auto_end": False,
+            "subtitle": "Laundry day",
+            "icon": "washer",
+            "url_action": {
+                "url": "https://ha.example.com/api/webhook/pause-washer",
+                "title": "Pause",
+                "method": "POST",
+            },
+            "secondary_url_action": {"url": "homeassistant://navigate/lovelace/laundry", "title": "Open"},
+        },
+        blocking=True,
+    )
+
+    content = {
+        "template": "queue",
+        "rows": _QUEUE_ROWS,
+        "row_progress": "ring",
+        "order": "status",
+        "auto_end": False,
+        "subtitle": "Laundry day",
+        "icon": "washer",
+        "url_action": {"url": "https://ha.example.com/api/webhook/pause-washer", "title": "Pause", "method": "POST"},
+        "secondary_url_action": {"url": "homeassistant://navigate/lovelace/laundry", "title": "Open"},
+    }
+    _assert_patch(api, "laundry", content)
+    assert_valid_activity_content(content, where="update_activity_queue")
+
+
+async def test_update_activity_queue_sends_auto_end_only_when_given(hass: HomeAssistant) -> None:
+    api = _mock_api()
+    await _setup_entry(hass, api)
+    rows = [{"label": "Washer"}]
+
+    for data in ({"auto_end": True}, {}):
+        await hass.services.async_call(
+            DOMAIN, "update_activity_queue", {"slug": "x", "state": "ongoing", "rows": rows, **data}, blocking=True
+        )
+    sent, left_out = (c.args[2] for c in api.update_activity.call_args_list)
+    assert sent == {"template": "queue", "rows": rows, "auto_end": True}
+    assert left_out == {"template": "queue", "rows": rows}
+
+
+async def test_update_activity_queue_coerces_yaml_scalars(hass: HomeAssistant) -> None:
+    """A numeric label or value and a progress written as text reach the wire typed."""
+    api = _mock_api()
+    await _setup_entry(hass, api)
+
+    await hass.services.async_call(
+        DOMAIN,
+        "update_activity_queue",
+        {"slug": "x", "state": "ongoing", "rows": [{"label": 2024, "progress": "0.5", "value": 12}]},
+        blocking=True,
+    )
+
+    content = api.update_activity.call_args.args[2]
+    assert content["rows"] == [{"label": "2024", "progress": 0.5, "value": "12"}]
+    assert_valid_activity_content(content, where="update_activity_queue")
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        pytest.param({"rows": []}, id="no_rows"),
+        pytest.param({"rows": [{"label": f"r{n}"} for n in range(9)]}, id="nine_rows"),
+        pytest.param({"rows": {"label": "A"}}, id="rows_not_a_list"),
+        pytest.param({"rows": [{"status": "done"}]}, id="label_missing"),
+        pytest.param({"rows": [{"label": ""}]}, id="label_empty"),
+        pytest.param({"rows": [{"label": None}]}, id="label_null"),
+        pytest.param({"rows": [{"label": "x" * 41}]}, id="label_too_long"),
+        pytest.param({"rows": [{"label": "A", "status": "running"}]}, id="status_unknown"),
+        pytest.param({"rows": [{"label": "A", "progress": 1.5}]}, id="progress_above_1"),
+        pytest.param({"rows": [{"label": "A", "progress": -0.1}]}, id="progress_below_0"),
+        pytest.param({"rows": [{"label": "A", "progress": "nan"}]}, id="progress_nan"),
+        pytest.param({"rows": [{"label": "A", "value": "x" * 17}]}, id="value_too_long"),
+        pytest.param({"rows": [{"label": "A", "url_action": {"url": "https://example.com"}}]}, id="row_button"),
+        pytest.param({"row_progress": "dots"}, id="row_progress_unknown"),
+        pytest.param({"order": "name"}, id="order_unknown"),
+        pytest.param({"auto_end": "maybe"}, id="auto_end_not_bool"),
+        # Server-filled on this template, or not drawn on a queue.
+        pytest.param({"state_text": "3 of 7"}, id="state_text"),
+        pytest.param({"progress": 0.5}, id="progress"),
+        pytest.param({"live_progress": True}, id="live_progress"),
+        pytest.param({"url": "https://example.com"}, id="url"),
+        pytest.param({"secondary_url": "https://example.com"}, id="secondary_url"),
+        pytest.param({"tiles": [{"label": "L", "value": "V"}]}, id="board_tiles"),
+        pytest.param({"items": [{"id": "a", "label": "A"}]}, id="checklist_items"),
+        pytest.param({"image_url": IMAGE_URL}, id="image_url"),
+        pytest.param({"code": "1"}, id="code"),
+    ],
+)
+async def test_update_activity_queue_rejects_out_of_contract_values(hass: HomeAssistant, data: dict) -> None:
+    api = _mock_api()
+    await _setup_entry(hass, api)
+
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            DOMAIN, "update_activity_queue", {"slug": "x", "state": "ongoing", **data}, blocking=True
+        )
+    api.update_activity.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    "template, field",
+    [
+        *(
+            pytest.param(t, field, id=f"{t}-{next(iter(field))}")
+            for t in SERVICE_TEMPLATES
+            if t != "code"
+            for field in ({"code": "1"}, {"qr": "x"}, {"sensitive": False})
+        ),
+        *(
+            pytest.param(t, field, id=f"{t}-{next(iter(field))}")
+            for t in SERVICE_TEMPLATES
+            if t != "queue"
+            for field in ({"rows": [{"label": "A"}]}, {"row_progress": "bar"}, {"order": "sender"})
+        ),
+    ],
+)
+async def test_code_and_queue_fields_are_not_accepted_on_other_templates(
+    hass: HomeAssistant, template: str, field: dict
+) -> None:
+    api = _mock_api()
+    await _setup_entry(hass, api)
+
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            DOMAIN,
+            f"update_activity_{template}",
+            {**_REQUIRED_FIELDS.get(template, {}), "slug": "x", "state": "ongoing", **field},
+            blocking=True,
+        )
+    api.update_activity.assert_not_awaited()
+
+
+# --- gauge thresholds --------------------------------------------------------
+
+
+async def test_update_activity_gauge_sends_thresholds(hass: HomeAssistant) -> None:
+    """One threshold is the target; the list goes out as sent, a numeric label as text."""
+    api = _mock_api()
+    await _setup_entry(hass, api)
+
+    await hass.services.async_call(
+        DOMAIN,
+        "update_activity_gauge",
+        {
+            "slug": "living-room",
+            "state": "ongoing",
+            "value": 19.5,
+            "min_value": 10,
+            "max_value": 30,
+            "unit": "C",
+            "thresholds": [{"value": "21", "label": 21, "color": "orange"}],
+        },
+        blocking=True,
+    )
+
+    content = api.update_activity.call_args.args[2]
+    assert content["thresholds"] == [{"value": 21.0, "label": "21", "color": "orange"}]
+    assert_valid_activity_content(content, where="update_activity_gauge")
+
+
+@pytest.mark.parametrize(
+    "thresholds",
+    [
+        pytest.param([{"value": float(i)} for i in range(5)], id="five"),
+        pytest.param([{"label": "Target"}], id="value_missing"),
+        pytest.param([{"value": "warm"}], id="value_not_a_number"),
+        pytest.param([{"value": 21, "label": "x" * 13}], id="label_too_long"),
+        pytest.param([{"value": 21, "style": "dashed"}], id="unknown_key"),
+        pytest.param({"value": 21}, id="not_a_list"),
+    ],
+)
+async def test_update_activity_gauge_rejects_out_of_contract_thresholds(hass: HomeAssistant, thresholds) -> None:
+    api = _mock_api()
+    await _setup_entry(hass, api)
+
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            DOMAIN,
+            "update_activity_gauge",
+            {"slug": "x", "state": "ongoing", "thresholds": thresholds},
+            blocking=True,
+        )
+    api.update_activity.assert_not_awaited()
+
+
+async def test_update_activity_gauge_takes_four_zone_marks(hass: HomeAssistant) -> None:
+    api = _mock_api()
+    await _setup_entry(hass, api)
+    marks = [{"value": v} for v in (20.0, 40.0, 60.0, 80.0)]
+
+    await hass.services.async_call(
+        DOMAIN,
+        "update_activity_gauge",
+        {"slug": "x", "state": "ongoing", "value": 50, "min_value": 0, "max_value": 100, "thresholds": marks},
+        blocking=True,
+    )
+
+    content = api.update_activity.call_args.args[2]
+    assert content["thresholds"] == marks
+    assert_valid_activity_content(content, where="update_activity_gauge")
 
 
 # --- image trio + generate_thumbhash ----------------------------------------
