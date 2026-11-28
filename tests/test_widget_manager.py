@@ -10,8 +10,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import aiohttp
 import pytest
-from homeassistant.const import STATE_UNAVAILABLE
-from homeassistant.core import HomeAssistant
+from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, STATE_UNAVAILABLE
+from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
@@ -1347,6 +1347,52 @@ async def test_status_check_change_resends_the_full_list(hass: HomeAssistant) ->
     content = api.patch_widget.call_args.args[1]["content"]
     assert [c["severity"] for c in content["checks"]] == ["success", "warning", "warning"]
     assert content["label"] == "2 of 3 need attention"
+
+    await manager.async_stop()
+
+
+async def test_status_checks_send_no_false_warning_at_a_restart(hass: HomeAssistant) -> None:
+    """Entities added late or only restored as placeholders hold the widget back until start, then are left out."""
+    api = _mock_api()
+    hass.set_state(CoreState.not_running)
+    hass.states.async_set(_DOORS[0], "off", {"device_class": "door", "friendly_name": "front_door"})
+    config = make_widget_config(
+        **{
+            CONF_ENTITY_ID: _DOORS[0],
+            CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_STATUS,
+            CONF_STATUS_CHECKS: [{CONF_ENTITY_ID: entity_id} for entity_id in _DOORS],
+        }
+    )
+    manager = WidgetManager(hass, api, [config], make_mock_entry())
+    await manager.async_start()
+    assert api.create_widget.await_count == 0
+
+    # Home Assistant starting: the registry writes its restored placeholders, one integration loads.
+    hass.set_state(CoreState.starting)
+    for entity_id in _DOORS[1:]:
+        hass.states.async_set(entity_id, STATE_UNAVAILABLE, {"restored": True, "friendly_name": entity_id})
+    hass.states.async_set(_DOORS[1], "off", {"device_class": "door", "friendly_name": "back_door"})
+    await hass.async_block_till_done()
+    assert api.create_widget.await_count == api.patch_widget.await_count == 0
+
+    hass.set_state(CoreState.running)
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
+    await hass.async_block_till_done()
+    assert api.create_widget.await_count == 1
+    created = api.create_widget.call_args.kwargs["content"]
+    assert (created["label"], created["severity"]) == ("All 2 OK", "success")
+
+    # The late integration adds the window: still all OK, never a warning on the way.
+    hass.states.async_set(_DOORS[2], "off", {"device_class": "window", "friendly_name": "kitchen_window"})
+    await hass.async_block_till_done()
+    assert api.patch_widget.await_count == 1
+    assert api.patch_widget.call_args.args[1]["content"]["label"] == "All 3 OK"
+
+    # A sensor that stops reporting after start is a warning.
+    hass.states.async_set(_DOORS[2], STATE_UNAVAILABLE, {"friendly_name": "kitchen_window"})
+    await hass.async_block_till_done()
+    content = api.patch_widget.call_args.args[1]["content"]
+    assert (content["label"], content["severity"]) == ("1 of 3 need attention", "warning")
 
     await manager.async_stop()
 

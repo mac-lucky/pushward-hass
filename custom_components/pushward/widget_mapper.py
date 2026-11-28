@@ -6,8 +6,8 @@ import logging
 import math
 from datetime import datetime, timedelta
 
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
-from homeassistant.core import HomeAssistant, State
+from homeassistant.const import ATTR_RESTORED, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.core import CoreState, HomeAssistant, State
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
@@ -886,17 +886,32 @@ _SEVERITY_RANK = {"success": 0, "info": 1, "warning": 2, "critical": 3}
 _STATUS_HEADLINES = {"all_ok": "All {total} OK", "attention": "{count} of {total} need attention"}
 
 
-def _check_severity(state: State | None) -> str:
-    """binary_sensor: off is success, on a warning (critical for a hazard class); anything else is info.
+def _check_pending(state: State | None) -> bool:
+    """No state yet, or only the entity registry's restored placeholder: the entity has not been added yet."""
+    return state is None or (state.state == STATE_UNAVAILABLE and bool(state.attributes.get(ATTR_RESTORED)))
 
-    connectivity is inverted: on (connected) is success, off a warning.
 
-    Unavailable, unknown or gone is a warning on every domain: a door sensor that
-    stopped reporting must not read as closed.
+def _check_severity(state: State | None) -> str | None:
+    """binary_sensor: off is success, on a warning (critical for a hazard class).
+
+    connectivity is inverted: on (connected) is success, off a warning. A cover is
+    success while closed, a lock while locked (jammed is critical); any other state
+    of theirs is a warning. Any other domain is info.
+
+    Unavailable or unknown is a warning on every domain: a door sensor that stopped
+    reporting must not read as closed. None while the check is pending.
     """
+    if _check_pending(state):
+        return None
     if _is_unavailable(state):
         return "warning"
     assert state is not None
+    if state.domain == "cover":
+        return "success" if state.state == "closed" else "warning"
+    if state.domain == "lock":
+        if state.state == "jammed":
+            return "critical"
+        return "success" if state.state == "locked" else "warning"
     if state.domain != "binary_sensor":
         return "info"
     device_class = state.attributes.get("device_class")
@@ -909,8 +924,7 @@ def _status_checks(hass: HomeAssistant, config: dict) -> list[dict]:
     """One check per listed entity, in the configured order, at most WIDGET_MAX_CHECKS.
 
     The whole list is rebuilt from the current states on every render, so any one
-    entity's change sends all of them. A listed entity is never dropped (one that is
-    unavailable or gone is a warning), so the marks never shift.
+    entity's change sends all of them. A pending check carries severity None.
     """
     checks: list[dict] = []
     for row in config.get(CONF_STATUS_CHECKS) or []:
@@ -928,16 +942,25 @@ def _status_checks(hass: HomeAssistant, config: dict) -> list[dict]:
     return checks
 
 
-def _apply_checks(hass: HomeAssistant, config: dict, content: dict, headlines: dict[str, str] | None) -> dict:
+def _apply_checks(hass: HomeAssistant, config: dict, content: dict, headlines: dict[str, str] | None) -> dict | None:
     """Add the checks, and a headline from them where the user set none.
 
     Apps before 1.34.0 (Android 1.8.0) draw only the label and severity, so
     without a label or severity of its own the widget sends a count and the worst
     check. An empty list sends no checks key at all.
+
+    None until Home Assistant has started (the manager renders again then): at boot
+    most entities are not added yet. After that a pending check is left out, so a
+    late integration never counts as a warning; None when every check is pending.
     """
     checks = _status_checks(hass, config)
     if not checks:
         return content
+    if hass.state is not CoreState.running:
+        return None
+    checks = [check for check in checks if check["severity"] is not None]
+    if not checks:
+        return None
     content["checks"] = checks
     if "severity" not in content:
         content["severity"] = max((c["severity"] for c in checks), key=_SEVERITY_RANK.__getitem__)

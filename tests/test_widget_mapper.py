@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from unittest.mock import MagicMock
 
 import pytest
+from homeassistant.core import CoreState
 
 from custom_components.pushward.const import (
     CONF_BATTERY_DEVICES,
@@ -76,6 +77,7 @@ from tests.server_contract import assert_valid_widget_content
 def _make_hass(states: dict[str, MagicMock]) -> MagicMock:
     """Build a mock HomeAssistant whose .states.get returns the provided dict."""
     hass = MagicMock()
+    hass.state = CoreState.running
     hass.states.get = MagicMock(side_effect=lambda eid: states.get(eid))
     return hass
 
@@ -1484,34 +1486,88 @@ def test_status_checks_all_closed_reads_all_ok():
 
 
 def test_status_check_severity_by_domain_and_device_class():
-    """A hazard class on is critical, other domains are info, a missing entity is a warning labelled by its id."""
+    """A hazard class on is critical, unknown a warning, other domains info; an entity with no state is left out."""
     hass = _make_hass(
         {
             "binary_sensor.leak": make_mock_state("on", {"device_class": "moisture"}, "binary_sensor.leak"),
             "binary_sensor.smoke": make_mock_state("off", {"device_class": "smoke"}, "binary_sensor.smoke"),
             "binary_sensor.motion": make_mock_state("unknown", {"device_class": "motion"}, "binary_sensor.motion"),
-            "lock.front": make_mock_state("unlocked", {"friendly_name": "Front Lock"}, "lock.front"),
+            "sensor.power": make_mock_state("230", {"friendly_name": "Power"}, "sensor.power"),
         }
     )
     rows = [
         {CONF_ENTITY_ID: "binary_sensor.leak", CONF_LABEL: "Leak"},
         {CONF_ENTITY_ID: "binary_sensor.smoke", CONF_LABEL: "Smoke"},
         {CONF_ENTITY_ID: "binary_sensor.motion", CONF_LABEL: "Hall"},
-        {CONF_ENTITY_ID: "lock.front"},
+        {CONF_ENTITY_ID: "sensor.power"},
         {CONF_ENTITY_ID: "binary_sensor.removed"},
     ]
 
-    content = map_widget_content(hass, _status_config(rows, **{CONF_ENTITY_ID: "lock.front"}))
+    content = map_widget_content(hass, _status_config(rows, **{CONF_ENTITY_ID: "sensor.power"}))
 
     assert content["checks"] == [
         {"label": "Leak", "severity": "critical"},
         {"label": "Smoke", "severity": "success"},
         {"label": "Hall", "severity": "warning"},
-        {"label": "Front Lock", "severity": "info"},
-        {"label": "binary_sensor.removed", "severity": "warning"},
+        {"label": "Power", "severity": "info"},
     ]
-    assert (content["severity"], content["label"]) == ("critical", "3 of 5 need attention")
+    assert (content["severity"], content["label"]) == ("critical", "2 of 4 need attention")
     assert_valid_widget_content(content, WIDGET_TEMPLATE_STATUS)
+
+
+@pytest.mark.parametrize(
+    ("entity_id", "state", "severity"),
+    [
+        ("cover.garage", "closed", "success"),
+        ("cover.garage", "open", "warning"),
+        ("cover.garage", "opening", "warning"),
+        ("cover.garage", "closing", "warning"),
+        ("lock.front", "locked", "success"),
+        ("lock.front", "unlocked", "warning"),
+        ("lock.front", "open", "warning"),
+        ("lock.front", "opening", "warning"),
+        ("lock.front", "jammed", "critical"),
+        ("lock.front", "unavailable", "warning"),
+    ],
+)
+def test_status_check_cover_and_lock(entity_id, state, severity):
+    """A door is OK only while closed or locked; a jammed lock is critical."""
+    hass = _make_hass({entity_id: make_mock_state(state, {}, entity_id)})
+    content = map_widget_content(hass, _status_config([{CONF_ENTITY_ID: entity_id}], **{CONF_ENTITY_ID: entity_id}))
+    assert content["checks"] == [{"label": entity_id, "severity": severity}]
+
+
+def test_status_checks_wait_for_home_assistant_to_start():
+    """While Home Assistant starts nothing is rendered, so a boot never reads as N of N need attention."""
+    hass = _openings_hass()
+    hass.state = CoreState.starting
+    assert map_widget_content(hass, _status_config()) is None
+    # A status widget without checks is not held back.
+    assert map_widget_content(hass, _status_config([])) == {"icon": "mdi:door"}
+
+
+def test_status_checks_leave_out_a_pending_entity():
+    """No state yet, or the registry's restored placeholder, is not counted; a real unavailable is a warning."""
+    states = {
+        "binary_sensor.front_door": make_mock_state("off", {"device_class": "door"}, "binary_sensor.front_door"),
+        "binary_sensor.back_door": make_mock_state(
+            "unavailable", {"restored": True, "friendly_name": "Back Door"}, "binary_sensor.back_door"
+        ),
+        "binary_sensor.window": make_mock_state("unavailable", {"friendly_name": "Window"}, "binary_sensor.window"),
+    }
+    rows = [{CONF_ENTITY_ID: eid} for eid in (*states, "binary_sensor.not_added_yet")]
+
+    content = map_widget_content(_make_hass(states), _status_config(rows))
+
+    assert content["checks"] == [
+        {"label": "binary_sensor.front_door", "severity": "success"},
+        {"label": "Window", "severity": "warning"},
+    ]
+    assert content["label"] == "1 of 2 need attention"
+    assert_valid_widget_content(content, WIDGET_TEMPLATE_STATUS)
+
+    del states["binary_sensor.front_door"], states["binary_sensor.window"]
+    assert map_widget_content(_make_hass(states), _status_config(rows)) is None
 
 
 def test_status_check_connectivity_on_is_success():

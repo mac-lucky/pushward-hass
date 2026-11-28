@@ -25,7 +25,7 @@ import aiohttp
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
-from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.core import CoreState, Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import (
@@ -33,6 +33,7 @@ from homeassistant.helpers.event import (
     async_track_time_change,
     async_track_time_interval,
 )
+from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -308,6 +309,7 @@ class WidgetManager:
         # Slugs currently in a push-failure streak: WARN once on entry, DEBUG after.
         self._failed_slugs: set[str] = set()
         self._unsub_quota: Callable[[], None] | None = None
+        self._unsub_started: Callable[[], None] | None = None
         # Cache entries of widgets no subentry owns whose server delete has not landed yet.
         self._leftover: dict[str, dict] = {}
 
@@ -321,6 +323,9 @@ class WidgetManager:
             self._unsub_quota = async_dispatcher_connect(
                 self._hass, quota_released_signal(self._entry.entry_id), self._on_quota_released
             )
+        if self._unsub_started is None and self._hass.state is not CoreState.running:
+            # A status widget with checks renders nothing while Home Assistant starts.
+            self._unsub_started = async_at_started(self._hass, self._on_ha_started)
 
         pending: list[TrackedWidget] = []
         for cfg in self._widgets:
@@ -376,6 +381,9 @@ class WidgetManager:
         if self._unsub_quota is not None:
             self._unsub_quota()
             self._unsub_quota = None
+        if self._unsub_started is not None:
+            self._unsub_started()
+            self._unsub_started = None
         cancelled: list[asyncio.Task] = []
         for tracked in self._tracked.values():
             self._detach(tracked)
@@ -407,6 +415,14 @@ class WidgetManager:
         for tracked in self._tracked.values():
             if tracked.quota_refused:
                 tracked.quota_refused = False
+                self._schedule_update(tracked)
+
+    @callback
+    def _on_ha_started(self, _hass: HomeAssistant) -> None:
+        """Send the status widgets whose checks held them back during startup."""
+        self._unsub_started = None
+        for tracked in self._tracked.values():
+            if _check_entity_ids(tracked.config):
                 self._schedule_update(tracked)
 
     async def _delete_widget(self, slug: str) -> bool:
