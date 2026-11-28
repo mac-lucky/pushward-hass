@@ -33,10 +33,12 @@ from custom_components.pushward.const import (
     CONF_MIN_VALUE,
     CONF_SLUG,
     CONF_STAT_ROWS,
+    CONF_STATUS_CHECKS,
     CONF_SUBTITLE_ATTRIBUTE,
     CONF_SUBTITLE_TIMER_ENTITY,
     CONF_WIDGET_DENSITY,
     CONF_WIDGET_POLL_INTERVAL,
+    CONF_WIDGET_SEGMENTS,
     CONF_WIDGET_STALE_AFTER,
     CONF_WIDGET_STYLE,
     CONF_WIDGET_TEMPLATE,
@@ -49,7 +51,9 @@ from custom_components.pushward.const import (
     WIDGET_TEMPLATE_FLOW,
     WIDGET_TEMPLATE_GAUGE,
     WIDGET_TEMPLATE_HEATMAP,
+    WIDGET_TEMPLATE_PROGRESS,
     WIDGET_TEMPLATE_STAT_LIST,
+    WIDGET_TEMPLATE_STATUS,
     WIDGET_TEMPLATE_TREND,
     WIDGET_TEMPLATE_VALUE,
     WIDGET_TRIGGER_POLL,
@@ -1276,6 +1280,94 @@ async def test_flow_subscribes_to_rate_total_and_level_entities(hass: HomeAssist
 async def test_single_entity_template_subscribes_to_subtitle_timer_entity(hass: HomeAssistant) -> None:
     config = make_widget_config(**{CONF_SUBTITLE_TIMER_ENTITY: "sensor.next_run"})
     assert _entity_ids_for_widget(config) == ["sensor.users", "sensor.next_run"]
+
+
+async def test_status_and_stat_list_subscribe_to_check_and_progress_entities(hass: HomeAssistant) -> None:
+    status = make_widget_config(
+        **{
+            CONF_ENTITY_ID: "binary_sensor.front_door",
+            CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_STATUS,
+            CONF_STATUS_CHECKS: [
+                {CONF_ENTITY_ID: "binary_sensor.front_door"},
+                {CONF_ENTITY_ID: "binary_sensor.back_door", "label": "Back"},
+            ],
+        }
+    )
+    assert _entity_ids_for_widget(status) == ["binary_sensor.front_door", "binary_sensor.back_door"]
+    # The rows only count on status, the one template that sends checks.
+    assert _entity_ids_for_widget({**status, CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_VALUE}) == [
+        "binary_sensor.front_door"
+    ]
+
+    stat_list = make_widget_config(
+        **{
+            CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_STAT_LIST,
+            CONF_STAT_ROWS: [{"label": "Encode", "entity_id": "sensor.step", "progress_entity": "sensor.encode"}],
+        }
+    )
+    assert _entity_ids_for_widget(stat_list) == ["sensor.step", "sensor.encode"]
+
+
+_DOORS = ("binary_sensor.front_door", "binary_sensor.back_door", "binary_sensor.kitchen_window")
+
+
+async def test_status_check_change_resends_the_full_list(hass: HomeAssistant) -> None:
+    """Any listed entity's change sends every check, its drop to unavailable included."""
+    api = _mock_api()
+    for entity_id in _DOORS:
+        hass.states.async_set(entity_id, "off", {"device_class": "door", "friendly_name": entity_id.split(".")[1]})
+    config = make_widget_config(
+        **{
+            CONF_ENTITY_ID: _DOORS[0],
+            CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_STATUS,
+            CONF_STATUS_CHECKS: [{CONF_ENTITY_ID: entity_id} for entity_id in _DOORS],
+        }
+    )
+    manager = WidgetManager(hass, api, [config], make_mock_entry())
+    await manager.async_start()
+
+    created = api.create_widget.call_args.kwargs["content"]
+    assert [c["severity"] for c in created["checks"]] == ["success"] * 3
+    assert (created["label"], created["severity"]) == ("All 3 OK", "success")
+
+    hass.states.async_set(_DOORS[1], "on", {"device_class": "door", "friendly_name": "back_door"})
+    await hass.async_block_till_done()
+    content = api.patch_widget.call_args.args[1]["content"]
+    assert content["checks"] == [
+        {"label": "front_door", "severity": "success"},
+        {"label": "back_door", "severity": "warning"},
+        {"label": "kitchen_window", "severity": "success"},
+    ]
+    assert (content["label"], content["severity"]) == ("1 of 3 need attention", "warning")
+    assert_valid_widget_content(content, WIDGET_TEMPLATE_STATUS)
+
+    hass.states.async_set(_DOORS[2], STATE_UNAVAILABLE, {"friendly_name": "kitchen_window"})
+    await hass.async_block_till_done()
+    assert api.patch_widget.await_count == 2
+    content = api.patch_widget.call_args.args[1]["content"]
+    assert [c["severity"] for c in content["checks"]] == ["success", "warning", "warning"]
+    assert content["label"] == "2 of 3 need attention"
+
+    await manager.async_stop()
+
+
+async def test_template_move_off_progress_drops_segments(hass: HomeAssistant) -> None:
+    """segments goes out only on progress/gauge; after a move the reload's POST replaces the content without it."""
+    api = _mock_api()
+    hass.states.async_set("sensor.users", "0.4")
+    progress = make_widget_config(**{CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_PROGRESS, CONF_WIDGET_SEGMENTS: 5})
+    manager = WidgetManager(hass, api, [progress], make_mock_entry())
+    await manager.async_start()
+    assert api.create_widget.call_args.kwargs["content"]["segments"] == 5
+
+    await manager.async_reload([make_widget_config(**{CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_VALUE})])
+    moved = api.create_widget.call_args.kwargs
+    assert moved["template"] == WIDGET_TEMPLATE_VALUE
+    assert "segments" not in moved["content"]
+    # A PATCH whose frame lacks it nulls it, as the server asks of a template move.
+    assert _merge_patch(moved["content"], {"value": 0.4, "segments": 5})["segments"] is None
+
+    await manager.async_stop()
 
 
 async def test_battery_and_flow_skip_registry_icon(hass: HomeAssistant) -> None:

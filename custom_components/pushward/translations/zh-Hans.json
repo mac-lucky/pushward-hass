@@ -2756,6 +2756,7 @@
             "min_value": "最小值",
             "max_value": "最大值",
             "severity": "严重程度",
+            "status_checks": "检查项",
             "stat_rows": "统计行",
             "history_period": "趋势历史（分钟）",
             "start_date_attribute": "开始日期属性",
@@ -2779,7 +2780,8 @@
             "min_value": "gauge 范围的最小值。",
             "max_value": "gauge 范围的最大值。",
             "severity": "状态严重程度（info、warning、critical、success）。",
-            "stat_rows": "最多 6 行，每行绑定一个单独的实体：标签、实体，以及可选的属性和单位。仍支持以逗号分隔的字符串。可在“样式”下设置行密度，或在 PushWard 应用中按小组件设置。",
+            "status_checks": "最多 20 行，每行一个标记：一个实体和一个可选标签（否则使用实体名称，最多 32 个字符）。二元传感器为 on 时为警告（problem、safety、smoke、gas、carbon monoxide、moisture 和 tamper 传感器为严重），off 为正常，不可用为警告；其他任何实体为信息。若未设置自己的标签或严重程度，小组件会显示计数和最差的检查项，1.34.0（Android 1.8.0）之前的应用只绘制这些。",
+            "stat_rows": "最多 6 行，每行绑定一个单独的实体：标签、实体，以及可选的属性和单位。仍支持以逗号分隔的字符串。可在“样式”下设置行密度，或在 PushWard 应用中按小组件设置。 行的进度实体（0-100 的百分比或 0.0-1.0 的小数）会在该行下方绘制进度条。",
             "history_period": "小组件启动时从 recorder 回填迷你图的时间跨度。填 0 则跳过回填，图表随实体变化逐渐填满。",
             "start_date_attribute": "存放时间窗起点的实体属性。可选；在 progress 模板下，进度条可据此在设备上自行推进，无需再次推送。",
             "end_date_attribute": "存放时间窗终点的实体属性。留空则使用实体自身状态、计时器的 finishes_at 或日历的 end_time。",
@@ -2807,7 +2809,8 @@
                 "widget_density_small": "小尺寸行密度",
                 "widget_density_medium": "中尺寸行密度",
                 "widget_density_large": "大尺寸行密度",
-                "widget_density_lock_screen": "锁定屏幕行密度"
+                "widget_density_lock_screen": "锁定屏幕行密度",
+                "widget_segments": "分段"
               },
               "data_description": {
                 "widget_style": "小组件在所有尺寸上的外观：标准、醒目或经典。保留“未设置”即可使用在 PushWard 应用中选择的外观。在此设置的样式优先于应用中的选择，应用随后会将其显示为已锁定。",
@@ -2819,7 +2822,8 @@
                 "widget_density_small": "主屏幕小尺寸小组件的行密度。未设置时使用上方的行密度。",
                 "widget_density_medium": "主屏幕中尺寸小组件的行密度。未设置时使用上方的行密度。",
                 "widget_density_large": "主屏幕大尺寸小组件的行密度。未设置时使用上方的行密度。",
-                "widget_density_lock_screen": "iPhone 锁定屏幕小组件的行密度。未设置时使用上方的行密度。"
+                "widget_density_lock_screen": "iPhone 锁定屏幕小组件的行密度。未设置时使用上方的行密度。",
+                "widget_segments": "将进度条（progress）或圆环（gauge）切分为 2 到 10 个相等的部分。留空则使用默认外观。1.34.0（Android 1.8.0）之前的应用会忽略此项。"
               }
             },
             "display_options": {
@@ -2918,7 +2922,10 @@
         "flow_nodes_required": "flow 模板至少需要一个节点。",
         "invalid_schedule_thresholds": "低档上限必须小于高档下限。",
         "heatmap_no_statistics": "该实体没有 recorder 统计，热力图无法填充各天。请选择带 state_class 的传感器。",
-        "heatmap_aggregate_unsupported": "该实体的统计中没有这种每日数值。每日变化量需要总量（总和统计）；平均值、最大值和最小值需要测量值。"
+        "heatmap_aggregate_unsupported": "该实体的统计中没有这种每日数值。每日变化量需要总量（总和统计）；平均值、最大值和最小值需要测量值。",
+        "invalid_status_check": "每个检查行都需要一个实体。标签最多 32 个字符。",
+        "too_many_status_checks": "状态小组件最多支持 20 个检查项。",
+        "invalid_segments": "分段数必须是 2 到 10 之间的整数。"
       },
       "abort": {
         "already_configured": "已存在使用此 slug 的小组件。",
@@ -3075,6 +3082,12 @@
         "warning": "警告",
         "critical": "严重",
         "success": "成功"
+      }
+    },
+    "status_headline": {
+      "options": {
+        "all_ok": "全部 {total} 项正常",
+        "attention": "{total} 项中有 {count} 项需要注意"
       }
     },
     "widget_trigger_mode": {

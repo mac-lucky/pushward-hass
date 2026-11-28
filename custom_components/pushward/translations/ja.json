@@ -2756,6 +2756,7 @@
             "min_value": "最小値",
             "max_value": "最大値",
             "severity": "重大度",
+            "status_checks": "チェック",
             "stat_rows": "統計行",
             "history_period": "トレンド履歴（分）",
             "start_date_attribute": "開始日時の属性",
@@ -2779,7 +2780,8 @@
             "min_value": "gauge 範囲の最小値。",
             "max_value": "gauge 範囲の最大値。",
             "severity": "ステータスの重大度（info、warning、critical、success）。",
-            "stat_rows": "最大6行。各行は個別のエンティティに紐付きます: ラベル、エンティティ、任意で属性と単位。カンマ区切りの文字列も引き続き使用できます。行の密度は「スタイル」で設定するか、PushWard アプリでウィジェットごとに設定できます。",
+            "status_checks": "最大 20 行、各行に 1 つのマーク: エンティティと任意のラベル（未指定ならエンティティ名、最大 32 文字）。バイナリセンサーは on で警告（problem、safety、smoke、gas、carbon monoxide、moisture、tamper のセンサーは重大）、off で OK、利用不可で警告です。それ以外のエンティティは情報です。ラベルや重大度を自分で設定しない場合、ウィジェットには件数と最も悪いチェックが表示されます。1.34.0（Android 1.8.0）より前のアプリが描画するのはこれだけです。",
+            "stat_rows": "最大6行。各行は個別のエンティティに紐付きます: ラベル、エンティティ、任意で属性と単位。カンマ区切りの文字列も引き続き使用できます。行の密度は「スタイル」で設定するか、PushWard アプリでウィジェットごとに設定できます。 行の進捗エンティティ（0〜100 のパーセントまたは 0.0〜1.0 の割合）で、その行の下にバーが表示されます。",
             "history_period": "ウィジェット開始時にレコーダーからスパークラインへ読み込む過去の長さ。0 なら読み込みを行わず、エンティティの変化に応じてグラフが埋まります。",
             "start_date_attribute": "期間の開始を保持するエンティティ属性。任意です。progress ではこれによりバーがプッシュ間もデバイス上で進みます。",
             "end_date_attribute": "期間の終了を保持するエンティティ属性。空欄にすると、エンティティ自身の状態、タイマーの finishes_at、カレンダーの end_time を使います。",
@@ -2807,7 +2809,8 @@
                 "widget_density_small": "スモールの行の密度",
                 "widget_density_medium": "ミディアムの行の密度",
                 "widget_density_large": "ラージの行の密度",
-                "widget_density_lock_screen": "ロック画面の行の密度"
+                "widget_density_lock_screen": "ロック画面の行の密度",
+                "widget_segments": "セグメント"
               },
               "data_description": {
                 "widget_style": "すべてのサイズでのウィジェットの見た目です: スタンダード、ボールド、クラシック。PushWard アプリで選んだデザインを使うには「未設定」のままにします。ここで設定したスタイルはアプリでの選択より優先され、アプリではロック中として表示されます。",
@@ -2819,7 +2822,8 @@
                 "widget_density_small": "ホーム画面のスモールウィジェットの行の密度です。未設定の場合は上の「行の密度」が使われます。",
                 "widget_density_medium": "ホーム画面のミディアムウィジェットの行の密度です。未設定の場合は上の「行の密度」が使われます。",
                 "widget_density_large": "ホーム画面のラージウィジェットの行の密度です。未設定の場合は上の「行の密度」が使われます。",
-                "widget_density_lock_screen": "iPhone のロック画面ウィジェットの行の密度です。未設定の場合は上の「行の密度」が使われます。"
+                "widget_density_lock_screen": "iPhone のロック画面ウィジェットの行の密度です。未設定の場合は上の「行の密度」が使われます。",
+                "widget_segments": "バー（progress）またはリング（gauge）を 2〜10 の等しい部分に区切ります。既定の見た目にするには空欄のままにします。1.34.0（Android 1.8.0）より前のアプリでは無視されます。"
               }
             },
             "display_options": {
@@ -2918,7 +2922,10 @@
         "flow_nodes_required": "flow テンプレートには最低 1 つのノードが必要です。",
         "invalid_schedule_thresholds": "低帯域の上限は高帯域の下限より小さくしてください。",
         "heatmap_no_statistics": "このエンティティにはレコーダー統計がないため、ヒートマップの日を埋められません。state_class を持つセンサーを選んでください。",
-        "heatmap_aggregate_unsupported": "このエンティティの統計にはその日ごとの値がありません。1 日の変化量には合計（sum の統計）が、平均・最大・最小には計測値が必要です。"
+        "heatmap_aggregate_unsupported": "このエンティティの統計にはその日ごとの値がありません。1 日の変化量には合計（sum の統計）が、平均・最大・最小には計測値が必要です。",
+        "invalid_status_check": "各チェック行にはエンティティが必要です。ラベルは最大 32 文字です。",
+        "too_many_status_checks": "ステータスウィジェットのチェックは最大 20 件です。",
+        "invalid_segments": "セグメントは 2〜10 の整数で指定してください。"
       },
       "abort": {
         "already_configured": "このスラッグのウィジェットはすでに存在します。",
@@ -3075,6 +3082,12 @@
         "warning": "警告",
         "critical": "重大",
         "success": "成功"
+      }
+    },
+    "status_headline": {
+      "options": {
+        "all_ok": "{total} 件すべて OK",
+        "attention": "{total} 件中 {count} 件が要確認"
       }
     },
     "widget_trigger_mode": {

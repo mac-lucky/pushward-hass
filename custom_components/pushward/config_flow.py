@@ -142,6 +142,7 @@ from .const import (
     CONF_STATE_TEXT_ENTITY,
     CONF_STATE_TEXT_FORMAT,
     CONF_STATE_TEXT_PATTERN,
+    CONF_STATUS_CHECKS,
     CONF_STEP_COLORS,
     CONF_STEP_LABELS,
     CONF_STEP_ROWS,
@@ -184,6 +185,7 @@ from .const import (
     CONF_WIDGET_DENSITY,
     CONF_WIDGET_NAME,
     CONF_WIDGET_POLL_INTERVAL,
+    CONF_WIDGET_SEGMENTS,
     CONF_WIDGET_STALE_AFTER,
     CONF_WIDGET_STYLE,
     CONF_WIDGET_TEMPLATE,
@@ -276,6 +278,7 @@ from .const import (
     VALUE_SCALES,
     WARNING_THRESHOLD_MAX,
     WIDGET_BATTERY_SORTS,
+    WIDGET_CHECK_LABEL_MAX,
     WIDGET_EXPIRED_TEXT_MAX,
     WIDGET_GROUP_TEMPLATES,
     WIDGET_HEATMAP_WEEKS_MAX,
@@ -283,6 +286,7 @@ from .const import (
     WIDGET_LOOK_UNSET,
     WIDGET_LOOKS,
     WIDGET_MAX_BATTERY_DEVICES,
+    WIDGET_MAX_CHECKS,
     WIDGET_MAX_FLOW_INPUTS,
     WIDGET_MAX_STAT_ROWS,
     WIDGET_NAME_MAX,
@@ -290,6 +294,8 @@ from .const import (
     WIDGET_NODE_NAME_MAX,
     WIDGET_POLL_INTERVAL_MAX,
     WIDGET_POLL_INTERVAL_MIN,
+    WIDGET_SEGMENTS_MAX,
+    WIDGET_SEGMENTS_MIN,
     WIDGET_SEVERITIES,
     WIDGET_STALE_AFTER_MAX,
     WIDGET_STALE_AFTER_MIN,
@@ -395,6 +401,21 @@ _WIDGET_STAT_ROWS_SELECTOR = ObjectSelector(
             CONF_VALUE_ATTRIBUTE: {"label": "Attribute", "selector": _ROW_TEXT},
             CONF_UNIT: {"label": "Unit", "selector": _ROW_TEXT},
             "timer_style": {"label": "Timer", "selector": _ROW_TIMER_STYLE},
+            CONF_PROGRESS_ENTITY: {"label": "Progress entity", "selector": _ROW_TEXT},
+        },
+        multiple=True,
+        label_field=CONF_LABEL,
+        description_field=CONF_ENTITY_ID,
+    )
+)
+
+# Status checks: one mark per entity, labelled with the entity's name unless the
+# row names it. Text fields for the reason given on _BOARD_TILES_SELECTOR.
+_STATUS_CHECKS_SELECTOR = ObjectSelector(
+    ObjectSelectorConfig(
+        fields={
+            CONF_LABEL: {"label": "Label", "selector": _ROW_TEXT},
+            CONF_ENTITY_ID: {"label": "Entity", "selector": _ROW_TEXT},
         },
         multiple=True,
         label_field=CONF_LABEL,
@@ -746,7 +767,7 @@ _ENTITY_TOPLEVEL_EXTRA: dict[str, tuple[str, ...]] = {
 }
 
 WIDGET_SECTIONS: dict[str, tuple[str, ...]] = {
-    "look": (*widget_look_keys(CONF_WIDGET_STYLE), *widget_look_keys(CONF_WIDGET_DENSITY)),
+    "look": (*widget_look_keys(CONF_WIDGET_STYLE), *widget_look_keys(CONF_WIDGET_DENSITY), CONF_WIDGET_SEGMENTS),
     "display_options": (
         CONF_LABEL,
         CONF_LABEL_ATTRIBUTE,
@@ -783,6 +804,7 @@ _WIDGET_TOPLEVEL: frozenset[str] = frozenset(
         CONF_MIN_VALUE,
         CONF_MAX_VALUE,
         CONF_SEVERITY,
+        CONF_STATUS_CHECKS,
         CONF_STAT_ROWS,
         CONF_HISTORY_PERIOD,
         CONF_START_DATE_ATTRIBUTE,
@@ -2809,6 +2831,7 @@ def _widget_details_schema(
                 translation_key="widget_severity",
             )
         )
+        fields[_object_rows_key(CONF_STATUS_CHECKS, d, required=False)] = _STATUS_CHECKS_SELECTOR
 
     if template == WIDGET_TEMPLATE_STAT_LIST:
         # stat_rows are a row editor (ObjectSelector): each row binds a separate
@@ -2828,6 +2851,10 @@ def _widget_details_schema(
         for key in widget_look_keys(conf):
             stored = d.get(key)
             fields[vol.Optional(key, default=stored if stored in allowed else WIDGET_LOOK_UNSET)] = look_selector
+    if template in (WIDGET_TEMPLATE_PROGRESS, WIDGET_TEMPLATE_GAUGE):
+        fields[_opt_number_key(CONF_WIDGET_SEGMENTS, d)] = NumberSelector(
+            NumberSelectorConfig(min=WIDGET_SEGMENTS_MIN, max=WIDGET_SEGMENTS_MAX, step=1, mode=NumberSelectorMode.BOX)
+        )
 
     # Cosmetic fields (all templates)
     fields[_attr_suggest_key(CONF_LABEL, d)] = vol.All(str, vol.Length(max=WIDGET_LABEL_MAX))
@@ -2941,7 +2968,40 @@ def _strict_stat_row(item: object) -> dict:
         row[CONF_UNIT] = unit
     if timer_style:
         row["timer_style"] = timer_style
+    if progress_entity := str(item.get(CONF_PROGRESS_ENTITY, "") or "").strip():
+        row[CONF_PROGRESS_ENTITY] = progress_entity
     return row
+
+
+def _strict_status_check(item: object) -> dict:
+    """Validate + normalize one status-check row: the entity is required, the label optional."""
+    if not isinstance(item, dict):
+        raise vol.Invalid("invalid_status_check", path=[CONF_STATUS_CHECKS])
+    entity_id = str(item.get(CONF_ENTITY_ID, "") or "").strip()
+    label = str(item.get(CONF_LABEL, "") or "").strip()
+    if not entity_id or len(label) > WIDGET_CHECK_LABEL_MAX:
+        raise vol.Invalid("invalid_status_check", path=[CONF_STATUS_CHECKS])
+    return {CONF_LABEL: label, CONF_ENTITY_ID: entity_id} if label else {CONF_ENTITY_ID: entity_id}
+
+
+def _parse_status_checks(raw: object) -> list[dict]:
+    """Parse the status widget's check rows; an empty list sends no checks."""
+    if not isinstance(raw, list):
+        return []
+    rows = [_strict_status_check(item) for item in raw]
+    if len(rows) > WIDGET_MAX_CHECKS:
+        raise vol.Invalid("too_many_status_checks", path=[CONF_STATUS_CHECKS])
+    return rows
+
+
+def _parse_segments(user_input: dict) -> int | None:
+    """Segments for progress and gauge: a whole number from 2 to 10, None when blank."""
+    value = _optional_number(user_input, CONF_WIDGET_SEGMENTS)
+    if value is None:
+        return None
+    if not value.is_integer() or not WIDGET_SEGMENTS_MIN <= value <= WIDGET_SEGMENTS_MAX:
+        raise vol.Invalid("invalid_segments", path=[CONF_WIDGET_SEGMENTS])
+    return int(value)
 
 
 def _strict_node_chrome(item: dict, error: str, path_key: str) -> tuple[str, str, str]:
@@ -3165,6 +3225,9 @@ def _parse_widget_input(user_input: dict, step1: dict) -> dict:
 
     low_max, high_min = _coerce_schedule_thresholds(user_input)
 
+    status_checks = _parse_status_checks(user_input.get(CONF_STATUS_CHECKS))
+    segments = _parse_segments(user_input)
+
     timer_style = str(user_input.get(CONF_SUBTITLE_TIMER_STYLE, "") or "").strip().lower()
     if timer_style not in TIMER_STYLES:
         timer_style = DEFAULT_SUBTITLE_TIMER_STYLE
@@ -3244,6 +3307,9 @@ def _parse_widget_input(user_input: dict, step1: dict) -> dict:
         **action_slots,
         # Heatmap keys only on a heatmap, so the other templates store what they always have.
         **(_parse_heatmap_fields(user_input) if template == WIDGET_TEMPLATE_HEATMAP else {}),
+        # Likewise checks and segments, which the server refuses on any other template.
+        **({CONF_STATUS_CHECKS: status_checks} if template == WIDGET_TEMPLATE_STATUS else {}),
+        **({CONF_WIDGET_SEGMENTS: segments} if template in (WIDGET_TEMPLATE_PROGRESS, WIDGET_TEMPLATE_GAUGE) else {}),
     }
 
 

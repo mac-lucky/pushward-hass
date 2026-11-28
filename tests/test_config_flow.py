@@ -131,6 +131,7 @@ from custom_components.pushward.const import (
     CONF_START_STATES,
     CONF_STAT_ROWS,
     CONF_STATE_LABELS,
+    CONF_STATUS_CHECKS,
     CONF_STEP_COLORS,
     CONF_STEP_LABELS,
     CONF_STEP_ROWS,
@@ -160,6 +161,7 @@ from custom_components.pushward.const import (
     CONF_WIDGET_DENSITY,
     CONF_WIDGET_NAME,
     CONF_WIDGET_POLL_INTERVAL,
+    CONF_WIDGET_SEGMENTS,
     CONF_WIDGET_STALE_AFTER,
     CONF_WIDGET_STYLE,
     CONF_WIDGET_TEMPLATE,
@@ -4917,8 +4919,13 @@ def _look_section(schema: vol.Schema) -> dict:
 
 @pytest.mark.parametrize("template", WIDGET_TEMPLATES)
 def test_look_selectors_per_template(template: str) -> None:
-    """Every template offers all three styles for every size; Row Density is stat_list only. All default to not set."""
+    """Every template offers all three styles for every size; Row Density is stat_list only. All default to not set.
+
+    Segments shares the section on progress and gauge only.
+    """
     fields = _look_section(_widget_details_schema("sensor.users", template, {}))
+    segments = fields.pop(CONF_WIDGET_SEGMENTS, None)
+    assert (segments is not None) == (template in (WIDGET_TEMPLATE_PROGRESS, WIDGET_TEMPLATE_GAUGE))
     expected = {key: [WIDGET_LOOK_UNSET, *WIDGET_STYLES] for key in widget_look_keys(CONF_WIDGET_STYLE)}
     if template == WIDGET_TEMPLATE_STAT_LIST:
         expected |= {key: [WIDGET_LOOK_UNSET, *WIDGET_DENSITIES] for key in widget_look_keys(CONF_WIDGET_DENSITY)}
@@ -5092,6 +5099,112 @@ def test_parse_widget_input_too_many_battery_devices() -> None:
     with pytest.raises(vol.Invalid) as exc:
         _parse_widget_input(_widget_details(**{CONF_BATTERY_DEVICES: rows}), step1)
     assert str(exc.value.msg) == "too_many_battery_devices"
+
+
+# ----- status checks, segments, stat row progress -----
+
+_CHECK_ROWS = [
+    {CONF_ENTITY_ID: "binary_sensor.front_door"},
+    {CONF_LABEL: "Patio", CONF_ENTITY_ID: "binary_sensor.patio_door"},
+]
+
+
+async def test_status_widget_stores_its_check_rows(hass: HomeAssistant) -> None:
+    entry = _mock_entry()
+    entry.add_to_hass(hass)
+    rows = [{**_CHECK_ROWS[0], CONF_LABEL: "  "}, {**_CHECK_ROWS[1], CONF_ENTITY_ID: " binary_sensor.patio_door "}]
+    result = await _add_widget_subentry(
+        hass, entry, template=WIDGET_TEMPLATE_STATUS, details={CONF_STATUS_CHECKS: rows}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    data = next(iter(entry.subentries.values())).data
+    assert data[CONF_STATUS_CHECKS] == _CHECK_ROWS
+    assert CONF_WIDGET_SEGMENTS not in data
+
+
+@pytest.mark.parametrize(
+    ("rows", "error"),
+    [
+        pytest.param([{CONF_LABEL: "No entity"}], "invalid_status_check", id="missing_entity"),
+        pytest.param(
+            [{CONF_LABEL: "x" * 33, CONF_ENTITY_ID: "binary_sensor.a"}], "invalid_status_check", id="label_too_long"
+        ),
+        pytest.param(
+            [{CONF_ENTITY_ID: f"binary_sensor.w{i}"} for i in range(21)], "too_many_status_checks", id="21_rows"
+        ),
+    ],
+)
+async def test_status_widget_check_errors(hass: HomeAssistant, rows: list, error: str) -> None:
+    entry = _mock_entry()
+    entry.add_to_hass(hass)
+    result = await _add_widget_subentry(
+        hass, entry, template=WIDGET_TEMPLATE_STATUS, details={CONF_STATUS_CHECKS: rows}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {CONF_STATUS_CHECKS: error}
+
+
+def test_parse_widget_input_checks_stay_optional_and_status_only() -> None:
+    status = _widget_step1(**{CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_STATUS})
+    assert _parse_widget_input(_widget_details(), status)[CONF_STATUS_CHECKS] == []
+    twenty = [{CONF_ENTITY_ID: f"binary_sensor.w{i}"} for i in range(20)]
+    assert _parse_widget_input(_widget_details(**{CONF_STATUS_CHECKS: twenty}), status)[CONF_STATUS_CHECKS] == twenty
+    # A move off status stores no checks, so the server is never sent any.
+    moved = _parse_widget_input(_widget_details(**{CONF_STATUS_CHECKS: _CHECK_ROWS}), _widget_step1())
+    assert CONF_STATUS_CHECKS not in moved
+
+
+@pytest.mark.parametrize("template", [WIDGET_TEMPLATE_PROGRESS, WIDGET_TEMPLATE_GAUGE])
+async def test_progress_and_gauge_store_segments(hass: HomeAssistant, template: str) -> None:
+    entry = _mock_entry()
+    entry.add_to_hass(hass)
+    result = await _add_widget_subentry(hass, entry, template=template, details={CONF_WIDGET_SEGMENTS: 6.0})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    subentry_id = next(iter(entry.subentries))
+    stored = entry.subentries[subentry_id].data[CONF_WIDGET_SEGMENTS]
+    assert stored == 6
+    assert type(stored) is int
+
+    result = await entry.start_subentry_reconfigure_flow(hass, subentry_id)
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], user_input={CONF_ENTITY_ID: "sensor.users", CONF_WIDGET_TEMPLATE: template}
+    )
+    look = _look_section(result["data_schema"])
+    assert look[CONF_WIDGET_SEGMENTS][0].description == {"suggested_value": 6}
+
+
+async def test_segments_must_be_whole(hass: HomeAssistant) -> None:
+    """2.5 passes the number box; the parse refuses it and opens the Style section with the error."""
+    entry = _mock_entry()
+    entry.add_to_hass(hass)
+    result = await _add_widget_subentry(
+        hass, entry, template=WIDGET_TEMPLATE_PROGRESS, details={CONF_WIDGET_SEGMENTS: 2.5}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"look": "invalid_segments"}
+
+
+def test_parse_widget_input_segments() -> None:
+    progress = _widget_step1(**{CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_PROGRESS})
+    assert _parse_widget_input(_widget_details(), progress)[CONF_WIDGET_SEGMENTS] is None
+    for bad in (1, 11, 4.5):
+        with pytest.raises(vol.Invalid) as exc:
+            _parse_widget_input(_widget_details(**{CONF_WIDGET_SEGMENTS: bad}), progress)
+        assert (str(exc.value.msg), exc.value.path) == ("invalid_segments", [CONF_WIDGET_SEGMENTS])
+    # Moved to value: not stored, so nothing the server would refuse is left behind.
+    moved = _parse_widget_input(_widget_details(**{CONF_WIDGET_SEGMENTS: 5}), _widget_step1())
+    assert CONF_WIDGET_SEGMENTS not in moved
+
+
+def test_parse_widget_stat_rows_keep_the_progress_entity() -> None:
+    rows = [
+        {CONF_LABEL: "Encode", CONF_ENTITY_ID: "sensor.step", CONF_PROGRESS_ENTITY: " sensor.encode_progress "},
+        {CONF_LABEL: "Queue", CONF_ENTITY_ID: "sensor.queue", CONF_PROGRESS_ENTITY: ""},
+    ]
+    assert _parse_widget_stat_rows(rows) == [
+        {CONF_LABEL: "Encode", CONF_ENTITY_ID: "sensor.step", CONF_PROGRESS_ENTITY: "sensor.encode_progress"},
+        {CONF_LABEL: "Queue", CONF_ENTITY_ID: "sensor.queue"},
+    ]
 
 
 def test_parse_widget_input_flow_nodes_round_trip() -> None:

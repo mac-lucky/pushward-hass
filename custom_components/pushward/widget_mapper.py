@@ -8,6 +8,8 @@ from datetime import datetime, timedelta
 
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, State
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
 from .answer_stream import _iso
@@ -29,6 +31,7 @@ from .const import (
     CONF_MAX_VALUE,
     CONF_MIN_VALUE,
     CONF_NODE_NAME,
+    CONF_PROGRESS_ENTITY,
     CONF_SCHEDULE_ATTRIBUTES,
     CONF_SCHEDULE_HIGH_MIN,
     CONF_SCHEDULE_LOW_MAX,
@@ -37,6 +40,7 @@ from .const import (
     CONF_SEVERITY,
     CONF_START_DATE_ATTRIBUTE,
     CONF_STAT_ROWS,
+    CONF_STATUS_CHECKS,
     CONF_SUBTITLE_ATTRIBUTE,
     CONF_SUBTITLE_TIMER_ATTRIBUTE,
     CONF_SUBTITLE_TIMER_ENTITY,
@@ -48,6 +52,7 @@ from .const import (
     CONF_VALUE_SCALE,
     CONF_WIDGET_BATTERY_SORT,
     CONF_WIDGET_NAME,
+    CONF_WIDGET_SEGMENTS,
     CONF_WIDGET_TEMPLATE,
     DEFAULT_MAX_VALUE,
     DEFAULT_MIN_VALUE,
@@ -55,18 +60,21 @@ from .const import (
     DEFAULT_SCHEDULE_VALUE_KEY,
     DEFAULT_SUBTITLE_TIMER_STYLE,
     DEFAULT_VALUE_SCALE,
+    DOMAIN,
     FLOW_SLOT_INPUT,
     FRACTION_OVERSHOOT_TOLERANCE,
     TIMER_STYLES,
     VALUE_SCALE_FRACTION,
     VALUE_SCALE_PERCENT,
     WIDGET_BATTERY_SORT_KEYS,
+    WIDGET_CHECK_LABEL_MAX,
     WIDGET_DATE_FLOOR_TS,
     WIDGET_DATE_HORIZON_DAYS,
     WIDGET_EXPIRED_TEXT_MAX,
     WIDGET_GROUP_TEMPLATES,
     WIDGET_LABEL_MAX,
     WIDGET_MAX_BATTERY_DEVICES,
+    WIDGET_MAX_CHECKS,
     WIDGET_MAX_FLOW_INPUTS,
     WIDGET_MAX_SCHEDULE_PERIODS,
     WIDGET_MAX_STAT_ROWS,
@@ -75,6 +83,8 @@ from .const import (
     WIDGET_NAME_MAX,
     WIDGET_NODE_ICON_MAX,
     WIDGET_NODE_NAME_MAX,
+    WIDGET_SEGMENTS_MAX,
+    WIDGET_SEGMENTS_MIN,
     WIDGET_SIZES,
     WIDGET_STAT_LABEL_MAX,
     WIDGET_STAT_UNIT_MAX,
@@ -308,27 +318,41 @@ def map_widget_content(
     registry_icon: str | None = None,
     points: list[float] | None = None,
     cells: list[float | None] | None = None,
+    headlines: dict[str, str] | None = None,
 ) -> dict | None:
     """Render a WidgetContent dict from HA state + widget config.
 
     Returns None when the configuration cannot produce a valid payload yet
     (e.g. progress/gauge with no usable numeric state). Caller decides
     whether to skip the request entirely or send a placeholder. ``points``
-    (trend) and ``cells`` (heatmap) are read from the recorder by the manager.
+    (trend) and ``cells`` (heatmap) are read from the recorder by the manager,
+    ``headlines`` (a status widget's checks) by async_status_headlines.
     """
-    content = _render_content(hass, config, prev_value, registry_icon, points, cells)
+    template = config.get(CONF_WIDGET_TEMPLATE)
+    content = _render_content(hass, config, prev_value, registry_icon, points, cells, headlines)
     if content is None:
         return None
     # Only set values ride along. A value the server does not take (a hand-edited
     # config, or density left over from a move off stat_list) is dropped rather
     # than sent, since the server would refuse the whole widget.
-    for field, (conf, allowed) in widget_looks(config.get(CONF_WIDGET_TEMPLATE)).items():
+    for field, (conf, allowed) in widget_looks(template).items():
         if (value := config.get(conf)) in allowed:
             content[field] = value
         by_size = {size: v for size in WIDGET_SIZES if (v := config.get(f"{conf}_{size}")) in allowed}
         if by_size:
             content[f"{field}_by_size"] = by_size
+    if template in (WIDGET_TEMPLATE_PROGRESS, WIDGET_TEMPLATE_GAUGE) and (segments := _segments(config)):
+        content["segments"] = segments
     return content
+
+
+def _segments(config: dict) -> int | None:
+    """The configured segment count, or None when unset or outside the server's 2-10."""
+    value = _finite(_coerce_float(config.get(CONF_WIDGET_SEGMENTS)))
+    if value is None or not value.is_integer() or not WIDGET_SEGMENTS_MIN <= value <= WIDGET_SEGMENTS_MAX:
+        return None
+    # An int on the wire: the server decodes segments into an int and refuses 4.0.
+    return int(value)
 
 
 def _render_content(
@@ -338,6 +362,7 @@ def _render_content(
     registry_icon: str | None,
     points: list[float] | None,
     cells: list[float | None] | None,
+    headlines: dict[str, str] | None,
 ) -> dict | None:
     template = config.get(CONF_WIDGET_TEMPLATE)
     if not template:
@@ -354,7 +379,7 @@ def _render_content(
     if _is_unavailable(state):
         if template == WIDGET_TEMPLATE_STATUS:
             # status template can render without a numeric value — emit minimal content.
-            return _map_status_static(config)
+            return _apply_checks(hass, config, _map_status_static(config), headlines)
         if template != WIDGET_TEMPLATE_HEATMAP:
             return None
         # heatmap cells are statistics, not the live state, so an inverter that is
@@ -423,7 +448,7 @@ def _render_content(
         severity = str(config.get(CONF_SEVERITY, "") or "")
         if severity:
             content["severity"] = severity
-        return content
+        return _apply_checks(hass, config, content, headlines)
 
     _LOGGER.debug("Unknown widget template %r", template)
     return None
@@ -854,13 +879,110 @@ def _map_status_static(config: dict) -> dict:
     return content
 
 
+# A binary sensor whose "on" is a hazard, not an open door or a running motor.
+_CRITICAL_CHECK_CLASSES = frozenset({"problem", "safety", "smoke", "gas", "carbon_monoxide", "moisture", "tamper"})
+_SEVERITY_RANK = {"success": 0, "info": 1, "warning": 2, "critical": 3}
+# English for selector.status_headline, used where a locale has no text.
+_STATUS_HEADLINES = {"all_ok": "All {total} OK", "attention": "{count} of {total} need attention"}
+
+
+def _check_severity(state: State | None) -> str:
+    """binary_sensor: off is success, on a warning (critical for a hazard class); anything else is info.
+
+    Unavailable, unknown or gone is a warning on every domain: a door sensor that
+    stopped reporting must not read as closed.
+    """
+    if _is_unavailable(state):
+        return "warning"
+    assert state is not None
+    if state.domain != "binary_sensor":
+        return "info"
+    if state.state == "off":
+        return "success"
+    return "critical" if state.attributes.get("device_class") in _CRITICAL_CHECK_CLASSES else "warning"
+
+
+def _status_checks(hass: HomeAssistant, config: dict) -> list[dict]:
+    """One check per listed entity, in the configured order, at most WIDGET_MAX_CHECKS.
+
+    The whole list is rebuilt from the current states on every render, so any one
+    entity's change sends all of them. A listed entity is never dropped (one that is
+    unavailable or gone is a warning), so the marks never shift.
+    """
+    checks: list[dict] = []
+    for row in config.get(CONF_STATUS_CHECKS) or []:
+        entity_id = str(row.get(CONF_ENTITY_ID) or "").strip() if isinstance(row, dict) else ""
+        if not entity_id:
+            continue
+        state = hass.states.get(entity_id)
+        label = str(row.get(CONF_LABEL) or "").strip()
+        if not label and state is not None:
+            label = str(state.attributes.get("friendly_name") or "").strip()
+        label = _truncate(label or entity_id, WIDGET_CHECK_LABEL_MAX)
+        checks.append({"label": label, "severity": _check_severity(state)})
+        if len(checks) >= WIDGET_MAX_CHECKS:
+            break
+    return checks
+
+
+def _apply_checks(hass: HomeAssistant, config: dict, content: dict, headlines: dict[str, str] | None) -> dict:
+    """Add the checks, and a headline from them where the user set none.
+
+    Apps before 1.34.0 (Android 1.8.0) draw only the label and severity, so
+    without a label or severity of its own the widget sends a count and the worst
+    check. An empty list sends no checks key at all.
+    """
+    checks = _status_checks(hass, config)
+    if not checks:
+        return content
+    content["checks"] = checks
+    if "severity" not in content:
+        content["severity"] = max((c["severity"] for c in checks), key=_SEVERITY_RANK.__getitem__)
+    if "label" not in content:
+        count = sum(1 for c in checks if _SEVERITY_RANK[c["severity"]] >= _SEVERITY_RANK["warning"])
+        key = "attention" if count else "all_ok"
+        try:
+            content["label"] = (headlines or {}).get(key, _STATUS_HEADLINES[key]).format(count=count, total=len(checks))
+        except (KeyError, IndexError, ValueError):
+            # A locale text with a broken placeholder falls back to English.
+            content["label"] = _STATUS_HEADLINES[key].format(count=count, total=len(checks))
+    return content
+
+
+async def async_status_headlines(hass: HomeAssistant, config: dict) -> dict[str, str] | None:
+    """The status headline texts in Home Assistant's language; None for any other widget."""
+    if config.get(CONF_WIDGET_TEMPLATE) != WIDGET_TEMPLATE_STATUS or not config.get(CONF_STATUS_CHECKS):
+        return None
+    try:
+        strings = await async_get_translations(hass, hass.config.language, "selector", {DOMAIN})
+    except HomeAssistantError:
+        return None
+    prefix = f"component.{DOMAIN}.selector.status_headline.options."
+    return {key: text for key in _STATUS_HEADLINES if (text := strings.get(prefix + key))}
+
+
+def _row_progress(hass: HomeAssistant, row: dict) -> float | None:
+    """A stat row's bar from its progress entity: a 0-100 percent (or % unit) or a 0.0-1.0 fraction."""
+    state = hass.states.get(row.get(CONF_PROGRESS_ENTITY) or "")
+    if _is_unavailable(state):
+        return None
+    assert state is not None
+    value = _finite(_coerce_float(state.state))
+    if value is None:
+        return None
+    if _is_percent_scale(state, {}, value):
+        value /= 100.0
+    return max(0.0, min(1.0, value))
+
+
 def _map_stat_list(hass: HomeAssistant, config: dict) -> dict | None:
     """stat_list: 1-WIDGET_MAX_STAT_ROWS rows, each binding to a separate HA entity.
 
-    Each row dict: {label, entity_id, value_attribute?, unit?, timer_style?}. Rows
-    with unavailable entities or empty values are skipped silently. A row whose
-    value parses as a date and carries a timer_style also ships a timer slot; the
-    string value stays as the fallback older clients render.
+    Each row dict: {label, entity_id, value_attribute?, unit?, timer_style?,
+    progress_entity?}. Rows with unavailable entities or empty values are skipped
+    silently. A row whose value parses as a date and carries a timer_style also
+    ships a timer slot; the string value stays as the fallback older clients
+    render. A progress entity adds the bar under the row while it reads a number.
     """
     rows_out: list[dict] = []
     for row in config.get(CONF_STAT_ROWS) or []:
@@ -888,6 +1010,9 @@ def _map_stat_list(hass: HomeAssistant, config: dict) -> dict | None:
             when = parse_ha_datetime(raw)
             if when is not None and _widget_date_ok(when):
                 out["timer"] = {"date": _iso(when), "style": style}
+        progress = _row_progress(hass, row)
+        if progress is not None:
+            out["progress"] = progress
         rows_out.append(out)
         if len(rows_out) >= WIDGET_MAX_STAT_ROWS:
             break

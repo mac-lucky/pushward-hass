@@ -2756,6 +2756,7 @@
             "min_value": "Valoare minimă",
             "max_value": "Valoare maximă",
             "severity": "Severitate",
+            "status_checks": "Verificări",
             "stat_rows": "Rânduri statistici",
             "history_period": "Istoric tendință (minute)",
             "start_date_attribute": "Atribut dată de început",
@@ -2779,7 +2780,8 @@
             "min_value": "Valoarea minimă pentru intervalul gauge.",
             "max_value": "Valoarea maximă pentru intervalul gauge.",
             "severity": "Severitatea stării (info, warning, critical, success).",
-            "stat_rows": "Până la 6 rânduri, fiecare legat de o entitate separată: etichetă, entitate și, opțional, atribut și unitate. Un șir separat prin virgule este încă acceptat. Densitatea rândurilor se reglează la Stil sau per widget în aplicația PushWard.",
+            "status_checks": "Până la 20 de rânduri, câte un semn fiecare: o entitate și o etichetă opțională (altfel numele entității, max. 32 de caractere). Un senzor binar pe on este un avertisment (critic pentru senzorii de problemă, siguranță, fum, gaz, monoxid de carbon, umiditate și manipulare), pe off este OK, iar indisponibil este un avertisment; orice altă entitate este info. Fără o etichetă sau o severitate proprie, widgetul arată un număr și cea mai gravă verificare, adică tot ce desenează aplicațiile mai vechi de 1.34.0 (Android 1.8.0).",
+            "stat_rows": "Până la 6 rânduri, fiecare legat de o entitate separată: etichetă, entitate și, opțional, atribut și unitate. Un șir separat prin virgule este încă acceptat. Densitatea rândurilor se reglează la Stil sau per widget în aplicația PushWard. Entitatea de progres a unui rând (un procent 0-100 sau o fracție 0,0-1,0) desenează o bară sub el.",
             "history_period": "Cât istoric se încarcă din recorder la pornirea graficului. 0 sare peste încărcare, iar graficul se umple pe măsură ce entitatea se schimbă.",
             "start_date_attribute": "Atributul entității cu începutul ferestrei. Opțional; la progress face bara să avanseze pe dispozitiv între trimiteri.",
             "end_date_attribute": "Atributul entității cu sfârșitul ferestrei. Lasă gol pentru a folosi starea entității, finishes_at al unui timer sau end_time al unui calendar.",
@@ -2807,7 +2809,8 @@
                 "widget_density_small": "Densitate rânduri (mic)",
                 "widget_density_medium": "Densitate rânduri (mediu)",
                 "widget_density_large": "Densitate rânduri (mare)",
-                "widget_density_lock_screen": "Densitate rânduri (ecran de blocare)"
+                "widget_density_lock_screen": "Densitate rânduri (ecran de blocare)",
+                "widget_segments": "Segmente"
               },
               "data_description": {
                 "widget_style": "Cum arată widgetul în toate dimensiunile: Standard, Îndrăzneț sau Clasic. Lăsați Nesetat pentru a folosi aspectul ales în aplicația PushWard. Un stil setat aici are prioritate față de alegerea din aplicație, care îl afișează atunci ca blocat.",
@@ -2819,7 +2822,8 @@
                 "widget_density_small": "Densitatea rândurilor widgetului mic de pe ecranul principal. Nesetat folosește Densitatea rândurilor de mai sus.",
                 "widget_density_medium": "Densitatea rândurilor widgetului mediu de pe ecranul principal. Nesetat folosește Densitatea rândurilor de mai sus.",
                 "widget_density_large": "Densitatea rândurilor widgetului mare de pe ecranul principal. Nesetat folosește Densitatea rândurilor de mai sus.",
-                "widget_density_lock_screen": "Densitatea rândurilor widgeturilor de pe ecranul de blocare al iPhone-ului. Nesetat folosește Densitatea rândurilor de mai sus."
+                "widget_density_lock_screen": "Densitatea rândurilor widgeturilor de pe ecranul de blocare al iPhone-ului. Nesetat folosește Densitatea rândurilor de mai sus.",
+                "widget_segments": "Împarte bara (progress) sau inelul (gauge) în 2 până la 10 părți egale. Lăsați gol pentru aspectul implicit. Aplicațiile mai vechi de 1.34.0 (Android 1.8.0) îl ignoră."
               }
             },
             "display_options": {
@@ -2918,7 +2922,10 @@
         "flow_nodes_required": "Șablonul flow necesită cel puțin un nod.",
         "invalid_schedule_thresholds": "Maximul benzii joase trebuie să fie sub minimul benzii înalte.",
         "heatmap_no_statistics": "Această entitate nu are statistici în recorder, deci o hartă termică nu are cu ce să-și umple zilele. Merge un senzor cu state_class.",
-        "heatmap_aggregate_unsupported": "Statisticile acestei entități nu conțin această valoare zilnică. Variația pe zi cere un total (statistică de sumă); media, maximul și minimul cer o măsurătoare."
+        "heatmap_aggregate_unsupported": "Statisticile acestei entități nu conțin această valoare zilnică. Variația pe zi cere un total (statistică de sumă); media, maximul și minimul cer o măsurătoare.",
+        "invalid_status_check": "Fiecare rând de verificare are nevoie de o entitate. Eticheta max. 32 de caractere.",
+        "too_many_status_checks": "Un widget de stare acceptă cel mult 20 de verificări.",
+        "invalid_segments": "Segmentele trebuie să fie un număr întreg de la 2 la 10."
       },
       "abort": {
         "already_configured": "Există deja un widget cu acest slug.",
@@ -3075,6 +3082,12 @@
         "warning": "Avertisment",
         "critical": "Critic",
         "success": "Succes"
+      }
+    },
+    "status_headline": {
+      "options": {
+        "all_ok": "Toate cele {total} OK",
+        "attention": "{count} din {total} necesită atenție"
       }
     },
     "widget_trigger_mode": {

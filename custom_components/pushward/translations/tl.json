@@ -2756,6 +2756,7 @@
             "min_value": "Pinakamababang Halaga",
             "max_value": "Pinakamataas na Halaga",
             "severity": "Severity",
+            "status_checks": "Mga check",
             "stat_rows": "Stat Rows",
             "history_period": "Kasaysayan ng trend (minuto)",
             "start_date_attribute": "Attribute ng petsa ng simula",
@@ -2779,7 +2780,8 @@
             "min_value": "Pinakamababang halaga para sa gauge range.",
             "max_value": "Pinakamataas na halaga para sa gauge range.",
             "severity": "Severity ng status (info, warning, critical, success).",
-            "stat_rows": "Hanggang 6 na hanay, bawat isa ay naka-ugnay sa hiwalay na entity: label, entity, at opsyonal na attribute at unit. Tinatanggap pa rin ang string na pinaghihiwalay ng kuwit. Itakda ang Density ng Hanay sa ilalim ng Istilo, o kada widget sa PushWard app.",
+            "status_checks": "Hanggang 20 hilera, isang marka bawat isa: isang entity at opsyonal na label (kung wala, ang pangalan ng entity, max 32 character). Ang binary sensor na on ay babala (kritikal para sa problem, safety, smoke, gas, carbon monoxide, moisture at tamper na sensor), ang off ay OK at ang unavailable ay babala; impormasyon ang anumang ibang entity. Kung walang sariling label o severity, ipinapakita ng widget ang bilang at ang pinakamasamang check, na tanging iginuguhit ng mga app bago ang 1.34.0 (Android 1.8.0).",
+            "stat_rows": "Hanggang 6 na hanay, bawat isa ay naka-ugnay sa hiwalay na entity: label, entity, at opsyonal na attribute at unit. Tinatanggap pa rin ang string na pinaghihiwalay ng kuwit. Itakda ang Density ng Hanay sa ilalim ng Istilo, o kada widget sa PushWard app. Ang progress entity ng isang hilera (0-100 porsiyento o 0.0-1.0 na fraction) ay gumuguhit ng bar sa ilalim nito.",
             "history_period": "Gaano kalayo pabalik kinukuha ang sparkline mula sa recorder kapag nagsimula ang widget. Ang 0 ay laktawan ang pagkuha at napupuno ang tsart habang nagbabago ang entity.",
             "start_date_attribute": "Attribute ng entity na naglalaman ng simula ng window. Opsyonal; sa progress, dahil dito umuusad ang bar sa device sa pagitan ng mga push.",
             "end_date_attribute": "Attribute ng entity na naglalaman ng dulo ng window. Iwanang blanko para gamitin ang state ng entity, ang finishes_at ng timer, o ang end_time ng kalendaryo.",
@@ -2807,7 +2809,8 @@
                 "widget_density_small": "Density ng Hanay (maliit)",
                 "widget_density_medium": "Density ng Hanay (katamtaman)",
                 "widget_density_large": "Density ng Hanay (malaki)",
-                "widget_density_lock_screen": "Density ng Hanay (Lock Screen)"
+                "widget_density_lock_screen": "Density ng Hanay (Lock Screen)",
+                "widget_segments": "Mga segment"
               },
               "data_description": {
                 "widget_style": "Ang hitsura ng widget sa bawat laki: Istandard, Matapang o Klasiko. Iwan ito sa Hindi nakatakda para gamitin ang hitsurang pinili sa PushWard app. Nangingibabaw ang istilong itinakda rito sa pinili sa app, at ipinapakita ito ng app bilang naka-lock.",
@@ -2819,7 +2822,8 @@
                 "widget_density_small": "Density ng hanay ng maliit na widget sa Home Screen. Kapag Hindi nakatakda, ginagamit ang Density ng Hanay sa itaas.",
                 "widget_density_medium": "Density ng hanay ng katamtamang widget sa Home Screen. Kapag Hindi nakatakda, ginagamit ang Density ng Hanay sa itaas.",
                 "widget_density_large": "Density ng hanay ng malaking widget sa Home Screen. Kapag Hindi nakatakda, ginagamit ang Density ng Hanay sa itaas.",
-                "widget_density_lock_screen": "Density ng hanay ng mga widget sa Lock Screen ng iPhone. Kapag Hindi nakatakda, ginagamit ang Density ng Hanay sa itaas."
+                "widget_density_lock_screen": "Density ng hanay ng mga widget sa Lock Screen ng iPhone. Kapag Hindi nakatakda, ginagamit ang Density ng Hanay sa itaas.",
+                "widget_segments": "Hinahati ang bar (progress) o ang singsing (gauge) sa 2 hanggang 10 pantay na bahagi. Iwanang blangko para sa default na itsura. Binabalewala ito ng mga app bago ang 1.34.0 (Android 1.8.0)."
               }
             },
             "display_options": {
@@ -2918,7 +2922,10 @@
         "flow_nodes_required": "Kailangan ng kahit isang node para sa template na flow.",
         "invalid_schedule_thresholds": "Dapat mas mababa ang pinakamataas ng mababang banda kaysa sa pinakamababa ng mataas na banda.",
         "heatmap_no_statistics": "Walang recorder statistics ang entity na ito, kaya walang maipupuno ang heatmap sa mga araw nito. Gumamit ng sensor na may state_class.",
-        "heatmap_aggregate_unsupported": "Wala sa statistics ng entity na ito ang halagang iyon bawat araw. Kailangan ng total (sum statistic) ang pagbabago bawat araw; kailangan ng sukat ang average, pinakamataas at pinakamababa."
+        "heatmap_aggregate_unsupported": "Wala sa statistics ng entity na ito ang halagang iyon bawat araw. Kailangan ng total (sum statistic) ang pagbabago bawat araw; kailangan ng sukat ang average, pinakamataas at pinakamababa.",
+        "invalid_status_check": "Kailangan ng entity ang bawat hilera ng check. Label max 32 character.",
+        "too_many_status_checks": "Hanggang 20 check lang ang kayang suportahan ng status widget.",
+        "invalid_segments": "Ang mga segment ay dapat buong numero mula 2 hanggang 10."
       },
       "abort": {
         "already_configured": "May widget na umiiral na sa slug na ito.",
@@ -3075,6 +3082,12 @@
         "warning": "Babala",
         "critical": "Kritikal",
         "success": "Tagumpay"
+      }
+    },
+    "status_headline": {
+      "options": {
+        "all_ok": "OK lahat ng {total}",
+        "attention": "{count} sa {total} ang kailangang tingnan"
       }
     },
     "widget_trigger_mode": {

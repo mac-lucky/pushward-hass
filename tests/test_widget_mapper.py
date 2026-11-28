@@ -15,6 +15,7 @@ from custom_components.pushward.const import (
     CONF_LABEL,
     CONF_MAX_VALUE,
     CONF_MIN_VALUE,
+    CONF_PROGRESS_ENTITY,
     CONF_SCHEDULE_ATTRIBUTES,
     CONF_SCHEDULE_HIGH_MIN,
     CONF_SCHEDULE_LOW_MAX,
@@ -24,6 +25,7 @@ from custom_components.pushward.const import (
     CONF_SEVERITY,
     CONF_START_DATE_ATTRIBUTE,
     CONF_STAT_ROWS,
+    CONF_STATUS_CHECKS,
     CONF_SUBTITLE_TIMER_ENTITY,
     CONF_SUBTITLE_TIMER_STYLE,
     CONF_TAP_ACTION_FOREGROUND,
@@ -36,12 +38,14 @@ from custom_components.pushward.const import (
     CONF_VALUE_SCALE,
     CONF_WIDGET_BATTERY_SORT,
     CONF_WIDGET_DENSITY,
+    CONF_WIDGET_SEGMENTS,
     CONF_WIDGET_STYLE,
     CONF_WIDGET_TEMPLATE,
     VALUE_SCALE_FRACTION,
     VALUE_SCALE_PERCENT,
     WIDGET_BATTERY_SORT_KEYS,
     WIDGET_GROUP_TEMPLATES,
+    WIDGET_MAX_CHECKS,
     WIDGET_MAX_FLOW_INPUTS,
     WIDGET_MAX_SCHEDULE_PERIODS,
     WIDGET_MAX_STAT_ROWS,
@@ -61,6 +65,7 @@ from custom_components.pushward.const import (
 )
 from custom_components.pushward.widget_mapper import (
     _GROUP_MAPPERS,
+    async_status_headlines,
     map_widget_content,
     widget_name_from_config,
 )
@@ -1407,3 +1412,236 @@ def test_heatmap_unavailable_entity_without_a_number_sends_nothing(state_value):
     if state_value is None:
         hass = _make_hass({})
     assert map_widget_content(hass, config, cells=[None] * 7) is None
+
+
+# ----- status checks -----
+
+# (entity_id, state, device_class, friendly_name): the seven openings of a house.
+_OPENINGS = [
+    ("binary_sensor.front_door", "off", "door", "Front Door"),
+    ("binary_sensor.back_door", "on", "door", "Back Door"),
+    ("binary_sensor.garage_door", "off", "garage_door", "Garage Door"),
+    ("binary_sensor.kitchen_window", "on", "window", "Kitchen Window"),
+    ("binary_sensor.bedroom_window", "off", "window", "Bedroom Window"),
+    ("binary_sensor.bathroom_window", "unavailable", "window", "Bathroom Window"),
+    ("binary_sensor.patio", "off", "door", "Living Room Patio Sliding Door Contact Sensor"),
+]
+
+
+def _openings_hass(**changed: str) -> MagicMock:
+    return _make_hass(
+        {
+            eid: make_mock_state(
+                changed.get(eid.split(".")[1], state), {"device_class": dc, "friendly_name": name}, eid
+            )
+            for eid, state, dc, name in _OPENINGS
+        }
+    )
+
+
+def _status_config(rows: list[dict] | None = None, **overrides) -> dict:
+    return make_widget_config(
+        **{
+            CONF_ENTITY_ID: "binary_sensor.front_door",
+            CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_STATUS,
+            CONF_ICON: "mdi:door",
+            CONF_STATUS_CHECKS: [{CONF_ENTITY_ID: eid} for eid, *_ in _OPENINGS] if rows is None else rows,
+            **overrides,
+        }
+    )
+
+
+def test_status_checks_for_seven_doors_and_windows():
+    """One check per entity in the configured order; the headline is built for apps that draw only it."""
+    rows = [{CONF_ENTITY_ID: eid} for eid, *_ in _OPENINGS]
+    rows[4][CONF_LABEL] = "Bedroom"
+
+    content = map_widget_content(_openings_hass(), _status_config(rows))
+
+    assert content == {
+        "icon": "mdi:door",
+        "checks": [
+            {"label": "Front Door", "severity": "success"},
+            {"label": "Back Door", "severity": "warning"},
+            {"label": "Garage Door", "severity": "success"},
+            {"label": "Kitchen Window", "severity": "warning"},
+            {"label": "Bedroom", "severity": "success"},
+            # Unavailable is a warning: a sensor that stopped reporting must not read as closed.
+            {"label": "Bathroom Window", "severity": "warning"},
+            {"label": "Living Room Patio Sliding Door C", "severity": "success"},
+        ],
+        "severity": "warning",
+        "label": "3 of 7 need attention",
+    }
+    assert_valid_widget_content(content, WIDGET_TEMPLATE_STATUS)
+
+
+def test_status_checks_all_closed_reads_all_ok():
+    hass = _openings_hass(back_door="off", kitchen_window="off", bathroom_window="off")
+    content = map_widget_content(hass, _status_config())
+    assert {c["severity"] for c in content["checks"]} == {"success"}
+    assert (content["label"], content["severity"]) == ("All 7 OK", "success")
+
+
+def test_status_check_severity_by_domain_and_device_class():
+    """A hazard class on is critical, other domains are info, a missing entity is a warning labelled by its id."""
+    hass = _make_hass(
+        {
+            "binary_sensor.leak": make_mock_state("on", {"device_class": "moisture"}, "binary_sensor.leak"),
+            "binary_sensor.smoke": make_mock_state("off", {"device_class": "smoke"}, "binary_sensor.smoke"),
+            "binary_sensor.motion": make_mock_state("unknown", {"device_class": "motion"}, "binary_sensor.motion"),
+            "lock.front": make_mock_state("unlocked", {"friendly_name": "Front Lock"}, "lock.front"),
+        }
+    )
+    rows = [
+        {CONF_ENTITY_ID: "binary_sensor.leak", CONF_LABEL: "Leak"},
+        {CONF_ENTITY_ID: "binary_sensor.smoke", CONF_LABEL: "Smoke"},
+        {CONF_ENTITY_ID: "binary_sensor.motion", CONF_LABEL: "Hall"},
+        {CONF_ENTITY_ID: "lock.front"},
+        {CONF_ENTITY_ID: "binary_sensor.removed"},
+    ]
+
+    content = map_widget_content(hass, _status_config(rows, **{CONF_ENTITY_ID: "lock.front"}))
+
+    assert content["checks"] == [
+        {"label": "Leak", "severity": "critical"},
+        {"label": "Smoke", "severity": "success"},
+        {"label": "Hall", "severity": "warning"},
+        {"label": "Front Lock", "severity": "info"},
+        {"label": "binary_sensor.removed", "severity": "warning"},
+    ]
+    assert (content["severity"], content["label"]) == ("critical", "3 of 5 need attention")
+    assert_valid_widget_content(content, WIDGET_TEMPLATE_STATUS)
+
+
+def test_status_checks_capped_at_20():
+    rows = [{CONF_ENTITY_ID: f"binary_sensor.window_{i}"} for i in range(WIDGET_MAX_CHECKS + 5)]
+    states = {r[CONF_ENTITY_ID]: make_mock_state("off", {}, r[CONF_ENTITY_ID]) for r in rows}
+
+    content = map_widget_content(_make_hass(states), _status_config(rows))
+
+    assert [c["label"] for c in content["checks"]] == [f"binary_sensor.window_{i}" for i in range(WIDGET_MAX_CHECKS)]
+    assert_valid_widget_content(content, WIDGET_TEMPLATE_STATUS)
+
+
+@pytest.mark.parametrize("rows", [[], None, [{CONF_LABEL: "No entity"}]], ids=["empty", "unset", "no_entity"])
+def test_status_without_checks_sends_no_checks_key(rows):
+    """No list (or a hand-written row with no entity): the plain status widget, no headline made up."""
+    config = _status_config([])
+    config[CONF_STATUS_CHECKS] = rows
+    content = map_widget_content(_openings_hass(), config)
+    assert content == {"icon": "mdi:door"}
+
+
+def test_status_checks_keep_the_users_own_label_and_severity():
+    config = _status_config(**{CONF_LABEL: "Openings", CONF_SEVERITY: "info"})
+    content = map_widget_content(_openings_hass(), config)
+    assert (content["label"], content["severity"]) == ("Openings", "info")
+    assert len(content["checks"]) == 7
+
+
+def test_status_checks_ride_the_static_fallback_of_an_unavailable_entity():
+    """The widget's own entity unavailable: the static fallback still carries every check."""
+    config = _status_config(**{CONF_ENTITY_ID: "binary_sensor.gone"})
+    content = map_widget_content(_openings_hass(), config)
+    assert content["icon"] == "mdi:door"
+    assert len(content["checks"]) == 7
+    assert content["label"] == "3 of 7 need attention"
+
+
+def test_status_headline_uses_the_translated_text_and_falls_back_on_a_broken_one():
+    config = _status_config()
+    content = map_widget_content(_openings_hass(), config, headlines={"attention": "{count}/{total} offen"})
+    assert content["label"] == "3/7 offen"
+    content = map_widget_content(_openings_hass(), config, headlines={"attention": "{missing} offen"})
+    assert content["label"] == "3 of 7 need attention"
+
+
+async def test_status_headlines_read_the_locale(hass):
+    """The texts come from selector.status_headline in HA's language; other widgets read nothing."""
+    hass.config.language = "de"
+    config = _status_config()
+    assert await async_status_headlines(hass, config) == {
+        "all_ok": "Alle {total} OK",
+        "attention": "{count} von {total} brauchen Aufmerksamkeit",
+    }
+    assert await async_status_headlines(hass, _status_config([])) is None
+    assert await async_status_headlines(hass, make_widget_config()) is None
+
+
+# ----- segments -----
+
+
+@pytest.mark.parametrize("template", [WIDGET_TEMPLATE_PROGRESS, WIDGET_TEMPLATE_GAUGE])
+def test_segments_ride_progress_and_gauge_when_set(template):
+    state = make_mock_state("0.5", entity_id="sensor.users")
+    config = make_widget_config(**{CONF_WIDGET_TEMPLATE: template, CONF_WIDGET_SEGMENTS: 5})
+    content = map_widget_content(_make_hass({"sensor.users": state}), config)
+    assert content["segments"] == 5
+    assert type(content["segments"]) is int
+    assert_valid_widget_content(content, template)
+
+    config[CONF_WIDGET_SEGMENTS] = None
+    assert "segments" not in map_widget_content(_make_hass({"sensor.users": state}), config)
+
+
+@pytest.mark.parametrize("segments", [1, 11, 4.5, "x", True, float("nan")])
+def test_segments_the_server_does_not_take_are_dropped(segments):
+    state = make_mock_state("0.5", entity_id="sensor.users")
+    config = make_widget_config(**{CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_PROGRESS, CONF_WIDGET_SEGMENTS: segments})
+    assert "segments" not in map_widget_content(_make_hass({"sensor.users": state}), config)
+
+
+@pytest.mark.parametrize("template", [WIDGET_TEMPLATE_VALUE, WIDGET_TEMPLATE_STATUS, WIDGET_TEMPLATE_TREND])
+def test_segments_left_over_from_a_template_move_are_not_sent(template):
+    state = make_mock_state("0.5", entity_id="sensor.users")
+    config = make_widget_config(**{CONF_WIDGET_TEMPLATE: template, CONF_WIDGET_SEGMENTS: 5})
+    content = map_widget_content(_make_hass({"sensor.users": state}), config, points=[0.1, 0.5])
+    assert "segments" not in content
+
+
+# ----- stat row progress -----
+
+
+@pytest.mark.parametrize(
+    ("state", "attributes", "expected"),
+    [
+        pytest.param("45", {"unit_of_measurement": "%"}, 0.45, id="percent_unit"),
+        pytest.param("0.3", {}, 0.3, id="fraction"),
+        pytest.param("80", {}, 0.8, id="above_1_reads_as_percent"),
+        pytest.param("150", {"unit_of_measurement": "%"}, 1.0, id="clamped"),
+    ],
+)
+def test_stat_row_progress_from_an_entity(state, attributes, expected):
+    config = make_widget_config(
+        **{
+            CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_STAT_LIST,
+            CONF_STAT_ROWS: [
+                {"label": "Encode", "entity_id": "sensor.step", CONF_PROGRESS_ENTITY: "sensor.encode_progress"}
+            ],
+        }
+    )
+    hass = _make_hass(
+        {
+            "sensor.step": make_mock_state("Pass 2", entity_id="sensor.step"),
+            "sensor.encode_progress": make_mock_state(state, attributes, "sensor.encode_progress"),
+        }
+    )
+    content = map_widget_content(hass, config)
+    assert content["stat_rows"] == [{"label": "Encode", "value": "Pass 2", "progress": pytest.approx(expected)}]
+    assert_valid_widget_content(content, WIDGET_TEMPLATE_STAT_LIST)
+
+
+@pytest.mark.parametrize("progress_state", ["unavailable", "idle", None], ids=["unavailable", "non_numeric", "missing"])
+def test_stat_row_without_a_usable_progress_has_no_bar(progress_state):
+    config = make_widget_config(
+        **{
+            CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_STAT_LIST,
+            CONF_STAT_ROWS: [{"label": "Encode", "entity_id": "sensor.step", CONF_PROGRESS_ENTITY: "sensor.p"}],
+        }
+    )
+    states = {"sensor.step": make_mock_state("Pass 2", entity_id="sensor.step")}
+    if progress_state is not None:
+        states["sensor.p"] = make_mock_state(progress_state, entity_id="sensor.p")
+    content = map_widget_content(_make_hass(states), config)
+    assert content["stat_rows"] == [{"label": "Encode", "value": "Pass 2"}]

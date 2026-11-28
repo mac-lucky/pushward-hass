@@ -49,6 +49,8 @@ from .server_contract import (
 # only form the server accepts.
 THUMBHASH_OK = "3gYKnZp4iHiAeHiHiHiId4B1CPeI"
 IMAGE_OK = "https://example.com/cover.jpg"
+# The status check severities, case-sensitive like the server's enum tag.
+_CHECK_SEVERITIES = ["info", "warning", "critical", "success"]
 
 
 def _iso(**delta) -> str:
@@ -821,6 +823,15 @@ def test_valid_live_progress_payloads_pass() -> None:
             {"stat_rows": [{"label": "Next", "value": "18:00", "timer": {"date": _iso(hours=3)}}]},
             "stat_list",
         ),
+        ({"stat_rows": [{"label": "Encode", "value": "45 %", "progress": 0.45}]}, "stat_list"),
+        (
+            {"severity": "warning", "checks": [{"label": "x" * 32, "severity": s} for s in _CHECK_SEVERITIES * 5]},
+            "status",
+        ),
+        ({"checks": None}, "status"),  # null clears on PATCH
+        ({"value": 0.5, "segments": 2}, "progress"),
+        ({"value": 50.0, "min_value": 0.0, "max_value": 100.0, "segments": 10}, "gauge"),
+        ({"value": 1.0, "segments": None}, "value"),  # null clears on PATCH, the template move included
     ],
     ids=[
         "value",
@@ -841,6 +852,12 @@ def test_valid_live_progress_payloads_pass() -> None:
         "heatmap_one_week",
         "heatmap_22_weeks_today_empty",
         "stat_row_timer",
+        "stat_row_progress",
+        "status_20_checks",
+        "checks_null",
+        "progress_segments",
+        "gauge_segments",
+        "segments_null_off_template",
     ],
 )
 def test_valid_widget_payloads_pass(content, template) -> None:
@@ -848,6 +865,8 @@ def test_valid_widget_payloads_pass(content, template) -> None:
 
 
 # --- widgets: violations are rejected --------------------------------------
+
+_CHECK = {"label": "Front door", "severity": "success"}
 
 # One literal timestamp reused, so the two periods really do collide.
 _SAME_START = _iso(hours=1)
@@ -948,6 +967,29 @@ _WIDGET_INVALID = [
     pytest.param({"cells": [1.0] * 7, "min_value": 5.0, "max_value": 5.0}, "heatmap", id="heatmap_min_eq_max"),
     pytest.param({"cells": [1.0] * 7, "value": float("inf")}, "heatmap", id="heatmap_value_not_finite"),
     pytest.param({"value": 1.0, "cells": [1.0] * 3}, "value", id="cells_checked_off_template"),
+    # --- TASK-91: checks (status) and segments (progress, gauge), stat row progress ---
+    pytest.param({"value": 1.0, "checks": [_CHECK]}, "value", id="checks_off_status"),
+    pytest.param({"checks": []}, "status", id="checks_empty"),
+    pytest.param({"checks": [_CHECK] * 21}, "status", id="checks_too_many"),
+    pytest.param({"checks": [{"severity": "success"}]}, "status", id="check_missing_label"),
+    pytest.param({"checks": [{"label": "  ", "severity": "success"}]}, "status", id="check_blank_label"),
+    pytest.param({"checks": [{"label": "x" * 33, "severity": "success"}]}, "status", id="check_label_too_long"),
+    pytest.param({"checks": [{"label": "Door"}]}, "status", id="check_missing_severity"),
+    pytest.param({"checks": [{"label": "Door", "severity": ""}]}, "status", id="check_empty_severity"),
+    pytest.param({"checks": [{"label": "Door", "severity": "Warning"}]}, "status", id="check_severity_case"),
+    pytest.param({"checks": [{"label": "Door", "severity": "ok"}]}, "status", id="check_severity_unknown"),
+    pytest.param({"checks": [{**_CHECK, "icon": "door"}]}, "status", id="check_unknown_field"),
+    pytest.param({"value": 0.5, "segments": 1}, "progress", id="segments_below_2"),
+    pytest.param({"value": 0.5, "segments": 11}, "progress", id="segments_above_10"),
+    pytest.param({"value": 0.5, "segments": 4.0}, "progress", id="segments_float"),
+    pytest.param({"value": 0.5, "segments": True}, "progress", id="segments_bool"),
+    pytest.param({"segments": 4}, "status", id="segments_off_template"),
+    pytest.param(
+        {"stat_rows": [{"label": "L", "value": "1", "progress": 1.5}]}, "stat_list", id="stat_row_progress_1_5"
+    ),
+    pytest.param(
+        {"stat_rows": [{"label": "L", "value": "1", "progress": float("nan")}]}, "stat_list", id="stat_row_progress_nan"
+    ),
 ]
 
 

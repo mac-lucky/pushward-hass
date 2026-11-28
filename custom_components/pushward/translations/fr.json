@@ -2756,6 +2756,7 @@
             "min_value": "Valeur minimale",
             "max_value": "Valeur maximale",
             "severity": "Gravité",
+            "status_checks": "Contrôles",
             "stat_rows": "Lignes de statistiques",
             "history_period": "Historique de tendance (minutes)",
             "start_date_attribute": "Attribut de date de début",
@@ -2779,7 +2780,8 @@
             "min_value": "Valeur minimale de la plage du gauge.",
             "max_value": "Valeur maximale de la plage du gauge.",
             "severity": "Gravité du statut (info, warning, critical, success).",
-            "stat_rows": "Jusqu'à 6 lignes, chacune liée à une entité distincte : libellé, entité, puis attribut et unité en option. Une chaîne séparée par des virgules reste acceptée. Réglez la Densité des lignes sous Style, ou par widget dans l'app PushWard.",
+            "status_checks": "Jusqu'à 20 lignes, une marque chacune : une entité et un libellé facultatif (sinon le nom de l'entité, 32 caractères max.). Un capteur binaire à on est un avertissement (critique pour les capteurs de problème, sécurité, fumée, gaz, monoxyde de carbone, humidité et sabotage), à off il est OK et indisponible c'est un avertissement ; toute autre entité est une info. Sans libellé ni gravité de votre part, le widget affiche un décompte et le pire contrôle, seul élément que dessinent les apps antérieures à 1.34.0 (Android 1.8.0).",
+            "stat_rows": "Jusqu'à 6 lignes, chacune liée à une entité distincte : libellé, entité, puis attribut et unité en option. Une chaîne séparée par des virgules reste acceptée. Réglez la Densité des lignes sous Style, ou par widget dans l'app PushWard. L'entité de progression d'une ligne (un pourcentage 0-100 ou une fraction 0,0-1,0) dessine une barre dessous.",
             "history_period": "Profondeur d'historique chargée depuis l'enregistreur au démarrage de la courbe. 0 saute le préchargement et le graphique se remplit au fil des changements.",
             "start_date_attribute": "Attribut d'entité portant le début de la fenêtre. Facultatif ; sur progress, la barre avance alors sur l'appareil entre deux envois.",
             "end_date_attribute": "Attribut d'entité portant la fin de la fenêtre. Laissez vide pour utiliser l'état de l'entité, finishes_at d'un minuteur ou end_time d'un calendrier.",
@@ -2807,7 +2809,8 @@
                 "widget_density_small": "Densité des lignes (petit)",
                 "widget_density_medium": "Densité des lignes (moyen)",
                 "widget_density_large": "Densité des lignes (grand)",
-                "widget_density_lock_screen": "Densité des lignes (écran verrouillé)"
+                "widget_density_lock_screen": "Densité des lignes (écran verrouillé)",
+                "widget_segments": "Segments"
               },
               "data_description": {
                 "widget_style": "L'apparence du widget dans toutes les tailles : Standard, Audacieux ou Classique. Laissez Non défini pour utiliser le look choisi dans l'app PushWard. Un style défini ici l'emporte sur le choix fait dans l'app, qui l'affiche alors comme verrouillé.",
@@ -2819,7 +2822,8 @@
                 "widget_density_small": "Densité des lignes du widget de petite taille de l'écran d'accueil. Non défini reprend la Densité des lignes ci-dessus.",
                 "widget_density_medium": "Densité des lignes du widget de taille moyenne de l'écran d'accueil. Non défini reprend la Densité des lignes ci-dessus.",
                 "widget_density_large": "Densité des lignes du widget de grande taille de l'écran d'accueil. Non défini reprend la Densité des lignes ci-dessus.",
-                "widget_density_lock_screen": "Densité des lignes des widgets de l'écran verrouillé de l'iPhone. Non défini reprend la Densité des lignes ci-dessus."
+                "widget_density_lock_screen": "Densité des lignes des widgets de l'écran verrouillé de l'iPhone. Non défini reprend la Densité des lignes ci-dessus.",
+                "widget_segments": "Découpe la barre (progress) ou l'anneau (gauge) en 2 à 10 parts égales. Laissez vide pour l'aspect par défaut. Les apps antérieures à 1.34.0 (Android 1.8.0) l'ignorent."
               }
             },
             "display_options": {
@@ -2918,7 +2922,10 @@
         "flow_nodes_required": "Le modèle flow exige au moins un nœud.",
         "invalid_schedule_thresholds": "Le maximum de la bande basse doit être inférieur au minimum de la bande haute.",
         "heatmap_no_statistics": "Cette entité n'a pas de statistiques d'enregistreur, une carte de chaleur n'a donc rien pour remplir ses jours. Il faut un capteur avec state_class.",
-        "heatmap_aggregate_unsupported": "Les statistiques de cette entité ne contiennent pas cette valeur quotidienne. La variation par jour demande un total (statistique de somme) ; moyenne, maximum et minimum demandent une mesure."
+        "heatmap_aggregate_unsupported": "Les statistiques de cette entité ne contiennent pas cette valeur quotidienne. La variation par jour demande un total (statistique de somme) ; moyenne, maximum et minimum demandent une mesure.",
+        "invalid_status_check": "Chaque ligne de contrôle nécessite une entité. Libellé de 32 caractères max.",
+        "too_many_status_checks": "Un widget de statut accepte 20 contrôles au maximum.",
+        "invalid_segments": "Les segments doivent être un nombre entier de 2 à 10."
       },
       "abort": {
         "already_configured": "Un widget avec ce slug existe déjà.",
@@ -3075,6 +3082,12 @@
         "warning": "Avertissement",
         "critical": "Critique",
         "success": "Succès"
+      }
+    },
+    "status_headline": {
+      "options": {
+        "all_ok": "Les {total} sont OK",
+        "attention": "{count} sur {total} à vérifier"
       }
     },
     "widget_trigger_mode": {

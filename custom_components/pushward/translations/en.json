@@ -2756,6 +2756,7 @@
             "min_value": "Minimum Value",
             "max_value": "Maximum Value",
             "severity": "Severity",
+            "status_checks": "Checks",
             "stat_rows": "Stat Rows",
             "history_period": "Trend History (minutes)",
             "start_date_attribute": "Start Date Attribute",
@@ -2779,7 +2780,8 @@
             "min_value": "Minimum value for the gauge range.",
             "max_value": "Maximum value for the gauge range.",
             "severity": "Status severity (info, warning, critical, success).",
-            "stat_rows": "Up to 6 rows, each binding a separate entity: label, entity, plus optional attribute and unit. A comma-separated string is still accepted. Set Row Density under Style, or per widget in the PushWard app.",
+            "status_checks": "Up to 20 rows, one mark each: an entity and an optional label (the entity's name otherwise, max 32 characters). A binary sensor that is on is a warning (critical for problem, safety, smoke, gas, carbon monoxide, moisture and tamper sensors), off is OK and unavailable a warning; any other entity is info. With no label or severity of your own, the widget shows a count and the worst check, which is all apps before 1.34.0 (Android 1.8.0) draw.",
+            "stat_rows": "Up to 6 rows, each binding a separate entity: label, entity, plus optional attribute and unit. A comma-separated string is still accepted. Set Row Density under Style, or per widget in the PushWard app. A row's progress entity (a 0-100 percent or a 0.0-1.0 fraction) draws a bar under it.",
             "history_period": "How far back to seed the sparkline from the recorder when the widget starts. 0 skips the seed and the chart fills in as the entity changes.",
             "start_date_attribute": "Entity attribute holding the start of the window. Optional; on progress it makes the bar advance on device between pushes.",
             "end_date_attribute": "Entity attribute holding the end of the window. Leave empty to use the entity's own state, a timer's finishes_at, or a calendar's end_time.",
@@ -2807,7 +2809,8 @@
                 "widget_density_small": "Small Row Density",
                 "widget_density_medium": "Medium Row Density",
                 "widget_density_large": "Large Row Density",
-                "widget_density_lock_screen": "Lock Screen Row Density"
+                "widget_density_lock_screen": "Lock Screen Row Density",
+                "widget_segments": "Segments"
               },
               "data_description": {
                 "widget_style": "How the widget looks on every size: Standard, Bold or Classic. Leave it on Not set to use the look picked in the PushWard app. A style set here overrides the in-app pick, which the app then shows as locked.",
@@ -2819,7 +2822,8 @@
                 "widget_density_small": "Row Density of the small Home Screen widget. Not set uses Row Density above.",
                 "widget_density_medium": "Row Density of the medium Home Screen widget. Not set uses Row Density above.",
                 "widget_density_large": "Row Density of the large Home Screen widget. Not set uses Row Density above.",
-                "widget_density_lock_screen": "Row Density of the Lock Screen widgets on iPhone. Not set uses Row Density above."
+                "widget_density_lock_screen": "Row Density of the Lock Screen widgets on iPhone. Not set uses Row Density above.",
+                "widget_segments": "Cuts the bar (progress) or the ring (gauge) into 2 to 10 equal parts. Leave empty for the default look. Apps before 1.34.0 (Android 1.8.0) ignore it."
               }
             },
             "display_options": {
@@ -2918,7 +2922,10 @@
         "flow_nodes_required": "At least one node is required for the flow template.",
         "invalid_schedule_thresholds": "Low band maximum must be below high band minimum.",
         "heatmap_no_statistics": "This entity has no recorder statistics, so a heatmap has nothing to fill its days from. Pick a sensor with a state class.",
-        "heatmap_aggregate_unsupported": "This entity's statistics do not carry that daily value. Change per day needs a total (a sum statistic); average, maximum and minimum need a measurement."
+        "heatmap_aggregate_unsupported": "This entity's statistics do not carry that daily value. Change per day needs a total (a sum statistic); average, maximum and minimum need a measurement.",
+        "invalid_status_check": "Each check row needs an entity. Label max 32 characters.",
+        "too_many_status_checks": "A status widget supports at most 20 checks.",
+        "invalid_segments": "Segments must be a whole number from 2 to 10."
       },
       "abort": {
         "already_configured": "A widget with this slug already exists.",
@@ -3075,6 +3082,12 @@
         "warning": "Warning",
         "critical": "Critical",
         "success": "Success"
+      }
+    },
+    "status_headline": {
+      "options": {
+        "all_ok": "All {total} OK",
+        "attention": "{count} of {total} need attention"
       }
     },
     "widget_trigger_mode": {

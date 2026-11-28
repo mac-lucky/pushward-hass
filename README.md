@@ -438,7 +438,7 @@ A two-step flow mirroring entities. **Step 1** picks the entity, a widget templa
 | `value` | A single numeric value |
 | `progress` | A value rendered as a progress bar, or a start/end window that advances on its own |
 | `gauge` | A value within a min/max range |
-| `status` | A label/icon status (optionally severity-colored) |
+| `status` | A label/icon status (optionally severity-colored), optionally with one mark per entity from a list |
 | `stat_list` | Up to 6 rows, each bound to a **separate** entity |
 | `trend` | A sparkline of the last 2-48 samples plus the current value |
 | `countdown` | Counts down to a date, then shows your expired text |
@@ -470,7 +470,8 @@ if the account is shared with a device you have not opened in a while.
 | Unit | Display unit (value/progress/gauge/heatmap; heatmap defaults to the entity's unit) |
 | Min / Max Value | Gauge range bounds (default: 0-100); optional on trend and heatmap |
 | Severity | "", info, warning, critical, success (status template) |
-| Stat Rows | Rows binding a separate entity to a stat (label, entity, attribute, unit, timer), max 6 (stat_list) |
+| Checks | Entities shown as one mark each, with an optional label, max 20 (status). See [Status checks](#status-checks) |
+| Stat Rows | Rows binding a separate entity to a stat (label, entity, attribute, unit, timer, progress entity), max 6 (stat_list) |
 | Trend History | Minutes of recorder history to seed the sparkline on start; 0 skips the seed (trend) |
 | Start / End Date Attribute | Attributes holding the window ends (countdown, progress) |
 | Expired Text | Shown once the end date passes, max 64 chars (countdown) |
@@ -480,7 +481,7 @@ if the account is shared with a device you have not opened in a while.
 | Flow Nodes | Rows binding a separate entity to a slot, max 3 inputs (flow) |
 | Weeks | How many weeks of days the grid holds, 1-22, default 22 (heatmap) |
 | Daily Value | Which daily statistic fills a cell: change, mean, max or min (heatmap) |
-| Style | Not set (default), Standard, Bold or Classic, for every size and per size; plus Row Density on stat_list. See [Style](#style) |
+| Style | Not set (default), Standard, Bold or Classic, for every size and per size; plus Row Density on stat_list and Segments on progress and gauge. See [Style](#style) |
 | Label / Label Attribute | Static label or an entity attribute |
 | Subtitle Attribute | Subtitle text from an attribute |
 | Timer Entity / Attribute / Style | Render the subtitle as a live countdown or count-up |
@@ -508,6 +509,43 @@ app applies (Standard and Auto if nothing is). Anything set here overrides the i
 and the app shows it as locked. Setting a field back to Not set clears it on the server at the next push.
 Moving a widget off `stat_list` drops its Row Density. Home Assistant sends the whole widget again on every start
 and reload, so a style or density another client set on the same widget is replaced by what is set here.
+
+On `progress` and `gauge` the section also has **Segments**: 2 to 10 cuts the bar, or the gauge ring, into that
+many equal parts. Empty is the default look (a gauge's four quarters). It is only sent while set, and moving the
+widget to another template drops it. The apps draw it from 1.34.0 (Android 1.8.0); older builds ignore it and keep
+drawing the plain bar or ring.
+
+#### Status checks
+
+A `status` widget can carry a row of marks, one per entity: give it **Checks**, up to 20 rows of an entity and an
+optional label (blank uses the entity's friendly name, cut to 32 characters). The mark's severity comes from the
+entity's state: a binary sensor that is `on` is a warning, or critical for the `problem`, `safety`, `smoke`, `gas`,
+`carbon_monoxide`, `moisture` and `tamper` device classes; `off` is success. An entity that is unavailable, unknown
+or gone is a warning, so a door sensor with a flat battery doesn't read as closed. Any other domain is info.
+
+The rows keep their order, and a change of any one entity sends the whole list again. Leave Label and Severity
+empty and the widget fills them from the checks: the worst check's severity and a count such as
+"2 of 7 need attention" (or "All 7 OK"), in Home Assistant's language. Set either one and yours is sent instead.
+The form for seven door and window contacts:
+
+```yaml
+Entity:    binary_sensor.front_door
+Template:  status
+Checks:
+  - entity: binary_sensor.front_door
+  - entity: binary_sensor.back_door
+  - entity: binary_sensor.garage_door
+    label: Garage
+  - entity: binary_sensor.kitchen_window
+  - entity: binary_sensor.living_room_window
+  - entity: binary_sensor.bedroom_window
+  - entity: binary_sensor.bathroom_window
+Stale After: 3600
+```
+
+The marks need PushWard 1.34.0 on iPhone, iPad, watch and Mac, or 1.8.0 on Android. Older builds keep drawing
+the plain status widget, which is why the label and severity are still sent. Set **Stale After** too: a widget
+whose sensors stop reporting then greys out instead of showing their last state.
 
 #### Battery rings
 
@@ -602,6 +640,11 @@ that re-stamps `updated_at` without pushing to the device.
 **Each heartbeat still spends one widget update from your quota**, so keep the value at 3600 or above unless
 you genuinely need a tighter freshness window - 3600 costs about 1,440 widget updates a month per widget.
 Leave the field blank and the widget is never marked stale and no heartbeat runs.
+
+A stat row's **Progress entity** draws a bar under that row: its state is read as a 0-100 percent when the entity's
+unit is `%` or the number is above 1, and as a 0.0-1.0 fraction otherwise. A row whose progress entity is
+unavailable or not a number shows no bar. The bar needs PushWard 1.33.0 (Android 1.7.0); older builds show the row
+without it.
 
 How many `stat_list` rows are visible depends on the widget size. By default a medium or large Home Screen widget shows all 6 rows; the small widget shows 4 and the Lock Screen rectangular shows 3, packing in up to 6 when every value is very short (for example a single status glyph). You can change Row Density per widget in the PushWard app, or here under [Style](#style): Compact packs two columns to show up to 6 rows on any size (labels may truncate on the small placements), and Comfortable keeps a single column with larger rows. To see all 6 rows with full labels, use a medium or large widget, or set Compact.
 

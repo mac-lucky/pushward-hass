@@ -114,6 +114,7 @@ from custom_components.pushward.const import (
     TIMER_STYLES,
     TOTAL_STEPS_MAX,
     WARNING_THRESHOLD_MAX,
+    WIDGET_CHECK_LABEL_MAX,
     WIDGET_DATE_FLOOR_TS,
     WIDGET_DATE_HORIZON_DAYS,
     WIDGET_DEVICE_SORT_DIRECTIONS,
@@ -121,6 +122,7 @@ from custom_components.pushward.const import (
     WIDGET_EXPIRED_TEXT_MAX,
     WIDGET_LABEL_MAX,
     WIDGET_MAX_BATTERY_DEVICES,
+    WIDGET_MAX_CHECKS,
     WIDGET_MAX_DEVICE_SORT_KEYS,
     WIDGET_MAX_FLOW_INPUTS,
     WIDGET_MAX_HEATMAP_CELLS,
@@ -131,6 +133,8 @@ from custom_components.pushward.const import (
     WIDGET_MIN_TREND_POINTS,
     WIDGET_NODE_ICON_MAX,
     WIDGET_NODE_NAME_MAX,
+    WIDGET_SEGMENTS_MAX,
+    WIDGET_SEGMENTS_MIN,
     WIDGET_SEVERITIES,
     WIDGET_STAT_LABEL_MAX,
     WIDGET_STAT_UNIT_MAX,
@@ -1262,6 +1266,44 @@ def _check_widget_looks(content: dict, template: str, where: str) -> None:
                 _fail(where, f'density_by_size is only available for template "stat_list", not "{template}"')
 
 
+def _check_widget_template_keys(content: dict, template: str, where: str) -> None:
+    """checks (status) and segments (progress, gauge): refused on any other template.
+
+    null clears either on PATCH. The server stores an empty checks array as absent,
+    but this integration omits the key instead, so an empty list fails here.
+    """
+    checks = content.get("checks")
+    if checks is not None:
+        if template != "status":
+            _fail(where, f'checks is only available for template "status", not "{template}"')
+        if not isinstance(checks, list):
+            _fail(where, f"checks must be a list, got {type(checks).__name__}")
+        if not 1 <= len(checks) <= WIDGET_MAX_CHECKS:
+            _fail(where, f"checks must have 1 to {WIDGET_MAX_CHECKS} entries, got {len(checks)}")
+        for i, check in enumerate(checks):
+            if not isinstance(check, dict):
+                _fail(where, f"checks[{i}] must be an object, got {type(check).__name__}")
+            unknown = set(check) - {"label", "severity"}
+            if unknown:
+                _fail(where, f"checks[{i}] has unknown fields {sorted(unknown)}")
+            label = check.get("label")
+            if not isinstance(label, str) or not label.strip():
+                _fail(where, f"checks[{i}].label must not be empty")
+            _check_len(label, WIDGET_CHECK_LABEL_MAX, f"checks[{i}].label", where)
+            # Case-sensitive and required: the "" (none) of the widget severity does not count.
+            if check.get("severity") not in [s for s in WIDGET_SEVERITIES if s]:
+                _fail(where, f"checks[{i}].severity must be one of info, warning, critical, success")
+
+    segments = content.get("segments")
+    if segments is not None:
+        if isinstance(segments, bool) or not isinstance(segments, int):
+            _fail(where, f"segments must be an integer, got {segments!r}")
+        if not WIDGET_SEGMENTS_MIN <= segments <= WIDGET_SEGMENTS_MAX:
+            _fail(where, f"segments must be between {WIDGET_SEGMENTS_MIN} and {WIDGET_SEGMENTS_MAX}, got {segments}")
+        if template not in ("progress", "gauge"):
+            _fail(where, f'segments is only available for templates "progress" and "gauge", not "{template}"')
+
+
 def assert_valid_widget_content(content: dict, template: str | None = None, *, where: str = "widget") -> None:
     """Assert ``content`` satisfies the public widget content contract.
 
@@ -1295,6 +1337,7 @@ def assert_valid_widget_content(content: dict, template: str | None = None, *, w
     _check_widget_looks(content, template, where)
 
     _assert_widget_collections(content, where)
+    _check_widget_template_keys(content, template, where)
 
     if template == "progress":
         value = content.get("value")
@@ -1370,6 +1413,9 @@ def assert_valid_widget_content(content: dict, template: str | None = None, *, w
             _check_len(row.get("value"), WIDGET_STAT_VALUE_MAX, f"stat_rows[{i}].value", where)
             _check_len(row.get("unit"), WIDGET_STAT_UNIT_MAX, f"stat_rows[{i}].unit", where)
             _check_timer(row.get("timer"), f"stat_rows[{i}].timer", where)
+            progress = row.get("progress")
+            if progress is not None and not (_is_finite_number(progress) and 0 <= float(progress) <= 1):
+                _fail(where, f"stat_rows[{i}].progress must be a finite number from 0 to 1, got {progress!r}")
 
 
 def assert_valid_sound(sound: object, *, where: str = "sound") -> None:

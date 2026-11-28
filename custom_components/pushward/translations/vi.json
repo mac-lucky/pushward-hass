@@ -2756,6 +2756,7 @@
             "min_value": "Giá trị tối thiểu",
             "max_value": "Giá trị tối đa",
             "severity": "Mức độ nghiêm trọng",
+            "status_checks": "Mục kiểm tra",
             "stat_rows": "Hàng thống kê",
             "history_period": "Lịch sử xu hướng (phút)",
             "start_date_attribute": "Thuộc tính ngày bắt đầu",
@@ -2779,7 +2780,8 @@
             "min_value": "Giá trị tối thiểu cho khoảng đồng hồ đo.",
             "max_value": "Giá trị tối đa cho khoảng đồng hồ đo.",
             "severity": "Mức độ nghiêm trọng của trạng thái (info, warning, critical, success).",
-            "stat_rows": "Tối đa 6 hàng, mỗi hàng liên kết một thực thể riêng: nhãn, thực thể và tùy chọn thuộc tính và đơn vị. Vẫn chấp nhận chuỗi phân tách bằng dấu phẩy. Điều chỉnh Mật độ hàng trong mục Kiểu, hoặc cho từng widget trong ứng dụng PushWard.",
+            "status_checks": "Tối đa 20 hàng, mỗi hàng một dấu: một thực thể và một nhãn tùy chọn (nếu không thì tên thực thể, tối đa 32 ký tự). Cảm biến nhị phân ở on là cảnh báo (nghiêm trọng với cảm biến sự cố, an toàn, khói, khí gas, carbon monoxide, độ ẩm và can thiệp), off là ổn, không khả dụng là cảnh báo; mọi thực thể khác là thông tin. Khi không có nhãn hay mức độ nghiêm trọng riêng, widget hiển thị số lượng và mục kiểm tra tệ nhất, đó là tất cả những gì ứng dụng trước 1.34.0 (Android 1.8.0) vẽ.",
+            "stat_rows": "Tối đa 6 hàng, mỗi hàng liên kết một thực thể riêng: nhãn, thực thể và tùy chọn thuộc tính và đơn vị. Vẫn chấp nhận chuỗi phân tách bằng dấu phẩy. Điều chỉnh Mật độ hàng trong mục Kiểu, hoặc cho từng widget trong ứng dụng PushWard. Thực thể tiến độ của một hàng (phần trăm 0-100 hoặc phân số 0,0-1,0) vẽ một thanh bên dưới hàng đó.",
             "history_period": "Nạp bao nhiêu lịch sử từ recorder khi biểu đồ nhỏ khởi động. 0 bỏ qua việc nạp và biểu đồ tự đầy dần khi thực thể thay đổi.",
             "start_date_attribute": "Thuộc tính thực thể chứa điểm bắt đầu của khoảng. Tùy chọn; với progress nó giúp thanh tiến trình tự chạy trên thiết bị giữa các lần gửi.",
             "end_date_attribute": "Thuộc tính thực thể chứa điểm kết thúc của khoảng. Để trống để dùng trạng thái của thực thể, finishes_at của timer hoặc end_time của lịch.",
@@ -2807,7 +2809,8 @@
                 "widget_density_small": "Mật độ hàng cỡ nhỏ",
                 "widget_density_medium": "Mật độ hàng cỡ vừa",
                 "widget_density_large": "Mật độ hàng cỡ lớn",
-                "widget_density_lock_screen": "Mật độ hàng Màn hình khóa"
+                "widget_density_lock_screen": "Mật độ hàng Màn hình khóa",
+                "widget_segments": "Phân đoạn"
               },
               "data_description": {
                 "widget_style": "Giao diện của widget ở mọi kích cỡ: Tiêu chuẩn, Nổi bật hoặc Cổ điển. Để Chưa đặt để dùng giao diện đã chọn trong ứng dụng PushWard. Kiểu đặt ở đây được ưu tiên hơn lựa chọn trong ứng dụng, và ứng dụng sẽ hiển thị nó là đã khóa.",
@@ -2819,7 +2822,8 @@
                 "widget_density_small": "Mật độ hàng của widget cỡ nhỏ trên Màn hình chính. Chưa đặt sẽ dùng Mật độ hàng ở trên.",
                 "widget_density_medium": "Mật độ hàng của widget cỡ vừa trên Màn hình chính. Chưa đặt sẽ dùng Mật độ hàng ở trên.",
                 "widget_density_large": "Mật độ hàng của widget cỡ lớn trên Màn hình chính. Chưa đặt sẽ dùng Mật độ hàng ở trên.",
-                "widget_density_lock_screen": "Mật độ hàng của các widget trên Màn hình khóa của iPhone. Chưa đặt sẽ dùng Mật độ hàng ở trên."
+                "widget_density_lock_screen": "Mật độ hàng của các widget trên Màn hình khóa của iPhone. Chưa đặt sẽ dùng Mật độ hàng ở trên.",
+                "widget_segments": "Chia thanh (progress) hoặc vòng (gauge) thành 2 đến 10 phần bằng nhau. Để trống cho giao diện mặc định. Ứng dụng trước 1.34.0 (Android 1.8.0) bỏ qua tùy chọn này."
               }
             },
             "display_options": {
@@ -2918,7 +2922,10 @@
         "flow_nodes_required": "Mẫu flow cần ít nhất một nút.",
         "invalid_schedule_thresholds": "Ngưỡng trên của dải thấp phải nhỏ hơn ngưỡng dưới của dải cao.",
         "heatmap_no_statistics": "Thực thể này không có thống kê recorder, nên bản đồ nhiệt không có gì để điền các ngày. Hãy dùng cảm biến có state_class.",
-        "heatmap_aggregate_unsupported": "Thống kê của thực thể này không có giá trị theo ngày đó. Thay đổi mỗi ngày cần một tổng (thống kê tổng); trung bình, tối đa và tối thiểu cần một phép đo."
+        "heatmap_aggregate_unsupported": "Thống kê của thực thể này không có giá trị theo ngày đó. Thay đổi mỗi ngày cần một tổng (thống kê tổng); trung bình, tối đa và tối thiểu cần một phép đo.",
+        "invalid_status_check": "Mỗi hàng kiểm tra cần một thực thể. Nhãn tối đa 32 ký tự.",
+        "too_many_status_checks": "Widget trạng thái hỗ trợ tối đa 20 mục kiểm tra.",
+        "invalid_segments": "Số phân đoạn phải là số nguyên từ 2 đến 10."
       },
       "abort": {
         "already_configured": "Đã tồn tại một widget với slug này.",
@@ -3075,6 +3082,12 @@
         "warning": "Cảnh báo",
         "critical": "Nghiêm trọng",
         "success": "Thành công"
+      }
+    },
+    "status_headline": {
+      "options": {
+        "all_ok": "Cả {total} đều ổn",
+        "attention": "{count}/{total} cần chú ý"
       }
     },
     "widget_trigger_mode": {

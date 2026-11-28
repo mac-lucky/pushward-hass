@@ -2756,6 +2756,7 @@
             "min_value": "Minimalwert",
             "max_value": "Maximalwert",
             "severity": "Schweregrad",
+            "status_checks": "Prüfungen",
             "stat_rows": "Statistikzeilen",
             "history_period": "Trendverlauf (Minuten)",
             "start_date_attribute": "Attribut für Startdatum",
@@ -2779,7 +2780,8 @@
             "min_value": "Minimalwert für den Gauge-Bereich.",
             "max_value": "Maximalwert für den Gauge-Bereich.",
             "severity": "Schweregrad des Status (info, warning, critical, success).",
-            "stat_rows": "Bis zu 6 Zeilen, jede bindet eine eigene Entität: Bezeichnung, Entität sowie optional Attribut und Einheit. Eine kommagetrennte Zeichenfolge wird weiterhin akzeptiert. Die Zeilendichte lässt sich unter Stil einstellen oder je Widget in der PushWard-App.",
+            "status_checks": "Bis zu 20 Zeilen, je eine Markierung: eine Entität und eine optionale Bezeichnung (sonst der Name der Entität, max. 32 Zeichen). Ein binärer Sensor im Zustand on ist eine Warnung (kritisch bei Problem-, Sicherheits-, Rauch-, Gas-, Kohlenmonoxid-, Feuchtigkeits- und Manipulationssensoren), off ist OK und nicht verfügbar eine Warnung; jede andere Entität ist Info. Ohne eigene Bezeichnung oder eigenen Schweregrad zeigt das Widget eine Anzahl und die schlechteste Prüfung, und mehr zeichnen Apps vor 1.34.0 (Android 1.8.0) nicht.",
+            "stat_rows": "Bis zu 6 Zeilen, jede bindet eine eigene Entität: Bezeichnung, Entität sowie optional Attribut und Einheit. Eine kommagetrennte Zeichenfolge wird weiterhin akzeptiert. Die Zeilendichte lässt sich unter Stil einstellen oder je Widget in der PushWard-App. Eine Fortschritts-Entität der Zeile (0-100 Prozent oder ein Anteil von 0,0-1,0) zeichnet einen Balken darunter.",
             "history_period": "Wie weit zurück die Sparkline beim Start aus dem Recorder befüllt wird. 0 überspringt das Vorbefüllen, das Diagramm füllt sich dann mit jeder Änderung.",
             "start_date_attribute": "Entitätsattribut mit dem Anfang des Zeitfensters. Optional; bei progress läuft der Balken damit auf dem Gerät weiter, ohne neue Pushes.",
             "end_date_attribute": "Entitätsattribut mit dem Ende des Zeitfensters. Leer lassen, um den Zustand der Entität, finishes_at eines Timers oder end_time eines Kalenders zu verwenden.",
@@ -2807,7 +2809,8 @@
                 "widget_density_small": "Zeilendichte (klein)",
                 "widget_density_medium": "Zeilendichte (mittel)",
                 "widget_density_large": "Zeilendichte (groß)",
-                "widget_density_lock_screen": "Zeilendichte (Sperrbildschirm)"
+                "widget_density_lock_screen": "Zeilendichte (Sperrbildschirm)",
+                "widget_segments": "Segmente"
               },
               "data_description": {
                 "widget_style": "So sieht das Widget in jeder Größe aus: Standard, Kräftig oder Klassisch. „Nicht festgelegt“ beibehalten, um den in der PushWard-App gewählten Look zu verwenden. Ein hier festgelegter Stil hat Vorrang vor der Wahl in der App, die ihn dann als gesperrt anzeigt.",
@@ -2819,7 +2822,8 @@
                 "widget_density_small": "Zeilendichte des kleinen Widgets auf dem Home-Bildschirm. „Nicht festgelegt“ nutzt die Zeilendichte oben.",
                 "widget_density_medium": "Zeilendichte des mittleren Widgets auf dem Home-Bildschirm. „Nicht festgelegt“ nutzt die Zeilendichte oben.",
                 "widget_density_large": "Zeilendichte des großen Widgets auf dem Home-Bildschirm. „Nicht festgelegt“ nutzt die Zeilendichte oben.",
-                "widget_density_lock_screen": "Zeilendichte der Widgets auf dem Sperrbildschirm des iPhone. „Nicht festgelegt“ nutzt die Zeilendichte oben."
+                "widget_density_lock_screen": "Zeilendichte der Widgets auf dem Sperrbildschirm des iPhone. „Nicht festgelegt“ nutzt die Zeilendichte oben.",
+                "widget_segments": "Teilt den Balken (progress) oder den Ring (gauge) in 2 bis 10 gleiche Teile. Leer lassen für das Standardaussehen. Apps vor 1.34.0 (Android 1.8.0) ignorieren es."
               }
             },
             "display_options": {
@@ -2918,7 +2922,10 @@
         "flow_nodes_required": "Für die Vorlage flow ist mindestens ein Knoten erforderlich.",
         "invalid_schedule_thresholds": "Das Maximum des niedrigen Bands muss unter dem Minimum des hohen Bands liegen.",
         "heatmap_no_statistics": "Diese Entität hat keine Recorder-Statistiken, eine Heatmap hat also nichts, womit sie ihre Tage füllen kann. Geeignet ist ein Sensor mit state_class.",
-        "heatmap_aggregate_unsupported": "Die Statistiken dieser Entität enthalten diesen Tageswert nicht. Änderung pro Tag braucht einen Zähler (Summenstatistik); Durchschnitt, Maximum und Minimum brauchen einen Messwert."
+        "heatmap_aggregate_unsupported": "Die Statistiken dieser Entität enthalten diesen Tageswert nicht. Änderung pro Tag braucht einen Zähler (Summenstatistik); Durchschnitt, Maximum und Minimum brauchen einen Messwert.",
+        "invalid_status_check": "Jede Prüfzeile braucht eine Entität. Bezeichnung max. 32 Zeichen.",
+        "too_many_status_checks": "Ein Status-Widget unterstützt höchstens 20 Prüfungen.",
+        "invalid_segments": "Segmente müssen eine ganze Zahl von 2 bis 10 sein."
       },
       "abort": {
         "already_configured": "Ein Widget mit diesem Slug existiert bereits.",
@@ -3075,6 +3082,12 @@
         "warning": "Warnung",
         "critical": "Kritisch",
         "success": "Erfolg"
+      }
+    },
+    "status_headline": {
+      "options": {
+        "all_ok": "Alle {total} OK",
+        "attention": "{count} von {total} brauchen Aufmerksamkeit"
       }
     },
     "widget_trigger_mode": {

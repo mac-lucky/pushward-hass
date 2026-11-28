@@ -2756,6 +2756,7 @@
             "min_value": "Minimum Değer",
             "max_value": "Maksimum Değer",
             "severity": "Önem Derecesi",
+            "status_checks": "Denetimler",
             "stat_rows": "İstatistik Satırları",
             "history_period": "Trend geçmişi (dakika)",
             "start_date_attribute": "Başlangıç tarihi özniteliği",
@@ -2779,7 +2780,8 @@
             "min_value": "Gösterge aralığı için minimum değer.",
             "max_value": "Gösterge aralığı için maksimum değer.",
             "severity": "Durum önem derecesi (info, warning, critical, success).",
-            "stat_rows": "En fazla 6 satır; her biri ayrı bir varlığa bağlanır: etiket, varlık ve isteğe bağlı olarak öznitelik ve birim. Virgülle ayrılmış metin de kabul edilir. Satır yoğunluğunu Stil altında ya da her widget için PushWard uygulamasından ayarlayın.",
+            "status_checks": "En fazla 20 satır, her biri bir işaret: bir varlık ve isteğe bağlı bir etiket (yoksa varlığın adı, en fazla 32 karakter). on durumundaki ikili sensör bir uyarıdır (problem, güvenlik, duman, gaz, karbon monoksit, nem ve kurcalama sensörleri için kritik), off ise sorunsuz, kullanılamıyor ise uyarıdır; diğer her varlık bilgidir. Kendi etiketiniz veya önem dereceniz yoksa widget bir sayı ve en kötü denetimi gösterir; 1.34.0 (Android 1.8.0) öncesi uygulamalar yalnızca bunu çizer.",
+            "stat_rows": "En fazla 6 satır; her biri ayrı bir varlığa bağlanır: etiket, varlık ve isteğe bağlı olarak öznitelik ve birim. Virgülle ayrılmış metin de kabul edilir. Satır yoğunluğunu Stil altında ya da her widget için PushWard uygulamasından ayarlayın. Bir satırın ilerleme varlığı (0-100 yüzde veya 0,0-1,0 kesir) altına bir çubuk çizer.",
             "history_period": "Widget başlarken mini grafiğin kayıt cihazından ne kadar geriye doldurulacağı. 0 doldurmayı atlar ve grafik varlık değiştikçe dolar.",
             "start_date_attribute": "Pencerenin başlangıcını taşıyan varlık özniteliği. İsteğe bağlı; progress şablonunda çubuğun gönderiler arasında cihazda ilerlemesini sağlar.",
             "end_date_attribute": "Pencerenin bitişini taşıyan varlık özniteliği. Varlığın kendi durumunu, bir zamanlayıcının finishes_at değerini veya bir takvimin end_time değerini kullanmak için boş bırakın.",
@@ -2807,7 +2809,8 @@
                 "widget_density_small": "Satır yoğunluğu (küçük)",
                 "widget_density_medium": "Satır yoğunluğu (orta)",
                 "widget_density_large": "Satır yoğunluğu (büyük)",
-                "widget_density_lock_screen": "Satır yoğunluğu (Kilit Ekranı)"
+                "widget_density_lock_screen": "Satır yoğunluğu (Kilit Ekranı)",
+                "widget_segments": "Bölümler"
               },
               "data_description": {
                 "widget_style": "Widget'ın her boyuttaki görünümü: Standart, Cesur veya Klasik. PushWard uygulamasında seçilen görünümü kullanmak için Ayarlanmadı olarak bırakın. Burada ayarlanan stil uygulamadaki seçimin önüne geçer ve uygulama onu kilitli olarak gösterir.",
@@ -2819,7 +2822,8 @@
                 "widget_density_small": "Ana ekrandaki küçük widget'ın satır yoğunluğu. Ayarlanmadı seçilirse yukarıdaki Satır yoğunluğu kullanılır.",
                 "widget_density_medium": "Ana ekrandaki orta widget'ın satır yoğunluğu. Ayarlanmadı seçilirse yukarıdaki Satır yoğunluğu kullanılır.",
                 "widget_density_large": "Ana ekrandaki büyük widget'ın satır yoğunluğu. Ayarlanmadı seçilirse yukarıdaki Satır yoğunluğu kullanılır.",
-                "widget_density_lock_screen": "iPhone'daki Kilit Ekranı widget'larının satır yoğunluğu. Ayarlanmadı seçilirse yukarıdaki Satır yoğunluğu kullanılır."
+                "widget_density_lock_screen": "iPhone'daki Kilit Ekranı widget'larının satır yoğunluğu. Ayarlanmadı seçilirse yukarıdaki Satır yoğunluğu kullanılır.",
+                "widget_segments": "Çubuğu (progress) veya halkayı (gauge) 2 ile 10 eşit parçaya böler. Varsayılan görünüm için boş bırakın. 1.34.0 (Android 1.8.0) öncesi uygulamalar bunu yok sayar."
               }
             },
             "display_options": {
@@ -2918,7 +2922,10 @@
         "flow_nodes_required": "flow şablonu için en az bir düğüm gerekir.",
         "invalid_schedule_thresholds": "Düşük bandın üst sınırı, yüksek bandın alt sınırından küçük olmalıdır.",
         "heatmap_no_statistics": "Bu varlığın kayıt cihazı istatistiği yok, bu yüzden ısı haritasının günlerini dolduracak bir şeyi yok. state_class'lı bir sensör uygun olur.",
-        "heatmap_aggregate_unsupported": "Bu varlığın istatistikleri bu günlük değeri içermiyor. Günlük değişim bir toplam (toplam istatistiği) gerektirir; ortalama, en yüksek ve en düşük bir ölçüm gerektirir."
+        "heatmap_aggregate_unsupported": "Bu varlığın istatistikleri bu günlük değeri içermiyor. Günlük değişim bir toplam (toplam istatistiği) gerektirir; ortalama, en yüksek ve en düşük bir ölçüm gerektirir.",
+        "invalid_status_check": "Her denetim satırının bir varlığa ihtiyacı var. Etiket en fazla 32 karakter.",
+        "too_many_status_checks": "Bir durum widget'ı en fazla 20 denetim destekler.",
+        "invalid_segments": "Bölüm sayısı 2 ile 10 arasında bir tam sayı olmalıdır."
       },
       "abort": {
         "already_configured": "Bu slug'a sahip bir widget zaten var.",
@@ -3075,6 +3082,12 @@
         "warning": "Uyarı",
         "critical": "Kritik",
         "success": "Başarılı"
+      }
+    },
+    "status_headline": {
+      "options": {
+        "all_ok": "{total} denetimin tümü sorunsuz",
+        "attention": "{total} denetimden {count} tanesi dikkat istiyor"
       }
     },
     "widget_trigger_mode": {

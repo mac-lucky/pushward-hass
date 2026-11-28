@@ -65,7 +65,7 @@ from .content_mapper import lookup_registry_icon, map_content, with_cleared_keys
 from .e2e import E2EError, seal
 from .recorder_history import async_daily_values
 from .widget_manager import TrackedWidget, _entity_ids_for_widget, heatmap_read
-from .widget_mapper import map_widget_content, widget_name_from_config
+from .widget_mapper import async_status_headlines, map_widget_content, widget_name_from_config
 
 PREVIEW_ACTIVITY_SLUG = "ha-preview"
 PREVIEW_WIDGET_SLUG = "ha-preview-widget"
@@ -259,6 +259,7 @@ async def _widget_preview(hass: HomeAssistant, data: dict, cfg: dict, saved: boo
         registry_icon=widget_manager._lookup_registry_icon(cfg),
         points=widget_manager._sample_points(scratch),
         cells=cells,
+        headlines=await async_status_headlines(hass, cfg),
     )
     if content is None:
         return None

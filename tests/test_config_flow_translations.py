@@ -367,9 +367,9 @@ _WIDGET_SINGLE = _WIDGET_COMMON | {
 WIDGET_FROZEN_FIELDS: dict[str, set[str]] = {
     "value": _WIDGET_SINGLE | {"value_attribute", "unit"},
     "progress": _WIDGET_SINGLE
-    | {"value_attribute", "unit", "value_scale", "start_date_attribute", "end_date_attribute"},
-    "gauge": _WIDGET_SINGLE | {"value_attribute", "unit", "min_value", "max_value"},
-    "status": _WIDGET_SINGLE | {"severity"},
+    | {"value_attribute", "unit", "value_scale", "start_date_attribute", "end_date_attribute", "widget_segments"},
+    "gauge": _WIDGET_SINGLE | {"value_attribute", "unit", "min_value", "max_value", "widget_segments"},
+    "status": _WIDGET_SINGLE | {"severity", "status_checks"},
     "stat_list": _WIDGET_COMMON
     | {
         "stat_rows",

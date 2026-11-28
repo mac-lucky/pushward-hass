@@ -2756,6 +2756,7 @@
             "min_value": "Wartość minimalna",
             "max_value": "Wartość maksymalna",
             "severity": "Poziom istotności",
+            "status_checks": "Kontrole",
             "stat_rows": "Wiersze statystyk",
             "history_period": "Historia trendu (minuty)",
             "start_date_attribute": "Atrybut daty początkowej",
@@ -2779,7 +2780,8 @@
             "min_value": "Wartość minimalna zakresu wskaźnika.",
             "max_value": "Wartość maksymalna zakresu wskaźnika.",
             "severity": "Istotność statusu (info, warning, critical, success).",
-            "stat_rows": "Do 6 wierszy, każdy powiązany z osobną encją: etykieta, encja oraz opcjonalnie atrybut i jednostka. Nadal akceptowany jest ciąg rozdzielony przecinkami. Gęstość wierszy ustawisz w sekcji Styl albo dla każdego widżetu w aplikacji PushWard.",
+            "status_checks": "Do 20 wierszy, każdy jako jeden znacznik: encja i opcjonalna etykieta (w przeciwnym razie nazwa encji, maks. 32 znaki). Czujnik binarny w stanie on to ostrzeżenie (krytyczne dla czujników problemu, bezpieczeństwa, dymu, gazu, tlenku węgla, wilgoci i sabotażu), off oznacza OK, a niedostępny to ostrzeżenie; każda inna encja to informacja. Bez własnej etykiety lub poziomu istotności widżet pokazuje liczbę i najgorszą kontrolę, i tylko to rysują aplikacje starsze niż 1.34.0 (Android 1.8.0).",
+            "stat_rows": "Do 6 wierszy, każdy powiązany z osobną encją: etykieta, encja oraz opcjonalnie atrybut i jednostka. Nadal akceptowany jest ciąg rozdzielony przecinkami. Gęstość wierszy ustawisz w sekcji Styl albo dla każdego widżetu w aplikacji PushWard. Encja postępu wiersza (procent 0-100 lub ułamek 0,0-1,0) rysuje pod nim pasek.",
             "history_period": "Jak daleko wstecz wykres jest wypełniany z rejestratora przy starcie. 0 pomija wstępne wypełnienie, a wykres zapełnia się wraz ze zmianami encji.",
             "start_date_attribute": "Atrybut encji z początkiem okna. Opcjonalny; przy progress pasek dzięki niemu przesuwa się na urządzeniu między wysyłkami.",
             "end_date_attribute": "Atrybut encji z końcem okna. Zostaw puste, aby użyć stanu encji, finishes_at minutnika lub end_time kalendarza.",
@@ -2807,7 +2809,8 @@
                 "widget_density_small": "Gęstość wierszy (mały)",
                 "widget_density_medium": "Gęstość wierszy (średni)",
                 "widget_density_large": "Gęstość wierszy (duży)",
-                "widget_density_lock_screen": "Gęstość wierszy (ekran blokady)"
+                "widget_density_lock_screen": "Gęstość wierszy (ekran blokady)",
+                "widget_segments": "Segmenty"
               },
               "data_description": {
                 "widget_style": "Wygląd widżetu we wszystkich rozmiarach: Standardowy, Wyrazisty lub Klasyczny. Pozostaw Nie ustawiono, aby użyć wyglądu wybranego w aplikacji PushWard. Styl ustawiony tutaj ma pierwszeństwo przed wyborem w aplikacji, która pokazuje go wtedy jako zablokowany.",
@@ -2819,7 +2822,8 @@
                 "widget_density_small": "Gęstość wierszy małego widżetu na ekranie początkowym. Opcja Nie ustawiono korzysta z Gęstości wierszy powyżej.",
                 "widget_density_medium": "Gęstość wierszy średniego widżetu na ekranie początkowym. Opcja Nie ustawiono korzysta z Gęstości wierszy powyżej.",
                 "widget_density_large": "Gęstość wierszy dużego widżetu na ekranie początkowym. Opcja Nie ustawiono korzysta z Gęstości wierszy powyżej.",
-                "widget_density_lock_screen": "Gęstość wierszy widżetów na ekranie blokady iPhone'a. Opcja Nie ustawiono korzysta z Gęstości wierszy powyżej."
+                "widget_density_lock_screen": "Gęstość wierszy widżetów na ekranie blokady iPhone'a. Opcja Nie ustawiono korzysta z Gęstości wierszy powyżej.",
+                "widget_segments": "Dzieli pasek (progress) lub pierścień (gauge) na 2 do 10 równych części. Zostaw puste dla domyślnego wyglądu. Aplikacje starsze niż 1.34.0 (Android 1.8.0) to pomijają."
               }
             },
             "display_options": {
@@ -2918,7 +2922,10 @@
         "flow_nodes_required": "Szablon flow wymaga co najmniej jednego węzła.",
         "invalid_schedule_thresholds": "Maksimum niskiego pasma musi być poniżej minimum wysokiego pasma.",
         "heatmap_no_statistics": "Ta encja nie ma statystyk rejestratora, więc mapa cieplna nie ma czym wypełnić dni. Potrzebny jest czujnik z state_class.",
-        "heatmap_aggregate_unsupported": "Statystyki tej encji nie zawierają tej wartości dziennej. Zmiana na dzień wymaga sumy (statystyki sumy); średnia, maksimum i minimum wymagają pomiaru."
+        "heatmap_aggregate_unsupported": "Statystyki tej encji nie zawierają tej wartości dziennej. Zmiana na dzień wymaga sumy (statystyki sumy); średnia, maksimum i minimum wymagają pomiaru.",
+        "invalid_status_check": "Każdy wiersz kontroli wymaga encji. Etykieta maks. 32 znaki.",
+        "too_many_status_checks": "Widżet statusu obsługuje najwyżej 20 kontroli.",
+        "invalid_segments": "Segmenty muszą być liczbą całkowitą od 2 do 10."
       },
       "abort": {
         "already_configured": "Widżet z tym slugiem już istnieje.",
@@ -3075,6 +3082,12 @@
         "warning": "Ostrzeżenie",
         "critical": "Krytyczny",
         "success": "Sukces"
+      }
+    },
+    "status_headline": {
+      "options": {
+        "all_ok": "Wszystkie OK: {total}",
+        "attention": "Wymaga uwagi: {count} z {total}"
       }
     },
     "widget_trigger_mode": {

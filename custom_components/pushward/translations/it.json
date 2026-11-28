@@ -2756,6 +2756,7 @@
             "min_value": "Valore minimo",
             "max_value": "Valore massimo",
             "severity": "Gravità",
+            "status_checks": "Controlli",
             "stat_rows": "Righe statistiche",
             "history_period": "Cronologia trend (minuti)",
             "start_date_attribute": "Attributo data di inizio",
@@ -2779,7 +2780,8 @@
             "min_value": "Valore minimo dell'intervallo dell'indicatore.",
             "max_value": "Valore massimo dell'intervallo dell'indicatore.",
             "severity": "Gravità dello stato (info, warning, critical, success).",
-            "stat_rows": "Fino a 6 righe, ognuna collega un'entità distinta: etichetta, entità e, in opzione, attributo e unità. È ancora accettata una stringa separata da virgole. Regola la Densità righe in Stile, oppure per ogni widget nell'app PushWard.",
+            "status_checks": "Fino a 20 righe, un segno ciascuna: un'entità e un'etichetta facoltativa (altrimenti il nome dell'entità, max 32 caratteri). Un sensore binario su on è un avvertimento (critico per sensori di problema, sicurezza, fumo, gas, monossido di carbonio, umidità e manomissione), su off è OK e non disponibile è un avvertimento; qualsiasi altra entità è info. Senza un'etichetta o una gravità tue, il widget mostra un conteggio e il controllo peggiore, che è tutto ciò che disegnano le app precedenti alla 1.34.0 (Android 1.8.0).",
+            "stat_rows": "Fino a 6 righe, ognuna collega un'entità distinta: etichetta, entità e, in opzione, attributo e unità. È ancora accettata una stringa separata da virgole. Regola la Densità righe in Stile, oppure per ogni widget nell'app PushWard. L'entità di avanzamento di una riga (una percentuale 0-100 o una frazione 0,0-1,0) disegna una barra sotto di essa.",
             "history_period": "Quanta cronologia caricare dal recorder all'avvio dello sparkline. 0 salta il precaricamento e il grafico si riempie man mano che l'entità cambia.",
             "start_date_attribute": "Attributo dell'entità con l'inizio della finestra. Facoltativo; su progress fa avanzare la barra sul dispositivo tra un push e l'altro.",
             "end_date_attribute": "Attributo dell'entità con la fine della finestra. Lascia vuoto per usare lo stato dell'entità, finishes_at di un timer o end_time di un calendario.",
@@ -2807,7 +2809,8 @@
                 "widget_density_small": "Densità righe (piccolo)",
                 "widget_density_medium": "Densità righe (medio)",
                 "widget_density_large": "Densità righe (grande)",
-                "widget_density_lock_screen": "Densità righe (schermata di blocco)"
+                "widget_density_lock_screen": "Densità righe (schermata di blocco)",
+                "widget_segments": "Segmenti"
               },
               "data_description": {
                 "widget_style": "L'aspetto del widget in tutte le dimensioni: Standard, Audace o Classico. Lascia Non impostato per usare il look scelto nell'app PushWard. Uno stile impostato qui prevale sulla scelta nell'app, che allora lo mostra come bloccato.",
@@ -2819,7 +2822,8 @@
                 "widget_density_small": "Densità righe del widget piccolo della schermata Home. Non impostato usa la Densità righe qui sopra.",
                 "widget_density_medium": "Densità righe del widget medio della schermata Home. Non impostato usa la Densità righe qui sopra.",
                 "widget_density_large": "Densità righe del widget grande della schermata Home. Non impostato usa la Densità righe qui sopra.",
-                "widget_density_lock_screen": "Densità righe dei widget della schermata di blocco di iPhone. Non impostato usa la Densità righe qui sopra."
+                "widget_density_lock_screen": "Densità righe dei widget della schermata di blocco di iPhone. Non impostato usa la Densità righe qui sopra.",
+                "widget_segments": "Divide la barra (progress) o l'anello (gauge) in 2-10 parti uguali. Lascia vuoto per l'aspetto predefinito. Le app precedenti alla 1.34.0 (Android 1.8.0) lo ignorano."
               }
             },
             "display_options": {
@@ -2918,7 +2922,10 @@
         "flow_nodes_required": "Il modello flow richiede almeno un nodo.",
         "invalid_schedule_thresholds": "Il massimo della fascia bassa deve stare sotto il minimo della fascia alta.",
         "heatmap_no_statistics": "Questa entità non ha statistiche del recorder, quindi una mappa di calore non ha nulla con cui riempire i giorni. Serve un sensore con state_class.",
-        "heatmap_aggregate_unsupported": "Le statistiche di questa entità non contengono quel valore giornaliero. La variazione giornaliera richiede un totale (statistica di somma); media, massimo e minimo richiedono una misura."
+        "heatmap_aggregate_unsupported": "Le statistiche di questa entità non contengono quel valore giornaliero. La variazione giornaliera richiede un totale (statistica di somma); media, massimo e minimo richiedono una misura.",
+        "invalid_status_check": "Ogni riga di controllo richiede un'entità. Etichetta max 32 caratteri.",
+        "too_many_status_checks": "Un widget di stato supporta al massimo 20 controlli.",
+        "invalid_segments": "I segmenti devono essere un numero intero da 2 a 10."
       },
       "abort": {
         "already_configured": "Esiste già un widget con questo slug.",
@@ -3075,6 +3082,12 @@
         "warning": "Avvertimento",
         "critical": "Critico",
         "success": "Successo"
+      }
+    },
+    "status_headline": {
+      "options": {
+        "all_ok": "Tutti i {total} OK",
+        "attention": "{count} su {total} richiedono attenzione"
       }
     },
     "widget_trigger_mode": {

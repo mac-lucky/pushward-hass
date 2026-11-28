@@ -54,8 +54,10 @@ from .const import (
     CONF_HEATMAP_WEEKS,
     CONF_HISTORY_PERIOD,
     CONF_LEVEL_ENTITY,
+    CONF_PROGRESS_ENTITY,
     CONF_SLUG,
     CONF_STAT_ROWS,
+    CONF_STATUS_CHECKS,
     CONF_SUBTITLE_TIMER_ENTITY,
     CONF_TOTAL_ENTITY,
     CONF_WIDGET_POLL_INTERVAL,
@@ -79,6 +81,7 @@ from .const import (
     WIDGET_TEMPLATE_FLOW,
     WIDGET_TEMPLATE_HEATMAP,
     WIDGET_TEMPLATE_STAT_LIST,
+    WIDGET_TEMPLATE_STATUS,
     WIDGET_TEMPLATE_TREND,
     WIDGET_TREND_BUFFER_MAX,
     WIDGET_TRIGGER_EVENT,
@@ -87,7 +90,7 @@ from .const import (
 from .content_mapper import lookup_registry_icon
 from .quota import quota_released_signal
 from .recorder_history import async_daily_values, async_recorder_states, downsample_evenly
-from .widget_mapper import map_widget_content, read_numeric_value, widget_name_from_config
+from .widget_mapper import async_status_headlines, map_widget_content, read_numeric_value, widget_name_from_config
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -167,7 +170,7 @@ class TrackedWidget:
 # companion entity on top of the row's own entity_id. Keyed by
 # WIDGET_GROUP_TEMPLATES; the drift guard in the tests keeps the two aligned.
 _GROUP_ROW_SOURCES: dict[str, tuple[str, tuple[str, ...]]] = {
-    WIDGET_TEMPLATE_STAT_LIST: (CONF_STAT_ROWS, ()),
+    WIDGET_TEMPLATE_STAT_LIST: (CONF_STAT_ROWS, (CONF_PROGRESS_ENTITY,)),
     WIDGET_TEMPLATE_BATTERY: (CONF_BATTERY_DEVICES, (CONF_CHARGING_ENTITY,)),
     WIDGET_TEMPLATE_FLOW: (CONF_FLOW_NODES, (CONF_TOTAL_ENTITY, CONF_LEVEL_ENTITY)),
 }
@@ -195,7 +198,17 @@ def _entity_ids_for_widget(config: dict) -> list[str]:
     add(config.get(CONF_ENTITY_ID))
     # A subtitle timer can be anchored on a different entity than the widget.
     add(config.get(CONF_SUBTITLE_TIMER_ENTITY))
+    for entity_id in _check_entity_ids(config):
+        add(entity_id)
     return seen
+
+
+def _check_entity_ids(config: dict) -> list[str]:
+    """The entities behind a status widget's checks."""
+    if config.get(CONF_WIDGET_TEMPLATE) != WIDGET_TEMPLATE_STATUS:
+        return []
+    rows = config.get(CONF_STATUS_CHECKS) or []
+    return [row[CONF_ENTITY_ID] for row in rows if isinstance(row, dict) and row.get(CONF_ENTITY_ID)]
 
 
 def _stale_after(config: dict) -> int | None:
@@ -520,7 +533,9 @@ class WidgetManager:
         if tracked is None:
             return
         new_state = event.data.get("new_state")
-        if new_state is None or new_state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+        # A check turns into a warning when its entity drops out, so that is news to send.
+        dropped = new_state is None or new_state.state in (STATE_UNAVAILABLE, STATE_UNKNOWN)
+        if dropped and event.data.get("entity_id") not in _check_entity_ids(tracked.config):
             return
         self._schedule_update(tracked)
 
@@ -626,6 +641,7 @@ class WidgetManager:
             registry_icon=tracked.registry_icon,
             points=self._sample_points(tracked),
             cells=await self._heatmap_cells(tracked),
+            headlines=await async_status_headlines(self._hass, cfg),
         )
 
         if content is None:
@@ -659,6 +675,7 @@ class WidgetManager:
             registry_icon=tracked.registry_icon,
             points=self._sample_points(tracked),
             cells=await self._heatmap_cells(tracked),
+            headlines=await async_status_headlines(self._hass, cfg),
         )
         if content is None:
             return

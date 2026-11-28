@@ -2756,6 +2756,7 @@
             "min_value": "Valor mínimo",
             "max_value": "Valor máximo",
             "severity": "Gravedad",
+            "status_checks": "Comprobaciones",
             "stat_rows": "Filas de estadísticas",
             "history_period": "Historial de tendencia (minutos)",
             "start_date_attribute": "Atributo de fecha de inicio",
@@ -2779,7 +2780,8 @@
             "min_value": "Valor mínimo del rango del indicador.",
             "max_value": "Valor máximo del rango del indicador.",
             "severity": "Gravedad del estado (info, warning, critical, success).",
-            "stat_rows": "Hasta 6 filas, cada una vincula una entidad distinta: etiqueta, entidad y, de forma opcional, atributo y unidad. También se admite una cadena separada por comas. Ajusta la Densidad de filas en Estilo, o por widget en la app de PushWard.",
+            "status_checks": "Hasta 20 filas, una marca cada una: una entidad y una etiqueta opcional (si no, el nombre de la entidad, máx. 32 caracteres). Un sensor binario en on es una advertencia (crítico para sensores de problema, seguridad, humo, gas, monóxido de carbono, humedad y manipulación), en off está bien y no disponible es una advertencia; cualquier otra entidad es información. Sin etiqueta ni gravedad propias, el widget muestra un recuento y la peor comprobación, que es todo lo que dibujan las apps anteriores a 1.34.0 (Android 1.8.0).",
+            "stat_rows": "Hasta 6 filas, cada una vincula una entidad distinta: etiqueta, entidad y, de forma opcional, atributo y unidad. También se admite una cadena separada por comas. Ajusta la Densidad de filas en Estilo, o por widget en la app de PushWard. La entidad de progreso de una fila (un porcentaje 0-100 o una fracción 0,0-1,0) dibuja una barra debajo.",
             "history_period": "Cuánto historial se carga desde el registrador al iniciar el minigráfico. 0 omite la carga y el gráfico se llena a medida que la entidad cambia.",
             "start_date_attribute": "Atributo de la entidad con el inicio de la ventana. Opcional; en progress hace que la barra avance en el dispositivo entre envíos.",
             "end_date_attribute": "Atributo de la entidad con el fin de la ventana. Déjalo vacío para usar el estado de la entidad, finishes_at de un temporizador o end_time de un calendario.",
@@ -2807,7 +2809,8 @@
                 "widget_density_small": "Densidad de filas (pequeño)",
                 "widget_density_medium": "Densidad de filas (mediano)",
                 "widget_density_large": "Densidad de filas (grande)",
-                "widget_density_lock_screen": "Densidad de filas (pantalla de bloqueo)"
+                "widget_density_lock_screen": "Densidad de filas (pantalla de bloqueo)",
+                "widget_segments": "Segmentos"
               },
               "data_description": {
                 "widget_style": "Cómo se ve el widget en todos los tamaños: Estándar, Audaz o Clásico. Déjalo en Sin definir para usar el aspecto elegido en la app PushWard. Un estilo definido aquí prevalece sobre la elección en la app, que entonces lo muestra como bloqueado.",
@@ -2819,7 +2822,8 @@
                 "widget_density_small": "Densidad de filas del widget pequeño de la pantalla de inicio. Sin definir usa la Densidad de filas de arriba.",
                 "widget_density_medium": "Densidad de filas del widget mediano de la pantalla de inicio. Sin definir usa la Densidad de filas de arriba.",
                 "widget_density_large": "Densidad de filas del widget grande de la pantalla de inicio. Sin definir usa la Densidad de filas de arriba.",
-                "widget_density_lock_screen": "Densidad de filas de los widgets de la pantalla de bloqueo del iPhone. Sin definir usa la Densidad de filas de arriba."
+                "widget_density_lock_screen": "Densidad de filas de los widgets de la pantalla de bloqueo del iPhone. Sin definir usa la Densidad de filas de arriba.",
+                "widget_segments": "Divide la barra (progress) o el anillo (gauge) en 2 a 10 partes iguales. Déjalo vacío para el aspecto predeterminado. Las apps anteriores a 1.34.0 (Android 1.8.0) lo ignoran."
               }
             },
             "display_options": {
@@ -2918,7 +2922,10 @@
         "flow_nodes_required": "La plantilla flow requiere al menos un nodo.",
         "invalid_schedule_thresholds": "El máximo de la banda baja debe ser menor que el mínimo de la banda alta.",
         "heatmap_no_statistics": "Esta entidad no tiene estadísticas del registrador, así que un mapa de calor no tiene con qué llenar sus días. Sirve un sensor con state_class.",
-        "heatmap_aggregate_unsupported": "Las estadísticas de esta entidad no incluyen ese valor diario. El cambio por día necesita un total (estadística de suma); la media, el máximo y el mínimo necesitan una medición."
+        "heatmap_aggregate_unsupported": "Las estadísticas de esta entidad no incluyen ese valor diario. El cambio por día necesita un total (estadística de suma); la media, el máximo y el mínimo necesitan una medición.",
+        "invalid_status_check": "Cada fila de comprobación necesita una entidad. Etiqueta máx. 32 caracteres.",
+        "too_many_status_checks": "Un widget de estado admite como máximo 20 comprobaciones.",
+        "invalid_segments": "Los segmentos deben ser un número entero de 2 a 10."
       },
       "abort": {
         "already_configured": "Ya existe un widget con este slug.",
@@ -3075,6 +3082,12 @@
         "warning": "Advertencia",
         "critical": "Crítico",
         "success": "Éxito"
+      }
+    },
+    "status_headline": {
+      "options": {
+        "all_ok": "Las {total} bien",
+        "attention": "{count} de {total} requieren atención"
       }
     },
     "widget_trigger_mode": {

@@ -2756,6 +2756,7 @@
             "min_value": "Nilai Minimum",
             "max_value": "Nilai Maksimum",
             "severity": "Tingkat Keparahan",
+            "status_checks": "Pemeriksaan",
             "stat_rows": "Baris Statistik",
             "history_period": "Riwayat tren (menit)",
             "start_date_attribute": "Atribut tanggal mulai",
@@ -2779,7 +2780,8 @@
             "min_value": "Nilai minimum untuk rentang gauge.",
             "max_value": "Nilai maksimum untuk rentang gauge.",
             "severity": "Tingkat keparahan status (info, warning, critical, success).",
-            "stat_rows": "Hingga 6 baris, masing-masing terikat ke entitas terpisah: label, entitas, serta atribut dan unit opsional. String yang dipisahkan koma masih diterima. Atur Kepadatan Baris di bagian Gaya, atau per widget di aplikasi PushWard.",
+            "status_checks": "Hingga 20 baris, masing-masing satu tanda: sebuah entitas dan label opsional (jika tidak, nama entitas, maks. 32 karakter). Sensor biner yang on adalah peringatan (kritis untuk sensor masalah, keselamatan, asap, gas, karbon monoksida, kelembapan, dan sabotase), off berarti OK dan tidak tersedia adalah peringatan; entitas lain apa pun adalah info. Tanpa label atau tingkat keparahan sendiri, widget menampilkan hitungan dan pemeriksaan terburuk, hanya itu yang digambar aplikasi sebelum 1.34.0 (Android 1.8.0).",
+            "stat_rows": "Hingga 6 baris, masing-masing terikat ke entitas terpisah: label, entitas, serta atribut dan unit opsional. String yang dipisahkan koma masih diterima. Atur Kepadatan Baris di bagian Gaya, atau per widget di aplikasi PushWard. Entitas progres sebuah baris (persentase 0-100 atau pecahan 0,0-1,0) menggambar bilah di bawahnya.",
             "history_period": "Seberapa jauh ke belakang grafik mini diisi dari recorder saat widget dimulai. 0 melewati pengisian dan grafik terisi seiring perubahan entitas.",
             "start_date_attribute": "Atribut entitas berisi awal jendela waktu. Opsional; pada progress membuat bilah tetap maju di perangkat di antara pengiriman.",
             "end_date_attribute": "Atribut entitas berisi akhir jendela waktu. Kosongkan untuk memakai status entitas, finishes_at sebuah timer, atau end_time sebuah kalender.",
@@ -2807,7 +2809,8 @@
                 "widget_density_small": "Kepadatan baris ukuran kecil",
                 "widget_density_medium": "Kepadatan baris ukuran sedang",
                 "widget_density_large": "Kepadatan baris ukuran besar",
-                "widget_density_lock_screen": "Kepadatan baris Layar Terkunci"
+                "widget_density_lock_screen": "Kepadatan baris Layar Terkunci",
+                "widget_segments": "Segmen"
               },
               "data_description": {
                 "widget_style": "Tampilan widget di semua ukuran: Standar, Tegas, atau Klasik. Biarkan di Tidak diatur untuk memakai tampilan yang dipilih di aplikasi PushWard. Gaya yang diatur di sini mengesampingkan pilihan di aplikasi, yang lalu menampilkannya sebagai terkunci.",
@@ -2819,7 +2822,8 @@
                 "widget_density_small": "Kepadatan baris widget Layar Utama ukuran kecil. Tidak diatur memakai Kepadatan Baris di atas.",
                 "widget_density_medium": "Kepadatan baris widget Layar Utama ukuran sedang. Tidak diatur memakai Kepadatan Baris di atas.",
                 "widget_density_large": "Kepadatan baris widget Layar Utama ukuran besar. Tidak diatur memakai Kepadatan Baris di atas.",
-                "widget_density_lock_screen": "Kepadatan baris widget Layar Terkunci di iPhone. Tidak diatur memakai Kepadatan Baris di atas."
+                "widget_density_lock_screen": "Kepadatan baris widget Layar Terkunci di iPhone. Tidak diatur memakai Kepadatan Baris di atas.",
+                "widget_segments": "Memotong bilah (progress) atau cincin (gauge) menjadi 2 hingga 10 bagian sama besar. Biarkan kosong untuk tampilan bawaan. Aplikasi sebelum 1.34.0 (Android 1.8.0) mengabaikannya."
               }
             },
             "display_options": {
@@ -2918,7 +2922,10 @@
         "flow_nodes_required": "Templat flow memerlukan setidaknya satu simpul.",
         "invalid_schedule_thresholds": "Maksimum pita rendah harus di bawah minimum pita tinggi.",
         "heatmap_no_statistics": "Entitas ini tidak punya statistik recorder, jadi peta panas tidak punya apa pun untuk mengisi hari-harinya. Gunakan sensor dengan state_class.",
-        "heatmap_aggregate_unsupported": "Statistik entitas ini tidak memuat nilai harian tersebut. Perubahan per hari butuh total (statistik jumlah); rata-rata, maksimum, dan minimum butuh pengukuran."
+        "heatmap_aggregate_unsupported": "Statistik entitas ini tidak memuat nilai harian tersebut. Perubahan per hari butuh total (statistik jumlah); rata-rata, maksimum, dan minimum butuh pengukuran.",
+        "invalid_status_check": "Setiap baris pemeriksaan memerlukan entitas. Label maks. 32 karakter.",
+        "too_many_status_checks": "Widget status mendukung paling banyak 20 pemeriksaan.",
+        "invalid_segments": "Segmen harus berupa bilangan bulat dari 2 hingga 10."
       },
       "abort": {
         "already_configured": "Widget dengan slug ini sudah ada.",
@@ -3075,6 +3082,12 @@
         "warning": "Peringatan",
         "critical": "Kritis",
         "success": "Berhasil"
+      }
+    },
+    "status_headline": {
+      "options": {
+        "all_ok": "Semua {total} OK",
+        "attention": "{count} dari {total} perlu perhatian"
       }
     },
     "widget_trigger_mode": {

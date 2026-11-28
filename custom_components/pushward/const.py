@@ -244,6 +244,12 @@ CONF_WIDGET_STALE_AFTER = "widget_stale_after"
 # applies.
 CONF_WIDGET_STYLE = "widget_style"
 CONF_WIDGET_DENSITY = "widget_density"
+# progress and gauge: cut the bar or ring into 2-10 parts. Stored only on those
+# two templates, so a move to another one drops it. None = the default look.
+CONF_WIDGET_SEGMENTS = "widget_segments"
+# status: up to WIDGET_MAX_CHECKS rows ({label?, entity_id}), one mark each.
+# Stored only on status.
+CONF_STATUS_CHECKS = "status_checks"
 
 # countdown / self-advancing progress: attributes holding the RFC 3339 (or epoch)
 # window ends. An empty end-date attribute falls back to the entity's own state,
@@ -773,6 +779,12 @@ WIDGET_EXPIRED_TEXT_MAX = 64
 # Shared by battery devices and flow nodes (server validateNodeChrome).
 WIDGET_NODE_NAME_MAX = 32
 WIDGET_NODE_ICON_MAX = 128
+# status checks and progress/gauge segments (server maxWidgetChecks,
+# maxWidgetCheckLabelRunes, min/maxWidgetSegments).
+WIDGET_MAX_CHECKS = 20
+WIDGET_CHECK_LABEL_MAX = 32
+WIDGET_SEGMENTS_MIN = 2
+WIDGET_SEGMENTS_MAX = 10
 
 # Battery device ordering. HA stores the fused dropdown value because a selector
 # cannot express a key list; widget_mapper assembles the wire shape, an array of
