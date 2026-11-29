@@ -575,6 +575,11 @@ Checks:
 Stale After: 3600
 ```
 
+Start a status widget on a group, a group helper (binary sensor, cover, lock or switch group) or an old-style
+`group.*` entity, and Checks comes filled with its members: the first 20, labels blank so each shows its name.
+They are ordinary rows from there; reconfiguring never refills a list you emptied. An old-style group also gets
+`status` suggested.
+
 The marks need PushWard 1.34.0 on iPhone, iPad, watch and Mac, or 1.8.0 on Android. Older builds keep drawing
 the plain status widget, which is why the label and severity are still sent. Set **Stale After** too: a widget
 whose sensors stop reporting then greys out instead of showing their last state. Its heartbeat costs widget updates

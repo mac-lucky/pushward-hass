@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 import aiohttp
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant, State, callback, valid_entity_id
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -1102,8 +1103,16 @@ def _thermostat_gauge_defaults(hass: HomeAssistant | None, entity_id: str, templ
     return defaults
 
 
-# Domains whose primary state reads as an on/off-style status widget.
-_STATUS_WIDGET_DOMAINS = frozenset({"binary_sensor", "lock", "switch", "cover"})
+def _group_members(hass: HomeAssistant | None, entity_id: str) -> list[str]:
+    """The member entity_ids of a group (a group helper or the old group domain), [] for anything else."""
+    state = hass.states.get(entity_id) if hass is not None and entity_id else None
+    members = state.attributes.get(ATTR_ENTITY_ID) if state is not None else None
+    return [m for m in members if isinstance(m, str)] if isinstance(members, (list, tuple)) else []
+
+
+# Domains whose primary state reads as an on/off-style status widget. An old-style
+# group is one too: its members become the checks.
+_STATUS_WIDGET_DOMAINS = frozenset({"binary_sensor", "lock", "switch", "cover", "group"})
 # Domains whose state or attributes are a point in time, not a measurement.
 _COUNTDOWN_WIDGET_DOMAINS = frozenset({"timer", "input_datetime", "calendar"})
 
@@ -3433,10 +3442,15 @@ def _widget_reconfigure_defaults(data: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _widget_details_defaults(
-    template: str, saved: Mapping[str, Any], statistics_info: dict[str, Any]
+    template: str, saved: Mapping[str, Any], statistics_info: dict[str, Any], members: list[str]
 ) -> dict[str, Any]:
-    """The details form's defaults: the prepared stored config on reconfigure, {} on add."""
+    """The details form's defaults: the prepared stored config on reconfigure, {} on add.
+
+    A status widget on a group starts with its members as the checks, unless a list is stored (even an empty one).
+    """
     defaults = dict(saved)
+    if template == WIDGET_TEMPLATE_STATUS and members:
+        defaults.setdefault(CONF_STATUS_CHECKS, [{CONF_ENTITY_ID: m} for m in members[:WIDGET_MAX_CHECKS]])
     # A stored choice the (possibly new) entity cannot serve falls back to its default.
     if template == WIDGET_TEMPLATE_HEATMAP and not _heatmap_aggregate_supported(
         defaults.get(CONF_HEATMAP_AGGREGATE), statistics_info
@@ -3549,7 +3563,10 @@ class PushWardWidgetSubentryFlow(config_entries.ConfigSubentryFlow):
                 )
 
         defaults = _widget_details_defaults(
-            template, self._details_defaults if self._is_reconfigure else {}, self._statistics_info
+            template,
+            self._details_defaults if self._is_reconfigure else {},
+            self._statistics_info,
+            _group_members(self.hass, entity_id),
         )
         errors = _section_errors(WIDGET_SECTIONS, _WIDGET_TOPLEVEL, errors)
         expand = set(errors) & WIDGET_SECTIONS.keys()

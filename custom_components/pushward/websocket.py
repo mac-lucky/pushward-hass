@@ -29,6 +29,7 @@ from .config_flow import (
     _entity_details_to_config,
     _entity_reconfigure_defaults,
     _entity_template_schema,
+    _group_members,
     _heatmap_statistics,
     _thermostat_gauge_defaults,
     _todo_data,
@@ -215,7 +216,7 @@ async def _parse_draft(
         return None, errors
     template = step1[CONF_WIDGET_TEMPLATE]
     stored = _widget_reconfigure_defaults(saved) if saved is not None else {}
-    defaults = _widget_details_defaults(template, stored, info)
+    defaults = _widget_details_defaults(template, stored, info, _group_members(hass, entity_id))
     user_input, errors = _submitted(_widget_details_schema(entity_id, template, defaults=defaults), details)
     return (None, errors) if errors else _widget_details_to_config(step1, user_input, info)
 

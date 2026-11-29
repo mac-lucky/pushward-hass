@@ -48,6 +48,7 @@ from custom_components.pushward.config_flow import (
     _thermostat_gauge_defaults,
     _timeline_series_labels,
     _validate_integration_key,
+    _widget_details_defaults,
     _widget_details_schema,
 )
 from custom_components.pushward.const import (
@@ -200,6 +201,7 @@ from custom_components.pushward.const import (
     VALUE_SCALE_PERCENT,
     WIDGET_DENSITIES,
     WIDGET_LOOK_UNSET,
+    WIDGET_MAX_CHECKS,
     WIDGET_MAX_STAT_ROWS,
     WIDGET_STALE_AFTER_MAX,
     WIDGET_STALE_AFTER_MIN,
@@ -5217,6 +5219,38 @@ async def test_status_widget_check_errors(hass: HomeAssistant, rows: list, error
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {CONF_STATUS_CHECKS: error}
+
+
+async def test_status_widget_on_a_group_starts_with_its_members_as_checks(hass: HomeAssistant) -> None:
+    """A group's members prefill Checks, labels left to the friendly names; the old group domain suggests status."""
+    entry = _mock_entry()
+    entry.add_to_hass(hass)
+    members = ["binary_sensor.front_door", "binary_sensor.back_door"]
+    hass.states.async_set("binary_sensor.all_doors", "off", {"entity_id": members})
+    hass.states.async_set("group.windows", "off", {"entity_id": ("binary_sensor.kitchen_window",)})
+    assert _suggest_widget_template(hass, "group.windows") == WIDGET_TEMPLATE_STATUS
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_TYPE_WIDGET),
+        context={"source": config_entries.SOURCE_USER},
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        user_input={CONF_ENTITY_ID: "binary_sensor.all_doors", CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_STATUS},
+    )
+    assert result["step_id"] == "details"
+    checks = next(k for k in result["data_schema"].schema if getattr(k, "schema", None) == CONF_STATUS_CHECKS)
+    assert checks.default() == [{CONF_ENTITY_ID: m} for m in members]
+
+
+def test_group_checks_prefill_is_capped_and_never_replaces_a_stored_list() -> None:
+    members = [f"binary_sensor.w{i}" for i in range(WIDGET_MAX_CHECKS + 5)]
+    prefilled = _widget_details_defaults(WIDGET_TEMPLATE_STATUS, {}, {}, members)[CONF_STATUS_CHECKS]
+    assert prefilled == [{CONF_ENTITY_ID: m} for m in members[:WIDGET_MAX_CHECKS]]
+    # A status widget whose checks were cleared keeps them cleared on reconfigure.
+    assert _widget_details_defaults(WIDGET_TEMPLATE_STATUS, {CONF_STATUS_CHECKS: []}, {}, members) == {
+        CONF_STATUS_CHECKS: []
+    }
+    assert CONF_STATUS_CHECKS not in _widget_details_defaults(WIDGET_TEMPLATE_VALUE, {}, {}, members)
 
 
 def test_parse_widget_input_checks_stay_optional_and_status_only() -> None:
