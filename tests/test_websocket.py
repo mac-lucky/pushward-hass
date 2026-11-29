@@ -56,13 +56,16 @@ from custom_components.pushward.const import (
     CONF_STATE_LABELS,
     CONF_STATE_TEXT_ENTITY,
     CONF_STATE_TEXT_PATTERN,
+    CONF_STATUS_CHECKS,
     CONF_SUBTITLE_COLUMNS,
+    CONF_TARGET_ATTRIBUTE,
     CONF_TEMPLATE,
     CONF_TILES,
     CONF_TODO_LEVEL,
     CONF_TODO_MAX_SCHEDULED,
     CONF_TODO_OFFSET_MINUTES,
     CONF_UPDATE_INTERVAL,
+    CONF_VALUE_ATTRIBUTE,
     CONF_WIDGET_NAME,
     CONF_WIDGET_TEMPLATE,
     DEFAULT_SERVER_URL,
@@ -76,6 +79,7 @@ from custom_components.pushward.const import (
     WIDGET_TEMPLATE_BATTERY,
     WIDGET_TEMPLATE_HEATMAP,
     WIDGET_TEMPLATE_STAT_LIST,
+    WIDGET_TEMPLATE_STATUS,
     WIDGET_TEMPLATE_TREND,
 )
 from custom_components.pushward.content_mapper import with_cleared_keys
@@ -800,6 +804,65 @@ async def test_preview_new_draft_fills_the_form_defaults_like_the_save(hass: Hom
     assert cfg == {key: value for key, value in stored.items() if key != CONF_MEDIA_TOKEN}
     assert cfg[CONF_START_STATES] == ["on"]
     assert cfg[CONF_END_STATES] == ["off"]
+
+
+async def test_preview_new_thermostat_gauge_draft_fills_its_range_and_modes_like_the_save(
+    hass: HomeAssistant, loaded
+) -> None:
+    entry, _ = loaded
+    hass.states.async_set(
+        "climate.hallway", "heat", {"current_temperature": 19.5, "temperature": 21, "min_temp": 7, "max_temp": 35}
+    )
+    core = {CONF_ENTITY_ID: "climate.hallway", CONF_TEMPLATE: "gauge"}
+    details = _mock_details_input(
+        "gauge",
+        **{
+            CONF_SLUG: "ha-hallway",
+            CONF_ACTIVITY_NAME: "Hallway",
+            CONF_VALUE_ATTRIBUTE: "current_temperature",
+            CONF_TARGET_ATTRIBUTE: "temperature",
+        },
+    )
+    # Left out, as the frontend submits untouched defaults: the form fills the thermostat's own.
+    for key in (CONF_START_STATES, CONF_END_STATES, CONF_MIN_VALUE, CONF_MAX_VALUE):
+        del details[key]
+
+    cfg, errors = await _parse_draft(hass, SUBENTRY_TYPE_ENTITY, {**core, **details}, None)
+
+    flow = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_TYPE_ENTITY), context={"source": config_entries.SOURCE_USER}
+    )
+    flow = await hass.config_entries.subentries.async_configure(flow["flow_id"], user_input=core)
+    flow = await hass.config_entries.subentries.async_configure(flow["flow_id"], user_input=details)
+    assert flow["type"] is FlowResultType.CREATE_ENTRY
+    [stored] = [sub.data for sub in entry.subentries.values() if sub.unique_id == "climate.hallway"]
+    assert errors == {}
+    assert cfg == {key: value for key, value in stored.items() if key != CONF_MEDIA_TOKEN}
+    assert (cfg[CONF_MIN_VALUE], cfg[CONF_MAX_VALUE]) == (7, 35)
+    assert (cfg[CONF_START_STATES], cfg[CONF_END_STATES]) == (["*"], ["off"])
+
+
+async def test_preview_new_status_draft_on_a_group_has_its_members_as_checks_like_the_save(
+    hass: HomeAssistant, loaded
+) -> None:
+    entry, _ = loaded
+    members = ["binary_sensor.front_door", "binary_sensor.back_door"]
+    hass.states.async_set("binary_sensor.all_doors", "off", {"entity_id": members})
+    step1 = {CONF_ENTITY_ID: "binary_sensor.all_doors", CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_STATUS, CONF_SLUG: ""}
+    details = _nest_widget(WIDGET_TEMPLATE_STATUS, {CONF_WIDGET_NAME: "Doors"})  # Checks left untouched
+
+    cfg, errors = await _parse_draft(hass, SUBENTRY_TYPE_WIDGET, {**step1, **details}, None)
+
+    flow = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_TYPE_WIDGET), context={"source": config_entries.SOURCE_USER}
+    )
+    flow = await hass.config_entries.subentries.async_configure(flow["flow_id"], user_input=step1)
+    flow = await hass.config_entries.subentries.async_configure(flow["flow_id"], user_input=details)
+    assert flow["type"] is FlowResultType.CREATE_ENTRY
+    [stored] = [sub.data for sub in entry.subentries.values() if sub.title == "Doors"]
+    assert errors == {}
+    assert cfg == dict(stored)
+    assert cfg[CONF_STATUS_CHECKS] == [{CONF_ENTITY_ID: m} for m in members]
 
 
 async def test_preview_new_widget_draft_fills_its_template(loaded, ws) -> None:
