@@ -1733,7 +1733,7 @@
         },
         "sensitive": {
           "name": "Sensible",
-          "description": "Activado oculta el código en la pantalla de bloqueo bloqueada, el reloj, el chip de la barra de estado de Android y la alerta; la Dynamic Island y el Mac lo siguen mostrando. Si se omite, se conserva el valor actual."
+          "description": "Activado oculta el código en la pantalla de bloqueo, la Dynamic Island, el reloj, la pantalla de bloqueo de Android (la tarjeta entera se oculta con el teléfono bloqueado) y toda alerta; la app PushWard y el Mac lo muestran. Si se omite, se conserva el valor actual, pero una tarjeta creada de nuevo empieza sin ocultar: actívalo en cada llamada de un código privado."
         },
         "subtitle": {
           "name": "Subtítulo",

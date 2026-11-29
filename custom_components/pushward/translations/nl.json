@@ -1733,7 +1733,7 @@
         },
         "sensitive": {
           "name": "Gevoelig",
-          "description": "Aan houdt de code weg van het vergrendelde vergrendelscherm, het horloge, de Android-statusbalkchip en de melding; het Dynamic Island en de Mac tonen hem nog wel. Weggelaten blijft de huidige waarde staan."
+          "description": "Aan houdt de code weg van het vergrendelscherm, het Dynamic Island, het horloge, het Android-vergrendelscherm (de hele kaart is verborgen zolang de telefoon vergrendeld is) en elke melding; de PushWard-app en de Mac tonen hem. Weggelaten blijft de huidige waarde staan, maar een opnieuw aangemaakte kaart begint onverborgen: zet het bij elke aanroep voor een privécode."
         },
         "subtitle": {
           "name": "Ondertitel",

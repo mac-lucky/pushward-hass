@@ -1733,7 +1733,7 @@
         },
         "sensitive": {
           "name": "Rahasia",
-          "description": "Aktif menjauhkan kode dari layar kunci yang terkunci, jam tangan, chip bilah status Android, dan peringatan; Dynamic Island dan Mac tetap menampilkannya. Jika tidak diisi, nilai yang sudah ada dipertahankan."
+          "description": "Aktif menjauhkan kode dari layar kunci, Dynamic Island, jam tangan, layar kunci Android (seluruh kartu disembunyikan selama ponsel terkunci), dan setiap peringatan; aplikasi PushWard dan Mac menampilkannya. Jika tidak diisi, nilai yang sudah ada dipertahankan, tetapi kartu yang dibuat ulang dimulai tanpa disembunyikan: aktifkan di setiap panggilan untuk kode pribadi."
         },
         "subtitle": {
           "name": "Subjudul",

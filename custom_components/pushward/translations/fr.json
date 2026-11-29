@@ -1733,7 +1733,7 @@
         },
         "sensitive": {
           "name": "Sensible",
-          "description": "Activé garde le code hors de l'écran verrouillé, de la montre, de la puce de la barre d'état Android et de l'alerte ; la Dynamic Island et le Mac l'affichent toujours. Omis, la valeur déjà enregistrée est conservée."
+          "description": "Activé garde le code hors de l'écran verrouillé, de la Dynamic Island, de la montre, de l'écran de verrouillage Android (toute la carte est masquée tant que le téléphone est verrouillé) et de toute alerte ; l'app PushWard et le Mac l'affichent. Omis, la valeur déjà enregistrée est conservée, mais une carte recréée démarre non masquée : activez-le à chaque appel pour un code privé."
         },
         "subtitle": {
           "name": "Sous-titre",

@@ -1111,11 +1111,13 @@ implied by the action name; you no longer pass a `template` field.
 > deadline that has passed ends the new card within seconds: send `qr: null` for a code with no QR
 > and `end_date: null` for one with no deadline. The card has no buttons; `tap_action` still works.
 >
-> `sensitive: true` keeps the code off the locked Lock Screen (dots instead), the watch, the
-> Android status bar chip and the start alert, which reads the subtitle instead (or the activity
-> name). The Dynamic Island and the Mac still show it, since they are only seen unlocked. Leave
-> `sensitive` out of a later call and the code stays hidden; only an explicit `false` shows it
-> again.
+> `sensitive: true` keeps the code off the Lock Screen (six dots instead), the Dynamic Island, the
+> watch, the Android lock screen (the whole card is hidden while the phone is locked) and status bar
+> chip, and every alert, which reads the subtitle instead (or the activity name). The PushWard app
+> and the Mac show it. Leave `sensitive` out of a later call and the code stays hidden; only an
+> explicit `false` shows it again. A card made anew (after the last one ended and was removed, or
+> another template used the slug) starts unhidden, so send `sensitive: true` on every call for a
+> private code.
 >
 > A parcel waiting in a locker. Sensor and attribute names depend on the InPost integration you
 > run, so the ones below are placeholders: look yours up in **Developer Tools > States**.

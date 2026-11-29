@@ -1733,7 +1733,7 @@
         },
         "sensitive": {
           "name": "Confidențial",
-          "description": "Activat ține codul departe de ecranul de blocare blocat, de ceas, de cipul din bara de stare Android și de alertă; Dynamic Island și Mac îl arată în continuare. Dacă lipsește, se păstrează valoarea existentă."
+          "description": "Activat ține codul departe de ecranul de blocare, de Dynamic Island, de ceas, de ecranul de blocare Android (întregul card e ascuns cât telefonul e blocat) și de orice alertă; aplicația PushWard și Mac îl arată. Dacă lipsește, se păstrează valoarea existentă, dar un card creat din nou pornește neascuns: activează-l la fiecare apel pentru un cod privat."
         },
         "subtitle": {
           "name": "Subtitrare",

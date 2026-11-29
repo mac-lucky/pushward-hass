@@ -1733,7 +1733,7 @@
         },
         "sensitive": {
           "name": "Gizli",
-          "description": "Açık, kodu kilitli kilit ekranından, saatten, Android durum çubuğu çipinden ve uyarıdan uzak tutar; Dynamic Island ve Mac göstermeye devam eder. Verilmezse mevcut değer korunur."
+          "description": "Açık, kodu kilit ekranından, Dynamic Island'dan, saatten, Android kilit ekranından (telefon kilitliyken kartın tamamı gizlenir) ve her uyarıdan uzak tutar; PushWard uygulaması ve Mac gösterir. Verilmezse mevcut değer korunur, ancak yeniden oluşturulan bir kart gizlenmeden başlar: özel bir kod için her çağrıda açın."
         },
         "subtitle": {
           "name": "Alt Başlık",

@@ -1733,7 +1733,7 @@
         },
         "sensitive": {
           "name": "Nhạy cảm",
-          "description": "Bật sẽ giữ mã khỏi màn hình khóa khi khóa, đồng hồ, chip thanh trạng thái Android và cảnh báo; Dynamic Island và Mac vẫn hiển thị mã. Nếu bỏ trống, giá trị hiện có được giữ nguyên."
+          "description": "Bật sẽ giữ mã khỏi màn hình khóa, Dynamic Island, đồng hồ, màn hình khóa Android (cả thẻ bị ẩn khi điện thoại khóa) và mọi cảnh báo; ứng dụng PushWard và Mac hiển thị mã. Nếu bỏ trống, giá trị hiện có được giữ nguyên, nhưng thẻ được tạo lại sẽ bắt đầu không bị ẩn: hãy bật ở mỗi lần gọi cho mã riêng tư."
         },
         "subtitle": {
           "name": "Phụ Đề",

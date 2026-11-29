@@ -1733,7 +1733,7 @@
         },
         "sensitive": {
           "name": "Poufny",
-          "description": "Włączone ukrywa kod na zablokowanym ekranie blokady, na zegarku, w chipie paska stanu Androida i w alercie; Dynamic Island i Mac nadal go pokazują. Pominięte zachowuje dotychczasową wartość."
+          "description": "Włączone ukrywa kod na ekranie blokady, w Dynamic Island, na zegarku, na ekranie blokady Androida (cała karta jest ukryta, gdy telefon jest zablokowany) i w każdym alercie; aplikacja PushWard i Mac go pokazują. Pominięte zachowuje dotychczasową wartość, ale karta utworzona od nowa zaczyna bez ukrycia: przy prywatnym kodzie ustawiaj je w każdym wywołaniu."
         },
         "subtitle": {
           "name": "Podtytuł",

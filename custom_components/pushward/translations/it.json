@@ -1733,7 +1733,7 @@
         },
         "sensitive": {
           "name": "Riservato",
-          "description": "Attivo tiene il codice fuori dalla schermata di blocco bloccata, dall'orologio, dal chip della barra di stato di Android e dall'avviso; la Dynamic Island e il Mac continuano a mostrarlo. Se omesso, resta il valore già impostato."
+          "description": "Attivo tiene il codice fuori dalla schermata di blocco, dalla Dynamic Island, dall'orologio, dalla schermata di blocco di Android (l'intera scheda è nascosta finché il telefono è bloccato) e da ogni avviso; l'app PushWard e il Mac lo mostrano. Se omesso, resta il valore già impostato, ma una scheda creata da capo parte non nascosta: attivalo a ogni chiamata per un codice privato."
         },
         "subtitle": {
           "name": "Sottotitolo",

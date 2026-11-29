@@ -1733,7 +1733,7 @@
         },
         "sensitive": {
           "name": "Vertraulich",
-          "description": "An hält den Code vom gesperrten Sperrbildschirm, der Uhr, dem Android-Statusleisten-Chip und der Benachrichtigung fern; Dynamic Island und Mac zeigen ihn weiter. Weggelassen bleibt der bisherige Wert."
+          "description": "An hält den Code vom Sperrbildschirm, der Dynamic Island, der Uhr, dem Android-Sperrbildschirm (die ganze Karte ist bei gesperrtem Telefon verborgen) und jeder Benachrichtigung fern; die PushWard-App und der Mac zeigen ihn. Weggelassen bleibt der bisherige Wert, aber eine neu angelegte Karte beginnt unverborgen: bei einem privaten Code bei jedem Aufruf setzen."
         },
         "subtitle": {
           "name": "Untertitel",

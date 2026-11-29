@@ -1733,7 +1733,7 @@
         },
         "sensitive": {
           "name": "Sensitibo",
-          "description": "Kapag naka-on, hindi ipinapakita ang code sa naka-lock na Lock Screen, sa relo, sa status bar chip ng Android at sa alert; ipinapakita pa rin ito ng Dynamic Island at ng Mac. Kapag hindi ibinigay, nananatili ang kasalukuyang value."
+          "description": "Kapag naka-on, hindi ipinapakita ang code sa Lock Screen, sa Dynamic Island, sa relo, sa lock screen ng Android (nakatago ang buong card habang naka-lock ang phone) at sa anumang alert; ipinapakita ito ng PushWard app at ng Mac. Kapag hindi ibinigay, nananatili ang kasalukuyang value, pero ang card na ginawang muli ay nagsisimulang hindi nakatago: i-on ito sa bawat tawag para sa pribadong code."
         },
         "subtitle": {
           "name": "Subtitle",

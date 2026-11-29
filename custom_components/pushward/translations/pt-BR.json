@@ -1733,7 +1733,7 @@
         },
         "sensitive": {
           "name": "Sigiloso",
-          "description": "Ativado mantém o código fora da tela de bloqueio bloqueada, do relógio, do chip da barra de status do Android e do alerta; a Dynamic Island e o Mac continuam mostrando. Se omitido, o valor atual é mantido."
+          "description": "Ativado mantém o código fora da tela de bloqueio, da Dynamic Island, do relógio, da tela de bloqueio do Android (o cartão inteiro fica oculto com o telefone bloqueado) e de todo alerta; o app PushWard e o Mac o mostram. Se omitido, o valor atual é mantido, mas um cartão criado de novo começa sem ocultar: ative em cada chamada de um código privado."
         },
         "subtitle": {
           "name": "Subtítulo",

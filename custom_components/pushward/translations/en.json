@@ -1733,7 +1733,7 @@
         },
         "sensitive": {
           "name": "Sensitive",
-          "description": "On keeps the code off the locked Lock Screen, the watch, the Android status bar chip and the alert; the Dynamic Island and the Mac still show it. Leave it out to keep the value already set."
+          "description": "On keeps the code off the Lock Screen, the Dynamic Island, the watch, the Android lock screen (the whole card is hidden while locked) and every alert; the PushWard app and the Mac show it. Left out, the value already set stays, but a card made anew starts unhidden: set it on every call for a private code."
         },
         "subtitle": {
           "name": "Subtitle",
