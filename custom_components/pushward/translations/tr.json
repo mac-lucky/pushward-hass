@@ -3097,6 +3097,11 @@
         "attention": "{total} denetimden {count} tanesi dikkat istiyor"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "Hedef"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "Değişince",

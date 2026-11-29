@@ -11,7 +11,9 @@ from urllib.parse import urlparse
 
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, UnitOfTime
 from homeassistant.core import HomeAssistant, State
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 from homeassistant.util.color import (
     color_hs_to_RGB,
@@ -133,6 +135,7 @@ from .const import (
     DEFAULT_TAP_ACTION_FOREGROUND,
     DEFAULT_TOTAL_STEPS,
     DEVICE_CLASS_ICONS,
+    DOMAIN,
     DOMAIN_DEFAULTS,
     IMAGE_SHAPES,
     IMAGE_TEMPLATES,
@@ -154,6 +157,7 @@ from .const import (
     PROGRESS_MODE_REMAINING,
     STATE_TEXT_PLACEHOLDER,
     TAP_ACTION_METHODS,
+    THRESHOLD_LABEL_MAX,
     TIMELINE_SERIES_LABEL_MAX,
     is_valid_image_url,
     is_valid_thumbhash,
@@ -170,6 +174,9 @@ _TIMELINE_CARRY_FIELDS = ("unit", "scale", "decimals", "smoothing", "thresholds"
 
 # Common (all-template) fields carried from last_content into completion.
 _COMMON_CARRY_FIELDS = ("background_color", "text_color")
+
+# The gauge target's label where Home Assistant's language has no translation (selector.gauge_target).
+GAUGE_TARGET_LABEL = "Target"
 
 # Mirrors server-side ValidateColor: 6- or 8-digit hex with optional '#', or
 # one of the server's allowlisted named colors (NAMED_COLORS, defined in const).
@@ -1249,12 +1256,15 @@ def map_content(
     hass: HomeAssistant | None = None,
     last_content: dict | None = None,
     progress_max: float | None = None,
+    target_label: str = GAUGE_TARGET_LABEL,
 ) -> dict:
     """Map HA state + attributes to a PushWard content dict.
 
     ``hass`` is required only when a value field is configured to read from a
     separate companion entity (CONF_*_ENTITY); without it those fields fall back
     to the tracked entity.
+
+    ``target_label`` labels a gauge's target, in the user's language (async_gauge_target_label).
 
     ``last_content`` is the previously sent frame. It is read by the steps
     template's live_progress anchor, which has to know when the current step
@@ -1395,7 +1405,7 @@ def map_content(
             content["progress"] = (value - min_val) / (max_val - min_val)
         else:
             content["progress"] = 1.0
-        if thresholds := _get_gauge_thresholds(state, entity_config, hass):
+        if thresholds := _get_gauge_thresholds(state, entity_config, hass, min_val, max_val, target_label):
             content["thresholds"] = thresholds
     elif template == "timeline":
         values = _get_timeline_values(state, entity_config, hass)
@@ -1998,17 +2008,41 @@ def _timeline_recorder_sources(state: State, entity_config: dict) -> dict[str, s
     return sources
 
 
-def _get_gauge_thresholds(state: State, entity_config: dict, hass: HomeAssistant | None) -> list[dict]:
-    """The target alone while it has a value (one threshold is drawn as the target), else the threshold rows.
+_HEAT_COOL_SET_POINTS = ("target_temp_low", "target_temp_high")
 
-    Empty when neither is set, and the merge patch then nulls a set the last frame sent.
+
+def _get_gauge_thresholds(
+    state: State, entity_config: dict, hass: HomeAssistant | None, low: float, high: float, target_label: str
+) -> list[dict]:
+    """The target while it has a value (one threshold is drawn as the target), else the threshold rows.
+
+    A thermostat in heat/cool mode has no single set point, so its two (target_temp_low/high) go out
+    as zone marks. The apps ignore a mark outside min..max, so a target there sends the rows instead.
+    Empty when none applies, and the merge patch then nulls a set the last frame sent.
     """
-    raw, _source = _resolve_raw(state, entity_config, CONF_TARGET_ENTITY, CONF_TARGET_ATTRIBUTE, hass)
-    if raw is not _NO_VALUE:
-        target = _coerce_scaled_value(raw, entity_config.get(CONF_TARGET_ATTRIBUTE))
-        if target is not None:
-            return [{"value": target, "label": "Target"}]
+    raw, source = _resolve_raw(state, entity_config, CONF_TARGET_ENTITY, CONF_TARGET_ATTRIBUTE, hass)
+    target = _coerce_scaled_value(raw, entity_config.get(CONF_TARGET_ATTRIBUTE)) if raw is not _NO_VALUE else None
+    if target is not None and low <= target <= high:
+        return [{"value": target, "label": target_label}]
+    if source is not None and (entity_config.get(CONF_TARGET_ENTITY) or entity_config.get(CONF_TARGET_ATTRIBUTE)):
+        band = [_coerce_scaled_value(source.attributes.get(key), None) for key in _HEAT_COOL_SET_POINTS]
+        if None not in band and low <= band[0] < band[1] <= high:
+            return [{"value": value} for value in band]
     return entity_config.get(CONF_THRESHOLDS) or []
+
+
+async def async_gauge_target_label(hass: HomeAssistant, entity_config: dict) -> str:
+    """The gauge target's label in Home Assistant's language, English when no translation loads."""
+    if entity_config.get(CONF_TEMPLATE) != "gauge" or not (
+        entity_config.get(CONF_TARGET_ENTITY) or entity_config.get(CONF_TARGET_ATTRIBUTE)
+    ):
+        return GAUGE_TARGET_LABEL
+    try:
+        strings = await async_get_translations(hass, hass.config.language, "selector", {DOMAIN})
+    except HomeAssistantError:
+        return GAUGE_TARGET_LABEL
+    label = str(strings.get(f"component.{DOMAIN}.selector.gauge_target.options.target") or "").strip()
+    return label[:THRESHOLD_LABEL_MAX] or GAUGE_TARGET_LABEL
 
 
 def _get_gauge_value(state: State, entity_config: dict, hass: HomeAssistant | None = None) -> float:

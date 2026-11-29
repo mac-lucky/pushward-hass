@@ -63,7 +63,7 @@ from .const import (
     WIDGET_TEMPLATE_HEATMAP,
     WIDGET_TEMPLATES,
 )
-from .content_mapper import lookup_registry_icon, map_content, with_cleared_keys
+from .content_mapper import async_gauge_target_label, lookup_registry_icon, map_content, with_cleared_keys
 from .e2e import E2EError, seal
 from .recorder_history import async_daily_values
 from .widget_manager import TrackedWidget, _entity_ids_for_widget, heatmap_read
@@ -238,6 +238,7 @@ async def _activity_preview(hass: HomeAssistant, data: dict, cfg: dict, saved: b
             registry_icon=lookup_registry_icon(hass, entity_id),
             hass=hass,
             progress_max=tracked.progress_max if tracked is not None and tracked.is_active else None,
+            target_label=await async_gauge_target_label(hass, cfg),
         )
     return {"name": manager._activity_name(entity_id, cfg), "content": content}
 

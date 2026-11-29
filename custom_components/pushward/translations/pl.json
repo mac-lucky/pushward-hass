@@ -3097,6 +3097,11 @@
         "attention": "Wymaga uwagi: {count} z {total}"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "Cel"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "Przy zmianie",

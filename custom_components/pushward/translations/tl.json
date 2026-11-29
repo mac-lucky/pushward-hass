@@ -3097,6 +3097,11 @@
         "attention": "{count} sa {total} ang kailangang tingnan"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "Target"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "Kapag nagbago",

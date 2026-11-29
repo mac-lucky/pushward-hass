@@ -3097,6 +3097,11 @@
         "attention": "{count} dari {total} perlu perhatian"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "Target"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "Saat berubah",

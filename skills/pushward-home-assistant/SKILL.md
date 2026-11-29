@@ -93,10 +93,11 @@ sensor); those companion entities refresh the card but never start or end it.
 - **Subtitle:** an entity/attribute, or Subtitle Columns that join several labelled values on
   one line (`ETA: 15 min`).
 - **Gauge target:** Target Attribute (a thermostat's `temperature`) or Target Entity shows the
-  set point next to the value (`19.5 -> 21`). Thresholds, up to 4 rows, are the marks used
-  while there is no target. A `climate` or `water_heater` entity gets the gauge suggested with
-  the current temperature, set point and range filled in. Don't repeat the target in the state
-  text. README: [Gauge targets](https://github.com/mac-lucky/pushward-hass#gauge-targets).
+  set point next to the value (`19.5 -> 21`); in heat/cool mode the two set points show as a
+  band. Thresholds, up to 4 rows, are the marks used while there is no target. A `climate` or
+  `water_heater` entity gets the gauge suggested with the current temperature, set point and
+  range filled in. Don't repeat the target in the state text.
+  README: [Gauge targets](https://github.com/mac-lucky/pushward-hass#gauge-targets).
 
 The full field list is the "All Step 2 fields" table in the README:
 https://github.com/mac-lucky/pushward-hass#add-a-tracked-entity-live-activity

@@ -3097,6 +3097,11 @@
         "attention": "{count} of {total} need attention"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "Target"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "On change",

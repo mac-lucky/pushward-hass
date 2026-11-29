@@ -3097,6 +3097,11 @@
         "attention": "{total} میں سے {count} پر توجہ درکار"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "ہدف"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "تبدیلی پر",

@@ -3097,6 +3097,11 @@
         "attention": "{total} में से {count} पर ध्यान चाहिए"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "लक्ष्य"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "बदलने पर",

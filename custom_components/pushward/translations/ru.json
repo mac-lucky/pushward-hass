@@ -3097,6 +3097,11 @@
         "attention": "Требуют внимания: {count} из {total}"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "Цель"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "При изменении",

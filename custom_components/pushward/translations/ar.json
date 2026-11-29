@@ -3097,6 +3097,11 @@
         "attention": "{count} من {total} تحتاج إلى انتباه"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "الهدف"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "عند التغيير",

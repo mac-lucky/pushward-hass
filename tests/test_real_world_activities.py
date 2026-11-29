@@ -58,7 +58,7 @@ from custom_components.pushward.const import (
     CONF_UNIT,
     CONF_VALUE_ATTRIBUTE,
 )
-from custom_components.pushward.content_mapper import map_content, with_cleared_keys
+from custom_components.pushward.content_mapper import async_gauge_target_label, map_content, with_cleared_keys
 
 from .conftest import (
     activity_updates,
@@ -371,19 +371,93 @@ def test_thermostat_set_point_is_the_gauge_target() -> None:
 
 
 def test_gauge_threshold_rows_stand_in_while_the_target_has_no_value() -> None:
-    """Rows are sent while the target is empty (heat_cool has no single set point); a target replaces them."""
+    """Rows are sent while the target is empty (the heating is off); a target replaces them."""
     rows = [{"value": 26.0, "color": "orange"}, {"value": 30.0, "color": "red", "label": "Hot"}]
     config = _thermostat_gauge(**{CONF_THRESHOLDS: rows})
-    heat_cool = make_mock_state(
-        "heat_cool",
-        {"current_temperature": 22.0, "temperature": None, "target_temp_low": 19.0, "target_temp_high": 25.0},
-        "climate.hallway",
-    )
-    assert map_content(heat_cool, config)["thresholds"] == rows
+    off = make_mock_state("off", {"current_temperature": 22.0, "temperature": None}, "climate.hallway")
+    assert map_content(off, config)["thresholds"] == rows
     heat = make_mock_state("heat", {"current_temperature": 22.0, "temperature": "23.5"}, "climate.hallway")
     content = map_content(heat, config)
     assert content["thresholds"] == [{"value": 23.5, "label": "Target"}]
     assert_valid_activity_content(content)
+
+
+@pytest.mark.parametrize("rows", [[], [{"value": 26.0, "color": "orange"}]])
+def test_heat_cool_thermostat_sends_its_two_set_points_as_zone_marks(rows: list) -> None:
+    """heat_cool has no single set point: target_temp_low/high go out as two unlabelled marks, rows or not."""
+    config = _thermostat_gauge(**{CONF_THRESHOLDS: rows})
+    heat_cool = make_mock_state(
+        "heat_cool",
+        {"current_temperature": 22.0, "temperature": None, "target_temp_low": 19, "target_temp_high": "25"},
+        "climate.hallway",
+    )
+    content = map_content(heat_cool, config)
+    assert content["thresholds"] == [{"value": 19.0}, {"value": 25.0}]
+    assert_valid_activity_content(content)
+    # Without a target configured the set points stay off the card, as before.
+    assert "thresholds" not in map_content(heat_cool, _thermostat_gauge(**{CONF_TARGET_ATTRIBUTE: ""}))
+
+
+def test_gauge_target_outside_the_range_sends_the_rows() -> None:
+    """The apps ignore a mark outside min..max, so an out-of-range target (or set point) leaves the rows."""
+    rows = [{"value": 20.0, "color": "orange"}, {"value": 24.0, "color": "red"}]
+    config = _thermostat_gauge(**{CONF_MIN_VALUE: 15.0, CONF_MAX_VALUE: 25.0, CONF_THRESHOLDS: rows})
+    heat = make_mock_state("heat", {"current_temperature": 22.0, "temperature": 26}, "climate.hallway")
+    assert map_content(heat, config)["thresholds"] == rows
+    heat_cool = make_mock_state(
+        "heat_cool",
+        {"current_temperature": 22.0, "temperature": None, "target_temp_low": 19.0, "target_temp_high": 27.0},
+        "climate.hallway",
+    )
+    assert map_content(heat_cool, config)["thresholds"] == rows
+
+
+async def test_gauge_target_label_reads_the_locale(hass: HomeAssistant) -> None:
+    """The target's label comes from selector.gauge_target in HA's language; other activities read nothing."""
+    hass.config.language = "de"
+    config = _thermostat_gauge()
+    label = await async_gauge_target_label(hass, config)
+    assert label == "Ziel"
+    heat = make_mock_state("heat", {"current_temperature": 19.5, "temperature": 21}, "climate.hallway")
+    assert map_content(heat, config, target_label=label)["thresholds"] == [{"value": 21.0, "label": "Ziel"}]
+    assert await async_gauge_target_label(hass, _thermostat_gauge(**{CONF_TARGET_ATTRIBUTE: ""})) == "Target"
+    assert await async_gauge_target_label(hass, make_entity_config()) == "Target"
+
+
+async def test_polish_thermostat_gauge_through_the_manager(hass: HomeAssistant) -> None:
+    """Start and update both label the target in HA's language; heat_cool swaps it for the two set points."""
+    hass.config.language = "pl"
+    api = make_activity_api()
+    config = _thermostat_gauge(**{CONF_START_STATES: ["*"], CONF_END_STATES: ["off"]})
+    manager = ActivityManager(hass, api, [config], make_mock_entry())
+    hass.states.async_set("climate.hallway", "off", {"current_temperature": 19.0, "temperature": None})
+    await manager.async_start()
+    api.create_activity.assert_not_called()
+
+    hass.states.async_set("climate.hallway", "heat", {"current_temperature": 19.5, "temperature": 21})
+    await hass.async_block_till_done()
+    assert _ongoing(api)[-1]["thresholds"] == [{"value": 21.0, "label": "Cel"}]
+    await bump_state(
+        manager,
+        hass,
+        "climate.hallway",
+        "climate.hallway",
+        "heat",
+        {"current_temperature": 20.0, "temperature": 21.5},
+    )
+    assert _ongoing(api)[-1]["thresholds"] == [{"value": 21.5, "label": "Cel"}]
+    await bump_state(
+        manager,
+        hass,
+        "climate.hallway",
+        "climate.hallway",
+        "heat_cool",
+        {"current_temperature": 20.0, "temperature": None, "target_temp_low": 19, "target_temp_high": 24},
+    )
+    assert _ongoing(api)[-1]["thresholds"] == [{"value": 19.0}, {"value": 24.0}]
+    for content in _ongoing(api):
+        assert_valid_activity_content(content)
+    await manager.async_stop()
 
 
 async def test_gauge_target_from_a_separate_entity(hass: HomeAssistant) -> None:

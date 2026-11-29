@@ -3097,6 +3097,11 @@
         "attention": "{total} இல் {count} கவனம் தேவை"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "இலக்கு"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "மாறும்போது",

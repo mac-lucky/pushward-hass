@@ -290,8 +290,10 @@ A gauge can show where the value should be. Set **Target Attribute** (or a **Tar
 source below) and while it holds a number the card shows it as the target next to the value, `19.5 °C -> 21 °C`,
 with a mark on the arc. **Thresholds** takes up to 4 rows of a value, an optional color and an optional label: one
 inside the range is drawn as the target too, two or more as zone marks only. A target that has a value replaces the
-rows, so the arrow stays; when it has none (a thermostat that is off, or in heat/cool mode with two set points) the
-rows go out instead, and with no rows the card is the plain gauge again.
+rows, so the arrow stays. A thermostat in heat/cool mode has two set points instead of one, so its
+`target_temp_low` and `target_temp_high` go out as two zone marks, the comfort band. When the target has no value
+(a thermostat that is off), or lies outside Min..Max where the apps would not draw it, the rows go out instead, and
+with no rows the card is the plain gauge again. The target's label follows Home Assistant's language.
 
 Pick a `climate` or `water_heater` entity and the flow suggests `gauge`, already set to `current_temperature`, the
 `temperature` set point as the target and the device's own min/max range. Its start state is `*` and its end state

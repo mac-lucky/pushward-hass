@@ -3097,6 +3097,11 @@
         "attention": "{total} 项中有 {count} 项需要注意"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "目标"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "变化时",

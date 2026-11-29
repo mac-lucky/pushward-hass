@@ -3097,6 +3097,11 @@
         "attention": "Потребують уваги: {count} з {total}"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "Ціль"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "При зміні",

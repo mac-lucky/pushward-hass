@@ -3097,6 +3097,11 @@
         "attention": "{count} sur {total} à vérifier"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "Cible"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "Au changement",

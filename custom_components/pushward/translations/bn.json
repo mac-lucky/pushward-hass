@@ -3097,6 +3097,11 @@
         "attention": "{total}টির মধ্যে {count}টিতে মনোযোগ দরকার"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "লক্ষ্য"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "পরিবর্তনে",

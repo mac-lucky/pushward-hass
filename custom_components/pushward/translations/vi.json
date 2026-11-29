@@ -3097,6 +3097,11 @@
         "attention": "{count}/{total} cần chú ý"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "Mục tiêu"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "Khi thay đổi",

@@ -3097,6 +3097,11 @@
         "attention": "{count} din {total} necesită atenție"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "Țintă"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "La schimbare",

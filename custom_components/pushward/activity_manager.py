@@ -82,6 +82,7 @@ from .content_mapper import (
     _finite_number,
     _get_timeline_values,
     _timeline_recorder_sources,
+    async_gauge_target_label,
     calendar_next_boundary,
     calendar_phase,
     is_calendar_config,
@@ -1075,6 +1076,7 @@ class ActivityManager:
                 registry_icon=tracked.registry_icon,
                 hass=self._hass,
                 progress_max=tracked.progress_max,
+                target_label=await async_gauge_target_label(self._hass, config),
             )
 
             # A board needs >=1 renderable tile. If every tile entity is still
@@ -1316,6 +1318,7 @@ class ActivityManager:
             hass=self._hass,
             last_content=tracked.last_content,
             progress_max=tracked.progress_max,
+            target_label=await async_gauge_target_label(self._hass, tracked.config),
         )
         # Inject the full log buffer before the dedup check so a new line counts as a change.
         self._apply_log_lines(tracked, content)

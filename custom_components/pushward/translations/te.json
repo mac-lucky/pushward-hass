@@ -3097,6 +3097,11 @@
         "attention": "{total} లో {count} కు శ్రద్ధ అవసరం"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "లక్ష్యం"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "మార్పు సమయంలో",

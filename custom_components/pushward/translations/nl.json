@@ -3097,6 +3097,11 @@
         "attention": "{count} van {total} vragen aandacht"
       }
     },
+    "gauge_target": {
+      "options": {
+        "target": "Doel"
+      }
+    },
     "widget_trigger_mode": {
       "options": {
         "event": "Bij wijziging",
