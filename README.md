@@ -1106,10 +1106,9 @@ implied by the action name; you no longer pass a `template` field.
 > it goes out as text. Quote a code typed straight into YAML, though: unquoted, `012345` is read
 > as an octal number and sent as `5349`. `qr` is an optional payload the Lock Screen draws as a QR code next to it,
 > at most 84 bytes. With `end_date` the card counts down, and the server ends the activity itself
-> once it passes, so nothing has to call `end_activity`. `qr` and `end_date` stay stored when a
-> later call to the same slug leaves them out, so the next code would show the last QR, and a
-> deadline that has passed ends the new card within seconds: send `qr: null` for a code with no QR
-> and `end_date: null` for one with no deadline. The card has no buttons; `tap_action` still works.
+> once it passes, so nothing has to call `end_activity`. A new code drops the stored `qr` and
+> `end_date` unless the same call sends them, so send them with every code that has them. Resending
+> the same code keeps both; send `qr: null` or `end_date: null` to take one off an unchanged code. The card has no buttons; `tap_action` still works.
 >
 > `sensitive: true` keeps the code off the Lock Screen (six dots instead), the Dynamic Island, the
 > watch, the Android lock screen (the whole card is hidden while the phone is locked) and status bar
