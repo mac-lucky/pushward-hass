@@ -92,6 +92,11 @@ sensor); those companion entities refresh the card but never start or end it.
   another entity, such as a direction-of-travel sensor).
 - **Subtitle:** an entity/attribute, or Subtitle Columns that join several labelled values on
   one line (`ETA: 15 min`).
+- **Gauge target:** Target Attribute (a thermostat's `temperature`) or Target Entity shows the
+  set point next to the value (`19.5 -> 21`). Thresholds, up to 4 rows, are the marks used
+  while there is no target. A `climate` or `water_heater` entity gets the gauge suggested with
+  the current temperature, set point and range filled in. Don't repeat the target in the state
+  text. README: [Gauge targets](https://github.com/mac-lucky/pushward-hass#gauge-targets).
 
 The full field list is the "All Step 2 fields" table in the README:
 https://github.com/mac-lucky/pushward-hass#add-a-tracked-entity-live-activity
@@ -135,6 +140,17 @@ on.
 `stat_list`, one Stat Rows row per room (label, entity, unit). Widgets update on state change
 by default (Trigger Mode `event`).
 
+**Doors and windows widget.** Add a tracked widget on a binary sensor group of the contacts
+(its members fill Checks) or on any one contact, template `status`, one Checks row per contact
+(entity, optional label, max 20), Stale After `3600`. Leave Label and Severity empty and the
+widget fills them from the checks ("2 of 7 need attention"). Every contact change is a widget
+update on the free plan's monthly allowance, so suggest Trigger Mode `poll` for busy doors.
+README: [Status checks](https://github.com/mac-lucky/pushward-hass#status-checks).
+
+A `progress` or `gauge` widget takes **Segments** (Style section, 2-10) to cut its bar or ring
+into equal parts. Checks, Segments and gauge marks need PushWard 1.34.0 (Android 1.8.0); older
+builds draw the widget or card without them.
+
 **To-do reminders.** Add a tracked to-do list, pick the `todo` entity, set Remind before due.
 Every open item with a due date gets a scheduled push; the Done button completes the item in
 Home Assistant.
@@ -150,6 +166,15 @@ Home Assistant.
 - Live Activities driven by an automation instead of a tracked entity:
   `pushward.create_activity`, then `pushward.update_activity_<template>` (for example
   `update_activity_countdown`), then `pushward.end_activity`.
+- `pushward.update_activity_code` puts a code to type or read out on the Lock Screen (a parcel
+  locker pickup code): `code` (quote it in YAML, or `012345` turns into a number), optional `qr`
+  and `end_date` (the server ends the card then), and `sensitive: true` on every call for a
+  private code. A new code drops the stored `qr` and `end_date`, so send them with it.
+- `pushward.update_activity_queue` lists things running side by side (washer, dryer,
+  dishwasher): send all `rows` (`label`, `status`, `progress`, `value`) on every call. Once every
+  row is done the server ends it, and a later call starts a new run with a new alert, so stop
+  sending then or pass `auto_end: false`. Code and queue need PushWard 1.34.0 (Android 1.8.0);
+  older builds show a generic card. README: [`update_activity_<template>`](https://github.com/mac-lucky/pushward-hass#pushwardupdate_activity_template).
 - `pushward.widget_refresh` pushes a widget now; `pushward.send_email` mails a verified
   address.
 - `pushward.mute` / `pushward.unmute` silence a notification source, an activity slug or `*`
@@ -179,7 +204,8 @@ subentry with its stored config, which is how you read one back.
   update is a patch: pass only what changes, for example
   `{"advanced": {"remove_on_end": true}}`, and the rest keeps its stored value.
 - Row editors take lists of objects (`run_while`, `icon_map`, `subtitle_columns`,
-  `stat_rows`); `run_while` states are one comma-separated string.
+  `stat_rows`, `status_checks`, `thresholds`); `run_while` states are one comma-separated
+  string. A gauge's `target_attribute`, `target_entity` and `thresholds` sit at the top level.
 - Each slug belongs to one owner. Two subentries, or a subentry and an automation, writing the
   same slug fight over the card; give a test copy its own slug.
 
