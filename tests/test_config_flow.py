@@ -45,6 +45,7 @@ from custom_components.pushward.config_flow import (
     _section_errors,
     _suggest_template,
     _suggest_widget_template,
+    _thermostat_gauge_defaults,
     _timeline_series_labels,
     _validate_integration_key,
     _widget_details_schema,
@@ -142,6 +143,8 @@ from custom_components.pushward.const import (
     CONF_SUBTITLE_TIMER_STYLE,
     CONF_TAP_ACTION_FOREGROUND,
     CONF_TAP_ACTION_URL,
+    CONF_TARGET_ATTRIBUTE,
+    CONF_TARGET_ENTITY,
     CONF_TEMPLATE,
     CONF_TEXT_COLOR,
     CONF_TEXT_COLOR_ATTRIBUTE,
@@ -175,6 +178,7 @@ from custom_components.pushward.const import (
     DEFAULT_VALUE_SCALE,
     DEFAULT_WIDGET_POLL_INTERVAL,
     DOMAIN,
+    GAUGE_THRESHOLDS_MAX,
     HISTORY_PERIOD_MAX,
     IMAGE_TEMPLATES,
     IMAGE_THUMBHASH_MAX,
@@ -4097,6 +4101,77 @@ async def test_flow_thresholds_persist_through_row_editor(hass: HomeAssistant) -
     assert result["type"] is FlowResultType.CREATE_ENTRY
     stored = next(iter(entry.subentries.values())).data
     assert stored[CONF_THRESHOLDS] == [{"value": 25.0, "color": "red", "label": "Hot"}, {"value": 18.0}]
+
+
+async def test_gauge_stores_its_target_and_threshold_rows(hass: HomeAssistant) -> None:
+    """A gauge's form has the target source and the threshold rows, top-level, and stores both."""
+    entry = _mock_entry()
+    entry.add_to_hass(hass)
+    rows = [{"value": 80.0, "color": "orange"}, {"value": 90.0, "color": "red", "label": "Hot"}]
+    result = await _add_entity_subentry(
+        hass,
+        entry,
+        template="gauge",
+        details_overrides={CONF_TARGET_ENTITY: "input_number.set_point", CONF_THRESHOLDS: rows},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    stored = next(iter(entry.subentries.values())).data
+    assert stored[CONF_TARGET_ENTITY] == "input_number.set_point"
+    assert stored[CONF_TARGET_ATTRIBUTE] == ""
+    assert stored[CONF_THRESHOLDS] == rows
+
+
+@pytest.mark.parametrize("count", [GAUGE_THRESHOLDS_MAX + 1, THRESHOLDS_MAX + 1])
+async def test_gauge_takes_at_most_four_thresholds(hass: HomeAssistant, count: int) -> None:
+    """Past 4 rows a gauge bounces with its own message, also past the timeline's 5."""
+    entry = _mock_entry()
+    entry.add_to_hass(hass)
+    rows = [{"value": float(i)} for i in range(count)]
+    result = await _add_entity_subentry(hass, entry, template="gauge", details_overrides={CONF_THRESHOLDS: rows})
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {CONF_THRESHOLDS: "too_many_gauge_thresholds"}
+    # The timeline keeps its own cap of 5.
+    assert len(_parse_thresholds(rows[:THRESHOLDS_MAX])) == THRESHOLDS_MAX
+
+
+async def test_thermostat_suggests_a_gauge_aimed_at_its_set_point(hass: HomeAssistant) -> None:
+    """climate suggests gauge, and the new gauge reads the current temperature with the set point as target."""
+    entry = _mock_entry()
+    entry.add_to_hass(hass)
+    hass.states.async_set(
+        "climate.hallway", "heat", {"current_temperature": 19.5, "temperature": 21, "min_temp": 7, "max_temp": 35}
+    )
+    assert _suggest_template(hass, "water_heater.boiler") == "gauge"
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_TYPE_ENTITY),
+        context={"source": config_entries.SOURCE_USER},
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], user_input={CONF_ENTITY_ID: "climate.hallway", CONF_TEMPLATE: "generic"}
+    )
+    assert result["step_id"] == "user"
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], user_input={CONF_ENTITY_ID: "climate.hallway", CONF_TEMPLATE: "gauge"}
+    )
+    assert result["step_id"] == "details"
+    suggested = _suggested_values(result)
+    assert suggested[CONF_VALUE_ATTRIBUTE] == "current_temperature"
+    assert suggested[CONF_TARGET_ATTRIBUTE] == "temperature"
+    assert suggested[CONF_UNIT] == hass.config.units.temperature_unit
+    # The state is the mode, so it runs in any mode but off.
+    keys = (CONF_MIN_VALUE, CONF_MAX_VALUE, CONF_START_STATES, CONF_END_STATES)
+    defaults = {k.schema: k.default() for k in result["data_schema"].schema if k in keys}
+    assert defaults == {CONF_MIN_VALUE: 7, CONF_MAX_VALUE: 35, CONF_START_STATES: ["*"], CONF_END_STATES: ["off"]}
+
+
+async def test_thermostat_gauge_defaults_only_for_a_thermostat_gauge(hass: HomeAssistant) -> None:
+    """Another template or domain gets no prefill; a thermostat without a usable range keeps 0-100."""
+    hass.states.async_set("water_heater.boiler", "eco", {"min_temp": 60, "max_temp": 40})
+    assert _thermostat_gauge_defaults(hass, "climate.hallway", "generic") == {}
+    assert _thermostat_gauge_defaults(hass, "sensor.temperature", "gauge") == {}
+    defaults = _thermostat_gauge_defaults(hass, "water_heater.boiler", "gauge")
+    assert CONF_MIN_VALUE not in defaults
+    assert defaults[CONF_TARGET_ATTRIBUTE] == "temperature"
 
 
 async def test_flow_invalid_number_nan_gauge(hass: HomeAssistant) -> None:

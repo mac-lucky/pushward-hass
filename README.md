@@ -238,6 +238,7 @@ A two-step flow. **Step 1** picks the entity and a template (a better template i
 | Severity | critical, warning, or info (alert template) |
 | Value Entity / Attribute | Numeric value (gauge/timeline), optionally from a separate entity |
 | Min / Max Value | Gauge range bounds (default: 0-100) |
+| Target Entity / Attribute, Thresholds | Gauge marks: a target such as a thermostat's set point, and up to 4 threshold rows. See [Gauge targets](#gauge-targets) |
 | Unit | Display unit (e.g. °C, %) |
 | Series | Rows mapping a tracked-entity attribute to a series label (multi-series timeline) |
 | Series Entities | Rows binding a separate entity as a timeline line (entity, optional attribute and label), max 10 total |
@@ -282,6 +283,23 @@ A `calendar` entity ignores Start/End States and follows its next timed event in
 #### Ending
 
 When an activity ends it first shows a completion frame (green, with the Completion Message) for 5 seconds, then ends, and the ended card stays on the Lock Screen for a while (Dismissal TTL sets how long). Turn on **Remove Right Away When It Ends** (Advanced) to skip all of that: one push ends the activity and takes the card off the phone at once.
+
+#### Gauge targets
+
+A gauge can show where the value should be. Set **Target Attribute** (or a **Target Entity**, read like the value
+source below) and while it holds a number the card shows it as the target next to the value, `19.5 °C -> 21 °C`,
+with a mark on the arc. **Thresholds** takes up to 4 rows of a value, an optional color and an optional label: one
+inside the range is drawn as the target too, two or more as zone marks only. A target that has a value replaces the
+rows, so the arrow stays; when it has none (a thermostat that is off, or in heat/cool mode with two set points) the
+rows go out instead, and with no rows the card is the plain gauge again.
+
+Pick a `climate` or `water_heater` entity and the flow suggests `gauge`, already set to `current_temperature`, the
+`temperature` set point as the target and the device's own min/max range. Its start state is `*` and its end state
+`off`: a thermostat's state is its mode (`heat`, `eco`), so the card stays up in any mode but off. A thermostat
+tracked on another template keeps working as before.
+
+The marks need PushWard 1.34.0 on iPhone, iPad, watch and Mac, or 1.8.0 on Android; older builds draw the gauge
+without them.
 
 #### Reading values from separate entities
 

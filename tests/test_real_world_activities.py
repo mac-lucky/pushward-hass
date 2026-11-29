@@ -26,7 +26,7 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from custom_components.pushward.activity_manager import ActivityManager
+from custom_components.pushward.activity_manager import ActivityManager, _companion_entity_ids
 from custom_components.pushward.const import (
     ACTIVITY_STATE_ENDED,
     ACTIVITY_STATE_ONGOING,
@@ -49,13 +49,16 @@ from custom_components.pushward.const import (
     CONF_STEP_LABELS,
     CONF_SUBTITLE_ATTRIBUTE,
     CONF_TAP_ACTION_URL,
+    CONF_TARGET_ATTRIBUTE,
+    CONF_TARGET_ENTITY,
     CONF_TEMPLATE,
+    CONF_THRESHOLDS,
     CONF_TILES,
     CONF_TOTAL_STEPS,
     CONF_UNIT,
     CONF_VALUE_ATTRIBUTE,
 )
-from custom_components.pushward.content_mapper import map_content
+from custom_components.pushward.content_mapper import map_content, with_cleared_keys
 
 from .conftest import (
     activity_updates,
@@ -329,7 +332,80 @@ def test_nest_thermostat_temperature_gauge() -> None:
     assert content["max_value"] == 32.0
     assert content["unit"] == "°C"
     assert content["icon"] == "mdi:thermostat"  # climate domain default
+    assert "thresholds" not in content  # no target configured: the plain gauge as before
     assert_valid_activity_content(content)
+
+
+def _thermostat_gauge(**overrides) -> dict:
+    return make_entity_config(
+        **{
+            CONF_ENTITY_ID: "climate.hallway",
+            CONF_SLUG: "ha-hallway",
+            CONF_TEMPLATE: "gauge",
+            CONF_VALUE_ATTRIBUTE: "current_temperature",
+            CONF_TARGET_ATTRIBUTE: "temperature",
+            CONF_MIN_VALUE: 7.0,
+            CONF_MAX_VALUE: 35.0,
+            CONF_UNIT: "°C",
+            **overrides,
+        }
+    )
+
+
+def test_thermostat_set_point_is_the_gauge_target() -> None:
+    """The set point goes out as the one threshold; with the heating off it goes, and the patch nulls it."""
+    config = _thermostat_gauge()
+    heating = make_mock_state("heat", {"current_temperature": 19.5, "temperature": 21}, "climate.hallway")
+    first = map_content(heating, config)
+    assert first["value"] == 19.5
+    assert first["thresholds"] == [{"value": 21.0, "label": "Target"}]
+    assert_valid_activity_content(first)
+
+    # An off thermostat reports no set point: the stored mark has to go, or the card keeps the old arrow.
+    off = make_mock_state("off", {"current_temperature": 19.0, "temperature": None}, "climate.hallway")
+    second = map_content(off, config)
+    assert "thresholds" not in second
+    patch = with_cleared_keys(second, first)
+    assert patch["thresholds"] is None
+    assert_valid_activity_content(patch)
+
+
+def test_gauge_threshold_rows_stand_in_while_the_target_has_no_value() -> None:
+    """Rows are sent while the target is empty (heat_cool has no single set point); a target replaces them."""
+    rows = [{"value": 26.0, "color": "orange"}, {"value": 30.0, "color": "red", "label": "Hot"}]
+    config = _thermostat_gauge(**{CONF_THRESHOLDS: rows})
+    heat_cool = make_mock_state(
+        "heat_cool",
+        {"current_temperature": 22.0, "temperature": None, "target_temp_low": 19.0, "target_temp_high": 25.0},
+        "climate.hallway",
+    )
+    assert map_content(heat_cool, config)["thresholds"] == rows
+    heat = make_mock_state("heat", {"current_temperature": 22.0, "temperature": "23.5"}, "climate.hallway")
+    content = map_content(heat, config)
+    assert content["thresholds"] == [{"value": 23.5, "label": "Target"}]
+    assert_valid_activity_content(content)
+
+
+async def test_gauge_target_from_a_separate_entity(hass: HomeAssistant) -> None:
+    """A boiler's set point helper is the target; it refreshes the card, and unavailable sends no mark."""
+    config = make_entity_config(
+        **{
+            CONF_ENTITY_ID: "sensor.boiler_temperature",
+            CONF_SLUG: "ha-boiler",
+            CONF_TEMPLATE: "gauge",
+            CONF_TARGET_ENTITY: "input_number.boiler_target",
+            CONF_MIN_VALUE: 20.0,
+            CONF_MAX_VALUE: 80.0,
+        }
+    )
+    assert "input_number.boiler_target" in _companion_entity_ids(config)
+    boiler = make_mock_state("48.5", {}, "sensor.boiler_temperature")
+    hass.states.async_set("input_number.boiler_target", "55")
+    content = map_content(boiler, config, hass=hass)
+    assert content["thresholds"] == [{"value": 55.0, "label": "Target"}]
+    assert_valid_activity_content(content)
+    hass.states.async_set("input_number.boiler_target", "unavailable")
+    assert "thresholds" not in map_content(boiler, config, hass=hass)
 
 
 def test_ecobee_fahrenheit_gauge() -> None:

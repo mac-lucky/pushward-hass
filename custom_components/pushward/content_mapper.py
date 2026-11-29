@@ -107,6 +107,8 @@ from .const import (
     CONF_SUBTITLE_ENTITY,
     CONF_TAP_ACTION_FOREGROUND,
     CONF_TAP_ACTION_URL,
+    CONF_TARGET_ATTRIBUTE,
+    CONF_TARGET_ENTITY,
     CONF_TEMPLATE,
     CONF_TEXT_COLOR,
     CONF_TEXT_COLOR_ATTRIBUTE,
@@ -1393,6 +1395,8 @@ def map_content(
             content["progress"] = (value - min_val) / (max_val - min_val)
         else:
             content["progress"] = 1.0
+        if thresholds := _get_gauge_thresholds(state, entity_config, hass):
+            content["thresholds"] = thresholds
     elif template == "timeline":
         values = _get_timeline_values(state, entity_config, hass)
         if values:
@@ -1992,6 +1996,19 @@ def _timeline_recorder_sources(state: State, entity_config: dict) -> dict[str, s
         sources[_single_series_label(state)] = entity_config.get(CONF_VALUE_ENTITY) or state.entity_id
 
     return sources
+
+
+def _get_gauge_thresholds(state: State, entity_config: dict, hass: HomeAssistant | None) -> list[dict]:
+    """The target alone while it has a value (one threshold is drawn as the target), else the threshold rows.
+
+    Empty when neither is set, and the merge patch then nulls a set the last frame sent.
+    """
+    raw, _source = _resolve_raw(state, entity_config, CONF_TARGET_ENTITY, CONF_TARGET_ATTRIBUTE, hass)
+    if raw is not _NO_VALUE:
+        target = _coerce_scaled_value(raw, entity_config.get(CONF_TARGET_ATTRIBUTE))
+        if target is not None:
+            return [{"value": target, "label": "Target"}]
+    return entity_config.get(CONF_THRESHOLDS) or []
 
 
 def _get_gauge_value(state: State, entity_config: dict, hass: HomeAssistant | None = None) -> float:

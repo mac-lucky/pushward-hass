@@ -30,6 +30,7 @@ from .config_flow import (
     _entity_reconfigure_defaults,
     _entity_template_schema,
     _heatmap_statistics,
+    _thermostat_gauge_defaults,
     _todo_data,
     _todo_schema,
     _widget_details_defaults,
@@ -201,7 +202,11 @@ async def _parse_draft(
     details = {key: value for key, value in draft.items() if key not in step1_keys}
     entity_id = step1[CONF_ENTITY_ID]
     if subentry_type == SUBENTRY_TYPE_ENTITY:
-        defaults = _entity_reconfigure_defaults(saved) if saved is not None else None
+        defaults = (
+            _entity_reconfigure_defaults(saved)
+            if saved is not None
+            else _thermostat_gauge_defaults(hass, entity_id, step1[CONF_TEMPLATE])
+        )
         schema = _details_schema(entity_id, step1[CONF_TEMPLATE], defaults=defaults, hass=hass)
         user_input, errors = _submitted(schema, details)
         return (None, errors) if errors else _entity_details_to_config(step1, user_input, hass)

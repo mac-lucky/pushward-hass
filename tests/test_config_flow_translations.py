@@ -296,6 +296,9 @@ ENTITY_FROZEN_FIELDS: dict[str, set[str]] = {
         "min_value",
         "max_value",
         "unit",
+        "target_entity",
+        "target_attribute",
+        "thresholds",
         "accent_from_progress",
     },
     "timeline": _ENTITY_COMMON

@@ -156,6 +156,8 @@ from .const import (
     CONF_SUBTITLE_TIMER_STYLE,
     CONF_TAP_ACTION_FOREGROUND,
     CONF_TAP_ACTION_URL,
+    CONF_TARGET_ATTRIBUTE,
+    CONF_TARGET_ENTITY,
     CONF_TEMPLATE,
     CONF_TEXT_COLOR,
     CONF_TEXT_COLOR_ATTRIBUTE,
@@ -224,6 +226,7 @@ from .const import (
     DOMAIN,
     FLOW_SLOT_INPUT,
     FLOW_SLOTS,
+    GAUGE_THRESHOLDS_MAX,
     HEATMAP_AGGREGATE_CHANGE,
     HEATMAP_AGGREGATE_MEAN,
     HEATMAP_AGGREGATES,
@@ -256,6 +259,7 @@ from .const import (
     SNOOZE_SECONDS_MAX,
     SNOOZE_SECONDS_MIN,
     SOUNDS,
+    START_STATE_ANY,
     STATE_TEXT_FORMATS,
     STATE_TEXT_PATTERN_MAX,
     STEP_LABEL_MAX,
@@ -757,7 +761,7 @@ _ENTITY_TOPLEVEL_EXTRA: dict[str, tuple[str, ...]] = {
     ),
     "alert": (CONF_SEVERITY, CONF_SEVERITY_LABEL),
     "steps": (CONF_TOTAL_STEPS, CONF_CURRENT_STEP_ENTITY, CONF_CURRENT_STEP_ATTR),
-    "gauge": (CONF_MIN_VALUE, CONF_MAX_VALUE, CONF_UNIT),
+    "gauge": (CONF_MIN_VALUE, CONF_MAX_VALUE, CONF_UNIT, CONF_THRESHOLDS),
     "timeline": (CONF_SERIES_ENTITIES, CONF_UNIT),
     "board": (CONF_TILES,),
     "log": (CONF_LOG_COLUMNS,),
@@ -1051,6 +1055,10 @@ def _is_gauge_like(state_obj: State, domain: str) -> bool:
     )
 
 
+# Thermostats read as a gauge: the current temperature, with the set point as the target.
+_THERMOSTAT_DOMAINS = frozenset({"climate", "water_heater"})
+
+
 def _suggest_template(hass: HomeAssistant | None, entity_id: str) -> str:
     """Suggest the best template for an entity based on domain/device_class/state_class."""
     if not entity_id or hass is None:
@@ -1060,7 +1068,7 @@ def _suggest_template(hass: HomeAssistant | None, entity_id: str) -> str:
 
     if domain in ("timer", "calendar"):
         return "countdown"
-    if domain == "light":
+    if domain == "light" or domain in _THERMOSTAT_DOMAINS:
         return "gauge"
     if domain == "media_player":
         return "media"
@@ -1073,6 +1081,25 @@ def _suggest_template(hass: HomeAssistant | None, entity_id: str) -> str:
         return "gauge"
 
     return "generic"
+
+
+def _thermostat_gauge_defaults(hass: HomeAssistant | None, entity_id: str, template: str) -> dict[str, Any]:
+    """A new thermostat gauge: the current temperature, the set point as its target, the device's own range."""
+    if template != "gauge" or hass is None or _entity_domain(entity_id) not in _THERMOSTAT_DOMAINS:
+        return {}
+    defaults: dict[str, Any] = {
+        # The state is the mode (heat, eco, ...), never the "heating" the domain default names.
+        CONF_START_STATES: [START_STATE_ANY],
+        CONF_END_STATES: ["off"],
+        CONF_VALUE_ATTRIBUTE: "current_temperature",
+        CONF_TARGET_ATTRIBUTE: "temperature",
+        CONF_UNIT: hass.config.units.temperature_unit,
+    }
+    state = hass.states.get(entity_id)
+    low, high = (state.attributes.get("min_temp"), state.attributes.get("max_temp")) if state else (None, None)
+    if isinstance(low, (int, float)) and isinstance(high, (int, float)) and low < high:
+        defaults[CONF_MIN_VALUE], defaults[CONF_MAX_VALUE] = low, high
+    return defaults
 
 
 # Domains whose primary state reads as an on/off-style status widget.
@@ -1323,6 +1350,10 @@ def _details_schema(
             )
         ] = _NUMBER_BOX_ANY
         fields[_attr_suggest_key(CONF_UNIT, d)] = vol.All(str, vol.Length(max=ACTIVITY_UNIT_MAX))
+        # The target is read like the value; while it has one it is the only threshold sent.
+        fields[_entity_source_key(CONF_TARGET_ENTITY, d)] = entity_selector
+        fields[_attr_suggest_key(CONF_TARGET_ATTRIBUTE, d)] = attr_selector
+        fields[_object_rows_key(CONF_THRESHOLDS, d, required=False)] = _THRESHOLDS_SELECTOR
     if template == "timeline":
         # Map attributes of the tracked entity to named series (a two-column row
         # editor: attribute -> label). A legacy 'attr=Label, ...' string is still accepted.
@@ -2150,7 +2181,7 @@ def _parse_entity_input(user_input: dict, hass: HomeAssistant | None = None) -> 
         known_labels = _timeline_series_labels(series, series_entities, entity_id, hass)
         if primary_series not in known_labels:
             raise vol.Invalid("unknown_primary_series", path=[CONF_PRIMARY_SERIES])
-    thresholds = _parse_thresholds(user_input.get(CONF_THRESHOLDS, ""))
+    thresholds = _parse_thresholds(user_input.get(CONF_THRESHOLDS, ""), gauge=template == "gauge")
     history_period_raw = user_input.get(CONF_HISTORY_PERIOD, DEFAULT_HISTORY_PERIOD)
 
     # Board tiles: a board needs at least one tile to render.
@@ -2224,6 +2255,8 @@ def _parse_entity_input(user_input: dict, hass: HomeAssistant | None = None) -> 
         CONF_SEVERITY_LABEL: user_input.get(CONF_SEVERITY_LABEL, ""),
         CONF_VALUE_ATTRIBUTE: user_input.get(CONF_VALUE_ATTRIBUTE, ""),
         CONF_VALUE_ENTITY: user_input.get(CONF_VALUE_ENTITY, ""),
+        CONF_TARGET_ATTRIBUTE: user_input.get(CONF_TARGET_ATTRIBUTE, ""),
+        CONF_TARGET_ENTITY: user_input.get(CONF_TARGET_ENTITY, ""),
         CONF_MIN_VALUE: min_v,
         CONF_MAX_VALUE: max_v,
         CONF_UNIT: user_input.get(CONF_UNIT, ""),
@@ -2621,7 +2654,11 @@ class PushWardEntitySubentryFlow(config_entries.ConfigSubentryFlow):
                     unique_id=entity_cfg[CONF_ENTITY_ID],
                 )
 
-        defaults = self._details_defaults if self._is_reconfigure else None
+        defaults = (
+            self._details_defaults
+            if self._is_reconfigure
+            else _thermostat_gauge_defaults(self.hass, entity_id, template)
+        )
         # Show each error on its section and open that section.
         errors = _section_errors(ENTITY_SECTIONS, _entity_toplevel_fields(template), errors)
         expand = set(errors) & ENTITY_SECTIONS.keys()
@@ -3851,19 +3888,17 @@ def _strict_threshold(item: object) -> dict:
     return threshold
 
 
-def _parse_thresholds(raw: object) -> list[dict]:
-    """Parse timeline thresholds from a row-editor list (or the legacy comma string).
+def _parse_thresholds(raw: object, *, gauge: bool = False) -> list[dict]:
+    """Parse timeline or gauge thresholds from a row-editor list (or the legacy comma string).
 
     From the form each row is a dict with the storage keys: ``{value, color?, label?}``.
     The legacy string form ('value[:color[:label]], ...', e.g. '25:red:Hot, 20') stays
-    accepted. Raises invalid_threshold / too_many_thresholds (past THRESHOLDS_MAX), and
-    applies the colour rule and label length cap to the rows.
+    accepted. Raises invalid_threshold / too_many_thresholds (past THRESHOLDS_MAX, or
+    too_many_gauge_thresholds past GAUGE_THRESHOLDS_MAX for a gauge), and applies the
+    colour rule and label length cap to the rows.
     """
     if isinstance(raw, list):
-        thresholds = [_strict_threshold(item) for item in raw]
-        if len(thresholds) > THRESHOLDS_MAX:
-            raise vol.Invalid("too_many_thresholds", path=[CONF_THRESHOLDS])
-        return thresholds
+        return _check_threshold_count([_strict_threshold(item) for item in raw], gauge)
     if not isinstance(raw, str) or not raw.strip():
         return []
     result: list[dict] = []
@@ -3882,9 +3917,15 @@ def _parse_thresholds(raw: object) -> list[dict]:
         if len(parts) > 2 and parts[2]:
             threshold["label"] = parts[2]
         result.append(threshold)
-    if len(result) > THRESHOLDS_MAX:
+    return _check_threshold_count(result, gauge)
+
+
+def _check_threshold_count(thresholds: list[dict], gauge: bool) -> list[dict]:
+    if gauge and len(thresholds) > GAUGE_THRESHOLDS_MAX:
+        raise vol.Invalid("too_many_gauge_thresholds", path=[CONF_THRESHOLDS])
+    if len(thresholds) > THRESHOLDS_MAX:
         raise vol.Invalid("too_many_thresholds", path=[CONF_THRESHOLDS])
-    return result
+    return thresholds
 
 
 def _todo_schema(defaults: Mapping[str, Any] | None = None) -> vol.Schema:
