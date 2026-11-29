@@ -142,10 +142,11 @@ on.
 by default (Trigger Mode `event`).
 
 **Doors and windows widget.** Add a tracked widget on a binary sensor group of the contacts
-(its members fill Checks) or on any one contact, template `status`, one Checks row per contact
-(entity, optional label, max 20), Stale After `3600`. Leave Label and Severity empty and the
-widget fills them from the checks ("2 of 7 need attention"). Every contact change is a widget
-update on the free plan's monthly allowance, so suggest Trigger Mode `poll` for busy doors.
+(a new widget gets its members as Checks) or on any one contact, template `status`, one Checks
+row per contact (entity, optional label, max 20), Stale After `3600`. Leave Label and Severity
+empty and the widget fills them from the checks ("2 of 7 need attention"). Every contact change
+is a widget update on the free plan's monthly allowance, so suggest Trigger Mode `poll` for
+busy doors.
 README: [Status checks](https://github.com/mac-lucky/pushward-hass#status-checks).
 
 A `progress` or `gauge` widget takes **Segments** (Style section, 2-10) to cut its bar or ring

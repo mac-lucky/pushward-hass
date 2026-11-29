@@ -895,12 +895,16 @@ def _check_pending(state: State | None) -> bool:
     return state is None or (state.state == STATE_UNAVAILABLE and bool(state.attributes.get(ATTR_RESTORED)))
 
 
+# The domains a check rates by their state; a check on any other domain is always info.
+CHECK_RATED_DOMAINS = frozenset({"binary_sensor", "cover", "lock"})
+
+
 def _check_severity(state: State | None) -> str | None:
     """binary_sensor: off is success, on a warning (critical for a hazard class).
 
     connectivity is inverted: on (connected) is success, off a warning. A cover is
     success while closed, a lock while locked (jammed is critical); any other state
-    of theirs is a warning. Any other domain is info.
+    of theirs is a warning. Any other domain (not in CHECK_RATED_DOMAINS) is info.
 
     Unavailable or unknown is a warning on every domain: a door sensor that stopped
     reporting must not read as closed. None while the check is pending.
@@ -910,14 +914,14 @@ def _check_severity(state: State | None) -> str | None:
     if _is_unavailable(state):
         return "warning"
     assert state is not None
+    if state.domain not in CHECK_RATED_DOMAINS:
+        return "info"
     if state.domain == "cover":
         return "success" if state.state == "closed" else "warning"
     if state.domain == "lock":
         if state.state == "jammed":
             return "critical"
         return "success" if state.state == "locked" else "warning"
-    if state.domain != "binary_sensor":
-        return "info"
     device_class = state.attributes.get("device_class")
     if (state.state == "on") == (device_class == "connectivity"):
         return "success"

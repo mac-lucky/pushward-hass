@@ -331,6 +331,7 @@ from .content_mapper import get_domain_defaults, is_valid_color, sanitize_slug
 from .e2e import E2EError, key_id, parse_key
 from .media_control import new_control_token
 from .recorder_history import async_statistics_info, statistics_has_mean, statistics_has_min_max
+from .widget_mapper import CHECK_RATED_DOMAINS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1104,15 +1105,20 @@ def _thermostat_gauge_defaults(hass: HomeAssistant | None, entity_id: str, templ
 
 
 def _group_members(hass: HomeAssistant | None, entity_id: str) -> list[str]:
-    """The member entity_ids of a group (a group helper or the old group domain), [] for anything else."""
+    """A group's members a status check can rate (binary sensors, covers, locks), [] for anything else.
+
+    Any group with an entity_id list counts: a group helper or the old group domain. Any other member
+    (a switch, a light) always reads as info, so it could never move the widget.
+    """
     state = hass.states.get(entity_id) if hass is not None and entity_id else None
     members = state.attributes.get(ATTR_ENTITY_ID) if state is not None else None
-    return [m for m in members if isinstance(m, str)] if isinstance(members, (list, tuple)) else []
+    if not isinstance(members, (list, tuple)):
+        return []
+    return [m for m in members if isinstance(m, str) and _entity_domain(m) in CHECK_RATED_DOMAINS]
 
 
-# Domains whose primary state reads as an on/off-style status widget. An old-style
-# group is one too: its members become the checks.
-_STATUS_WIDGET_DOMAINS = frozenset({"binary_sensor", "lock", "switch", "cover", "group"})
+# Domains whose primary state reads as an on/off-style status widget.
+_STATUS_WIDGET_DOMAINS = frozenset({"binary_sensor", "lock", "switch", "cover"})
 # Domains whose state or attributes are a point in time, not a measurement.
 _COUNTDOWN_WIDGET_DOMAINS = frozenset({"timer", "input_datetime", "calendar"})
 
@@ -1125,7 +1131,8 @@ def _suggest_widget_template(hass: HomeAssistant | None, entity_id: str) -> str:
     domain = _entity_domain(entity_id)
     if domain in _COUNTDOWN_WIDGET_DOMAINS:
         return WIDGET_TEMPLATE_COUNTDOWN
-    if domain in _STATUS_WIDGET_DOMAINS:
+    # A group of doors, windows or locks (any domain): its members become the checks.
+    if domain in _STATUS_WIDGET_DOMAINS or _group_members(hass, entity_id):
         return WIDGET_TEMPLATE_STATUS
 
     state_obj = hass.states.get(entity_id)
@@ -3446,10 +3453,11 @@ def _widget_details_defaults(
 ) -> dict[str, Any]:
     """The details form's defaults: the prepared stored config on reconfigure, {} on add.
 
-    A status widget on a group starts with its members as the checks, unless a list is stored (even an empty one).
+    A widget on a group that becomes a status widget (added, or switched from another template) starts
+    with the members as its checks. A stored status widget keeps its own list, or its lack of one.
     """
     defaults = dict(saved)
-    if template == WIDGET_TEMPLATE_STATUS and members:
+    if template == WIDGET_TEMPLATE_STATUS and members and saved.get(CONF_WIDGET_TEMPLATE) != WIDGET_TEMPLATE_STATUS:
         defaults.setdefault(CONF_STATUS_CHECKS, [{CONF_ENTITY_ID: m} for m in members[:WIDGET_MAX_CHECKS]])
     # A stored choice the (possibly new) entity cannot serve falls back to its default.
     if template == WIDGET_TEMPLATE_HEATMAP and not _heatmap_aggregate_supported(

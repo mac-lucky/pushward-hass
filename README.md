@@ -577,10 +577,12 @@ Checks:
 Stale After: 3600
 ```
 
-Start a status widget on a group, a group helper (binary sensor, cover, lock or switch group) or an old-style
-`group.*` entity, and Checks comes filled with its members: the first 20, labels blank so each shows its name.
-They are ordinary rows from there; reconfiguring never refills a list you emptied. An old-style group also gets
-`status` suggested.
+Start a status widget on a group helper or an old-style `group.*` entity and Checks comes filled with its binary
+sensors, covers and locks: the first 20, labels blank so each shows its name. Other members, such as switches,
+lights or people, always count as info, so they are left out, and a group with none of the three gets no checks.
+A group with any of them also gets `status` suggested. The list is filled only when a widget becomes a status
+widget (added, or switched to status from another template); after that they are ordinary rows, and reconfiguring
+an existing status widget never changes its checks, even when it has none.
 
 The marks need PushWard 1.34.0 on iPhone, iPad, watch and Mac, or 1.8.0 on Android. Older builds keep drawing
 the plain status widget, which is why the label and severity are still sent. Set **Stale After** too: a widget

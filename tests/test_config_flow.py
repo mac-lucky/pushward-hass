@@ -26,6 +26,7 @@ from custom_components.pushward.config_flow import (
     _entity_reconfigure_defaults,
     _entity_toplevel_fields,
     _flatten_section_input,
+    _group_members,
     _hex_to_rgb,
     _kv_rows_to_map,
     _map_to_kv_rows,
@@ -5222,11 +5223,12 @@ async def test_status_widget_check_errors(hass: HomeAssistant, rows: list, error
 
 
 async def test_status_widget_on_a_group_starts_with_its_members_as_checks(hass: HomeAssistant) -> None:
-    """A group's members prefill Checks, labels left to the friendly names; the old group domain suggests status."""
+    """A group's rated members prefill Checks, labels left to the friendly names; such a group suggests status."""
     entry = _mock_entry()
     entry.add_to_hass(hass)
     members = ["binary_sensor.front_door", "binary_sensor.back_door"]
-    hass.states.async_set("binary_sensor.all_doors", "off", {"entity_id": members})
+    # The light would always read as info, so it is left out.
+    hass.states.async_set("binary_sensor.all_doors", "off", {"entity_id": [*members, "light.porch"]})
     hass.states.async_set("group.windows", "off", {"entity_id": ("binary_sensor.kitchen_window",)})
     assert _suggest_widget_template(hass, "group.windows") == WIDGET_TEMPLATE_STATUS
     result = await hass.config_entries.subentries.async_init(
@@ -5251,6 +5253,51 @@ def test_group_checks_prefill_is_capped_and_never_replaces_a_stored_list() -> No
         CONF_STATUS_CHECKS: []
     }
     assert CONF_STATUS_CHECKS not in _widget_details_defaults(WIDGET_TEMPLATE_VALUE, {}, {}, members)
+    # A status widget saved before checks existed stores no list: it stays without one.
+    released = {CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_STATUS}
+    assert CONF_STATUS_CHECKS not in _widget_details_defaults(WIDGET_TEMPLATE_STATUS, released, {}, members)
+    switched = {CONF_WIDGET_TEMPLATE: WIDGET_TEMPLATE_VALUE}
+    assert _widget_details_defaults(WIDGET_TEMPLATE_STATUS, switched, {}, members)[CONF_STATUS_CHECKS] == prefilled
+
+
+async def test_groups_whose_members_checks_cannot_rate_get_no_prefill(hass: HomeAssistant) -> None:
+    """Switches, lights and persons always read as info: no members, and no status suggestion for their group."""
+    hass.states.async_set("switch.pumps", "on", {"entity_id": ["switch.a", "switch.b"]})
+    hass.states.async_set("group.lights", "on", {"entity_id": ["light.hall", "light.porch"]})
+    hass.states.async_set("group.family", "home", {"entity_id": ["person.anna"]})
+    assert _group_members(hass, "switch.pumps") == []
+    assert _suggest_widget_template(hass, "switch.pumps") == WIDGET_TEMPLATE_STATUS  # the switch domain, as before
+    assert _suggest_widget_template(hass, "group.lights") == WIDGET_TEMPLATE_VALUE
+    assert _suggest_widget_template(hass, "group.family") == WIDGET_TEMPLATE_VALUE
+    hass.states.async_set("light.downstairs", "on", {"entity_id": ["light.hall"], "brightness": 128})
+    assert _group_members(hass, "light.downstairs") == []
+
+
+async def test_reconfiguring_a_released_status_widget_on_a_group_adds_no_checks(hass: HomeAssistant) -> None:
+    """A status widget saved without a checks list keeps sending what it did; a switch into status gets the members."""
+    members = ["binary_sensor.front_door", "binary_sensor.back_door"]
+    hass.states.async_set("binary_sensor.all_doors", "off", {"entity_id": members})
+    status = _widget_subentry_data(
+        **{CONF_ENTITY_ID: "binary_sensor.all_doors", CONF_SLUG: "ha-doors", CONF_WIDGET_TEMPLATE: "status"}
+    )
+    value = _widget_subentry_data(**{CONF_ENTITY_ID: "binary_sensor.all_doors", CONF_SLUG: "ha-doors-value"})
+    entry = _mock_entry(subentries_data=[status, value])
+    entry.add_to_hass(hass)
+    ids = {sub.data[CONF_SLUG]: sid for sid, sub in entry.subentries.items()}
+
+    async def reconfigure(slug: str) -> dict:
+        step1 = {CONF_ENTITY_ID: "binary_sensor.all_doors", CONF_WIDGET_TEMPLATE: "status", CONF_SLUG: slug}
+        result = await entry.start_subentry_reconfigure_flow(hass, ids[slug])
+        result = await hass.config_entries.subentries.async_configure(result["flow_id"], user_input=step1)
+        assert result["step_id"] == "details"
+        # Submitted without touching Checks, so the form's default is what gets saved.
+        details = _nest_widget(WIDGET_TEMPLATE_STATUS, {CONF_WIDGET_NAME: "Doors"})
+        result = await hass.config_entries.subentries.async_configure(result["flow_id"], user_input=details)
+        assert result["reason"] == "reconfigure_successful"
+        return dict(entry.subentries[ids[slug]].data)
+
+    assert (await reconfigure("ha-doors"))[CONF_STATUS_CHECKS] == []
+    assert (await reconfigure("ha-doors-value"))[CONF_STATUS_CHECKS] == [{CONF_ENTITY_ID: m} for m in members]
 
 
 def test_parse_widget_input_checks_stay_optional_and_status_only() -> None:
