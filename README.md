@@ -1668,14 +1668,14 @@ apply at add time only - a player tracked before 0.43.0 still carries the old me
 | switch | on | off | mdi:toggle-switch-variant |
 | light | on | off | mdi:lightbulb |
 | fan | on | off | mdi:fan |
-| climate | heating, cooling | off, idle | mdi:thermostat |
+| climate | `*` (any mode but off) | off | mdi:thermostat |
 | vacuum | cleaning | docked, idle | mdi:robot-vacuum |
 | media_player | playing, buffering | off, idle, standby | mdi:cast |
 | lock | unlocked | locked | mdi:lock |
 | cover | opening, closing | open, closed | mdi:window-open |
 | timer | active | idle, paused | mdi:timer-outline |
 | update | on | off | mdi:package-up |
-| water_heater | heating | off, idle | mdi:water-boiler |
+| water_heater | `*` (any mode but off) | off | mdi:water-boiler |
 | device_tracker | `*` (any state but the end states) | home | mdi:map-marker-account |
 | person | `*` (any state but the end states) | home | mdi:account-arrow-right |
 | calendar | *(not used: the event window drives it)* | *(not used)* | mdi:calendar |

@@ -260,7 +260,6 @@ from .const import (
     SNOOZE_SECONDS_MAX,
     SNOOZE_SECONDS_MIN,
     SOUNDS,
-    START_STATE_ANY,
     STATE_TEXT_FORMATS,
     STATE_TEXT_PATTERN_MAX,
     STEP_LABEL_MAX,
@@ -1090,9 +1089,6 @@ def _thermostat_gauge_defaults(hass: HomeAssistant | None, entity_id: str, templ
     if template != "gauge" or hass is None or _entity_domain(entity_id) not in _THERMOSTAT_DOMAINS:
         return {}
     defaults: dict[str, Any] = {
-        # The state is the mode (heat, eco, ...), never the "heating" the domain default names.
-        CONF_START_STATES: [START_STATE_ANY],
-        CONF_END_STATES: ["off"],
         CONF_VALUE_ATTRIBUTE: "current_temperature",
         CONF_TARGET_ATTRIBUTE: "temperature",
         CONF_UNIT: hass.config.units.temperature_unit,

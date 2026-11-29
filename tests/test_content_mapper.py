@@ -752,8 +752,10 @@ def test_get_domain_defaults_known():
 def test_get_domain_defaults_climate():
     defaults = get_domain_defaults("climate")
     assert defaults["icon"] == "mdi:thermostat"
-    assert "heating" in defaults["start_states"]
-    assert "off" in defaults["end_states"]
+    # The state is the mode, never hvac_action's "heating".
+    assert defaults["start_states"] == ["*"]
+    assert defaults["end_states"] == ["off"]
+    assert get_domain_defaults("water_heater")["start_states"] == ["*"]
 
 
 def test_get_domain_defaults_unknown():

@@ -1034,10 +1034,12 @@ DOMAIN_DEFAULTS: dict[str, dict] = {
         "start_states": ["on"],
         "end_states": ["off"],
     },
+    # A thermostat's state is its mode (heat, cool, auto, eco, ...): heating and idle are
+    # only the hvac_action attribute, so any mode but off starts it.
     "climate": {
         "icon": "mdi:thermostat",
-        "start_states": ["heating", "cooling"],
-        "end_states": ["off", "idle"],
+        "start_states": [START_STATE_ANY],
+        "end_states": ["off"],
     },
     "vacuum": {
         "icon": "mdi:robot-vacuum",
@@ -1094,8 +1096,8 @@ DOMAIN_DEFAULTS: dict[str, dict] = {
     },
     "water_heater": {
         "icon": "mdi:water-boiler",
-        "start_states": ["heating"],
-        "end_states": ["off", "idle"],
+        "start_states": [START_STATE_ANY],
+        "end_states": ["off"],
     },
     # Away from home: a zone name or not_home both start it, coming home ends it.
     "device_tracker": {
