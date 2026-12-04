@@ -305,7 +305,7 @@ async def test_washer_counts_down_and_says_when_done(hass: HomeAssistant, api: A
     await _set(hass, "sensor.washer_power", "480", _POWER)
 
     api.create_activity.assert_awaited_once_with(
-        slug="ha-washer", name="Washer", priority=1, ended_ttl=None, stale_ttl=60 * 180, dismissal_ttl=None
+        slug="ha-washer", name="Washer", priority=1, ended_ttl=None, stale_ttl=None, dismissal_ttl=None
     )
     [frame] = _updates(api, "ongoing")
     assert frame == {
@@ -389,6 +389,100 @@ async def test_washer_moves_the_countdown_only_when_the_estimate_moves(
     assert len(frames) == 2
     assert frames[1]["start_date"] == start
     assert frames[1]["end_date"] == _now() + 53 * 60
+
+
+async def test_washer_estimate_held_while_it_heats_costs_few_updates(
+    hass: HomeAssistant, api: AsyncMock, freezer
+) -> None:
+    """A remaining time that stands still pushes the estimate out with the clock."""
+    hass.states.async_set("sensor.washer_power", "1", _POWER)
+    hass.states.async_set("sensor.washer_remaining", "30", {"unit_of_measurement": "min"})
+    await _use_blueprint(
+        hass, "washer_countdown", {"power_sensor": "sensor.washer_power", "remaining_sensor": "sensor.washer_remaining"}
+    )
+    await _set(hass, "sensor.washer_power", "600", _POWER)
+
+    for _ in range(20):
+        await _wait(hass, freezer, minutes=2, seconds=1)
+        last = _updates(api, "ongoing")[-1]["end_date"]
+        assert last > _now() + 120, "runs out before the next check"
+        assert _now() + 30 * 60 - last < 10 * 60, "fell more than ten minutes behind the sensor"
+    # 40 minutes held: about one update every ten minutes, not one every four.
+    assert len(_updates(api, "ongoing")) <= 1 + 40 // 10
+
+
+async def test_washer_remaining_time_refreshed_every_few_minutes_costs_few_updates(
+    hass: HomeAssistant, api: AsyncMock, freezer
+) -> None:
+    """Between two refreshes the estimate drifts later, then snaps back: neither is news."""
+    hass.states.async_set("sensor.washer_power", "1", _POWER)
+    hass.states.async_set("sensor.washer_remaining", "110", {"unit_of_measurement": "min"})
+    await _use_blueprint(
+        hass, "washer_countdown", {"power_sensor": "sensor.washer_power", "remaining_sensor": "sensor.washer_remaining"}
+    )
+    await _set(hass, "sensor.washer_power", "600", _POWER)
+
+    for minute in range(1, 110):
+        await _wait(hass, freezer, minutes=1)
+        if minute % 5 == 0:
+            await _set(hass, "sensor.washer_remaining", str(110 - minute), {"unit_of_measurement": "min"})
+    # The start, and the step past the end of the countdown just before the finish.
+    assert len(_updates(api, "ongoing")) <= 3
+
+
+async def test_washer_long_program_from_its_remaining_time_runs_to_the_end(
+    hass: HomeAssistant, api: AsyncMock, freezer
+) -> None:
+    """A 5 h wash and dry with the expected length left at 90: the sensor's program counts, not the default."""
+    hass.states.async_set("sensor.washer_power", "1", _POWER)
+    finish = dt_util.utcnow() + timedelta(hours=5)
+    hass.states.async_set("sensor.washer_finish", finish.isoformat(), {"device_class": "timestamp"})
+    await _use_blueprint(
+        hass, "washer_countdown", {"power_sensor": "sensor.washer_power", "remaining_sensor": "sensor.washer_finish"}
+    )
+    start = _now()
+    await _set(hass, "sensor.washer_power", "600", _POWER)
+
+    # A stale_ttl from the 90 minutes would have the server end it after 4.5 h
+    # without an update; the countdown ends by itself if this run is lost.
+    assert api.create_activity.call_args.kwargs["stale_ttl"] is None
+    assert all(call.kwargs.get("stale_ttl") is None for call in api.update_activity.call_args_list)
+    while _now() < start + 5 * 3600 - 60:
+        await _wait(hass, freezer, minutes=2, seconds=1)
+    assert _updates(api, "ended") == []
+    assert _notifications(api) == []
+    assert _updates(api, "ongoing")[0]["end_date"] == start + 5 * 3600
+
+    await _set(hass, "sensor.washer_power", "0.5", _POWER)
+    await _wait(hass, freezer, minutes=5, seconds=1)
+    assert _updates(api, "ended") == [{"completion_message": "Done"}]
+    [note] = _notifications(api)
+    assert note["title"] == "Washer is done"
+
+
+async def test_washer_long_program_that_never_ends_is_let_go_past_its_reported_finish(
+    hass: HomeAssistant, api: AsyncMock, freezer
+) -> None:
+    """The ceiling follows the finish the sensor first reported, so it still comes when the sensor runs out."""
+    hass.states.async_set("sensor.washer_power", "1", _POWER)
+    finish = dt_util.utcnow() + timedelta(hours=5)
+    hass.states.async_set("sensor.washer_finish", finish.isoformat(), {"device_class": "timestamp"})
+    await _use_blueprint(
+        hass, "washer_countdown", {"power_sensor": "sensor.washer_power", "remaining_sensor": "sensor.washer_finish"}
+    )
+    start = _now()
+    await _set(hass, "sensor.washer_power", "600", _POWER)
+    await _wait(hass, freezer, minutes=20)
+    await _set(hass, "sensor.washer_power", "6", _POWER)  # idles above the finished threshold
+
+    ceiling = start + (5 * 60 + 180) * 60
+    while not _updates(api, "ended"):
+        assert _now() < ceiling + 2 * 60 + 5, "still moving the countdown past the ceiling"
+        await _wait(hass, freezer, minutes=2, seconds=1)
+    assert _now() >= ceiling
+    assert _updates(api, "ended") == [{"completion_message": "Lost track"}]
+    [note] = _notifications(api)
+    assert note["title"] == "Washer: countdown stopped"
 
 
 async def test_washer_unreadable_estimate_keeps_the_countdown(hass: HomeAssistant, api: AsyncMock, freezer) -> None:
@@ -790,6 +884,46 @@ async def test_print_finishing_while_an_update_is_out_still_ends(hass: HomeAssis
     assert _updates(api, "ended") == [{"completion_message": "Finished"}]
     [note] = _notifications(api)
     assert note["title"] == "3D printer finished the print"
+
+
+async def test_print_lets_go_of_a_printer_that_stops_printing_without_finishing(
+    hass: HomeAssistant, api: AsyncMock, freezer
+) -> None:
+    """Offline or idle never ends a print, so without a way out the run would take over the next one."""
+    await _start_print(hass, {"printer_name": "P1S"})
+    await _set(hass, "sensor.p1s_print_progress", "40", {"unit_of_measurement": "%"})
+
+    # A Wi-Fi drop: back to printing within the hour, still the same print.
+    await _set(hass, "sensor.p1s_print_status", "offline")
+    await _wait(hass, freezer, hours=1)
+    await _set(hass, "sensor.p1s_print_status", "running")
+    assert _updates(api, "ended") == []
+
+    # Switched off at 40%: let go once it has not printed for six hours.
+    await _set(hass, "sensor.p1s_print_status", "offline")
+    away = _now()
+    for _ in range(80):
+        if _updates(api, "ended"):
+            break
+        await _wait(hass, freezer, minutes=5)
+    assert away + 6 * 3600 <= _now() <= away + 6 * 3600 + 5 * 60
+    assert _updates(api, "ended") == [{"completion_message": "Offline"}]
+    [note] = _notifications(api)
+    assert note["title"] == "P1S stopped printing"
+    assert note["body"] == "Offline at 40% for 6 hours, so the activity ended."
+    sent = len(_updates(api, "ongoing"))
+
+    # Back on the next day: idle starts nothing, and the next print is a run of its own.
+    await _wait(hass, freezer, hours=14)
+    await _set(hass, "sensor.p1s_print_status", "idle")
+    assert len(_updates(api, "ongoing")) == sent
+    await _set(hass, "sensor.p1s_print_progress", "0", {"unit_of_measurement": "%"})
+    await _set(hass, "sensor.p1s_print_status", "running")
+    assert api.create_activity.await_count == 2
+    await _wait(hass, freezer, hours=1)
+    await _set(hass, "sensor.p1s_print_progress", "100", {"unit_of_measurement": "%"})
+    await _set(hass, "sensor.p1s_print_status", "finish")
+    assert _notifications(api)[-1]["body"] == "Printed in 1 h 0 min."
 
 
 async def test_print_says_how_it_went_when_its_live_activity_calls_are_refused(

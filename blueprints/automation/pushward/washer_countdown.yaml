@@ -16,16 +16,20 @@ blueprint:
 
     The countdown runs for the expected cycle length. If the appliance reports
     its own remaining time or finish time, pick that sensor too: it takes
-    precedence, and the countdown follows it whenever it moves by more than two
-    minutes. When the countdown gets close to zero and the cycle is not over
-    yet, it moves on a few minutes at a time, so it never shows done early.
+    precedence. The countdown follows it when the finish moves more than two
+    minutes earlier. A later finish waits until it is ten minutes off, since a
+    remaining time that stands still while the machine heats would otherwise
+    cost an update every few minutes. When the countdown gets close to zero
+    and the cycle is not over yet, it moves on (to the sensor's finish, or a
+    few minutes at a time), so it never shows done early.
 
 
     A cycle that never seems to end is let go after three times the expected
-    length, or three hours past it if that is later. That happens when the plug
-    stops reporting or the machine idles above the finished threshold. The
-    countdown then ends and a notification says why, so the activity does not
-    use up your Live Activity updates.
+    length, or three hours past it if that is later; with a remaining time
+    sensor, never before three hours past the finish it first reported. That
+    happens when the plug stops reporting or the machine idles above the
+    finished threshold. The countdown then ends and a notification says why, so
+    the activity does not use up your Live Activity updates.
 
 
     **You need** the PushWard integration set up with a key that can send Live
@@ -98,8 +102,9 @@ blueprint:
       name: Expected cycle length
       description: >-
         How long the countdown runs when there is no remaining time sensor. A
-        cycle still not over at three times this (at least three hours past
-        it) is let go.
+        cycle still not over at three times this is let go, but never sooner
+        than three hours past this length or past the finish the remaining
+        time sensor first reported.
       default: 90
       selector:
         number:
@@ -149,10 +154,8 @@ variables:
   cycle_minutes: !input cycle_minutes
   remaining_sensor: !input remaining_sensor
   started_at: "{{ now().timestamp() | int }}"
-  # Past this the run lets the cycle go: a plug that stopped reporting or an
-  # idle draw above the finished threshold would otherwise keep the countdown
-  # moving, one update every eight minutes, for as long as Home Assistant runs.
-  give_up_at: "{{ (started_at + ([cycle_minutes * 3, cycle_minutes + 180] | max) * 60) | int }}"
+  # The first finish time the remaining time sensor reads, for the ceiling.
+  program_end: 0
   sent_end: 0
   finished: false
   gave_up: false
@@ -161,30 +164,23 @@ variables:
 # the activity limit, a server error): the done notification is a separate send
 # with its own quota, and it should still go out.
 actions:
+  # No stale_ttl: a lost run's countdown ends by itself once its end_date
+  # passes, and one taken from the expected length would end a longer program
+  # the remaining time sensor reports, which can go hours without an update.
   - action: pushward.create_activity
     continue_on_error: true
     data:
       slug: !input slug
       name: !input appliance_name
-      stale_ttl: "{{ (cycle_minutes * 180) | int }}"
   - repeat:
       sequence:
         - variables:
             quiet: >-
               {{ is_number(states(power_sensor))
                  and states(power_sensor) | float < finished_threshold }}
-            # Past the ceiling nothing more is sent, and this is the last turn.
-            gave_up: "{{ now().timestamp() | int >= give_up_at }}"
-            # The server completes and ends a countdown once its end_date has
-            # passed, so the end_date sent has to outlast the next look at the
-            # power: two minutes away while it runs, the whole delay while it
-            # is quiet, plus a minute to spare.
-            need: >-
-              {{ now().timestamp() | int + (finished_delay * 60 if quiet else 120) | int + 60 }}
-            # The expected finish: the remaining time sensor when it reads, else
-            # the last one sent, else the expected cycle length from the start.
-            estimate: >-
-              {%- set end = sent_end if sent_end else started_at + cycle_minutes * 60 -%}
+            # The finish time the remaining time sensor reads, 0 when it does not.
+            reading: >-
+              {%- set end = 0 -%}
               {%- if remaining_sensor -%}
                 {%- set raw = states(remaining_sensor) -%}
                 {%- set unit = state_attr(remaining_sensor, 'unit_of_measurement') -%}
@@ -200,6 +196,30 @@ actions:
                 {%- endif -%}
               {%- endif -%}
               {{ end | int }}
+            # Only the first one: a remaining time that stands still would push
+            # any later one out for good.
+            program_end: >-
+              {{ program_end or (reading if reading > now().timestamp() + 60 else 0) }}
+            # Past this ceiling the run lets the cycle go, and this is its last
+            # turn: a plug that stopped reporting or an idle draw above the
+            # finished threshold would otherwise keep the countdown moving, one
+            # update every eight minutes, for as long as Home Assistant runs.
+            gave_up: >-
+              {{ now().timestamp() | int >= [
+                   started_at + ([cycle_minutes * 3, cycle_minutes + 180] | max) * 60,
+                   program_end + 180 * 60] | max }}
+            # The server completes and ends a countdown once its end_date has
+            # passed, so the end_date sent has to outlast the next look at the
+            # power: two minutes away while it runs, the whole delay while it
+            # is quiet, plus a minute to spare.
+            need: >-
+              {{ now().timestamp() | int + (finished_delay * 60 if quiet else 120) | int + 60 }}
+            # The expected finish: the remaining time sensor when it reads, else
+            # the last one sent, else the expected cycle length from the start.
+            estimate: >-
+              {{ reading if reading
+                 else sent_end if sent_end
+                 else started_at + cycle_minutes * 60 }}
         # Past the estimate, the finish time moves ten minutes ahead (or past
         # the finished delay), each time the last one sent would not outlast it.
         - variables:
@@ -207,9 +227,17 @@ actions:
               {{ estimate if estimate >= need
                  else sent_end if sent_end >= need
                  else [need, now().timestamp() | int + 600] | max }}
+        # Sent when the countdown would run out, or the finish moved more than
+        # two minutes earlier or ten minutes later. A later one can wait, since it goes out
+        # anyway before the countdown runs out: a remaining time that stands
+        # still (a dryer in sensor dry, a washer heating water) pushes the
+        # estimate out with the clock, and would cost an update every few
+        # minutes.
         - if:
             - condition: template
-              value_template: "{{ not gave_up and (sent_end < need or (end_at - sent_end) | abs > 120) }}"
+              value_template: >-
+                {{ not gave_up and (sent_end < need
+                   or sent_end - end_at > 120 or end_at - sent_end >= 600) }}
           then:
             # A countdown the server ran out (after a restart, say) keeps
             # progress 1 and a green accent through the merge; these reset

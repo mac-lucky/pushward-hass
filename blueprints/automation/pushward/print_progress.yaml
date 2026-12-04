@@ -24,7 +24,10 @@ blueprint:
     `error`.
 
 
-    Any other status (paused, offline) keeps the activity up and shows it.
+    Any other status (paused, offline) keeps the activity up and shows it. After
+    6 hours without printing the activity ends and a notification says the
+    printer stopped printing; a print that goes on after that gets an activity
+    of its own.
 
 
     **You need** the PushWard integration set up with a key that can send Live
@@ -134,9 +137,13 @@ variables:
   printer_name: !input printer_name
   started_at: "{{ now().timestamp() | int }}"
   status: "{{ states(status_sensor) }}"
+  status_text: ""
   pct: 0
   sent_pct: -100
   sent_status: ""
+  # When the status left the printing states, 0 while it prints.
+  away_since: 0
+  gave_up: false
 
 # Every activity call goes on when it is refused (a used-up Live Activity quota,
 # the activity limit, a server error): the finished or failed notification is a
@@ -152,12 +159,24 @@ actions:
       sequence:
         - variables:
             status: "{{ states(status_sensor) }}"
+            status_text: >-
+              {{ 'Printing' if status in printing_states
+                 else status | replace('_', ' ') | capitalize }}
             pct: >-
               {{ [[states(progress_sensor) | float, 0] | max, 100] | min
                  if is_number(states(progress_sensor)) else pct }}
+            away_since: >-
+              {{ 0 if status in printing_states
+                 else (away_since or now().timestamp() | int) }}
+            # Offline or idle is never finished or failed. After six hours of
+            # it (the stale_ttl above) the server has ended the activity, and a
+            # run kept alive would follow the next print with this one's start.
+            gave_up: "{{ away_since > 0 and now().timestamp() | int - away_since >= 21600 }}"
         - if:
             - condition: template
-              value_template: "{{ status not in finished_states and status not in failed_states }}"
+              value_template: >-
+                {{ not gave_up and status not in finished_states
+                   and status not in failed_states }}
           then:
             - if:
                 - condition: template
@@ -169,9 +188,7 @@ actions:
                     slug: !input slug
                     state: ongoing
                     progress: "{{ (pct / 100) | round(3) }}"
-                    state_text: >-
-                      {{ 'Printing' if status in printing_states
-                         else status | replace('_', ' ') | capitalize }}
+                    state_text: "{{ status_text }}"
                     subtitle: >-
                       {%- set secs = none -%}
                       {%- if remaining_sensor -%}
@@ -215,31 +232,45 @@ actions:
                   continue_on_timeout: true
       until:
         - condition: template
-          value_template: "{{ status in finished_states or status in failed_states }}"
+          value_template: "{{ status in finished_states or status in failed_states or gave_up }}"
   - variables:
       took: >-
         {%- set m = [((now().timestamp() - started_at) / 60) | round | int, 1] | max -%}
         {{ ((m // 60) ~ ' h ' if m >= 60 else '') ~ (m % 60) ~ ' min' }}
-  - if:
-      - condition: template
-        value_template: "{{ status in finished_states }}"
-    then:
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ status in finished_states }}"
+        sequence:
+          - action: pushward.end_activity
+            continue_on_error: true
+            data:
+              slug: !input slug
+              completion_message: Finished
+          - action: pushward.send_notification
+            data:
+              title: "{{ printer_name }} finished the print"
+              body: "Printed in {{ took }}."
+      - conditions:
+          - condition: template
+            value_template: "{{ status in failed_states }}"
+        sequence:
+          - action: pushward.end_activity
+            continue_on_error: true
+            data:
+              slug: !input slug
+              completion_message: Failed
+          - action: pushward.send_notification
+            data:
+              title: "{{ printer_name }}: print failed"
+              body: "Stopped at {{ pct | round | int }}% after {{ took }}."
+    default:
       - action: pushward.end_activity
         continue_on_error: true
         data:
           slug: !input slug
-          completion_message: Finished
+          completion_message: "{{ status_text }}"
       - action: pushward.send_notification
         data:
-          title: "{{ printer_name }} finished the print"
-          body: "Printed in {{ took }}."
-    else:
-      - action: pushward.end_activity
-        continue_on_error: true
-        data:
-          slug: !input slug
-          completion_message: Failed
-      - action: pushward.send_notification
-        data:
-          title: "{{ printer_name }}: print failed"
-          body: "Stopped at {{ pct | round | int }}% after {{ took }}."
+          title: "{{ printer_name }} stopped printing"
+          body: "{{ status_text }} at {{ pct | round | int }}% for 6 hours, so the activity ended."
