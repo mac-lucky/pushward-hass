@@ -227,9 +227,6 @@ async def api(hass: HomeAssistant, tmp_path: Path) -> AsyncMock:
 
 
 async def _use_blueprint(hass: HomeAssistant, name: str, inputs: dict) -> None:
-    if name == "washer_countdown":
-        # Start at once unless a test is about the start delay itself.
-        inputs = {"start_delay": 0, **inputs}
     config = {"id": name, "alias": name, "use_blueprint": {"path": f"pushward/{name}.yaml", "input": inputs}}
     assert await async_setup_component(hass, "automation", {"automation": [config]})
     await hass.async_block_till_done()

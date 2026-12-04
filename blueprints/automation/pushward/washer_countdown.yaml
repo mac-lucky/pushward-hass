@@ -8,9 +8,10 @@ blueprint:
 
 
     All it needs is a smart plug that measures power. The cycle starts when the
-    power stays above the start threshold for a minute (so a dryer's
-    anti-crease tumble does not start a new countdown), and it counts as finished once the
-    power stays below the finished threshold for the delay you set. Pick a delay
+    power rises above the start threshold (for a dryer, set Started after to a
+    minute so its anti-crease tumble does not start a new countdown), and it
+    counts as finished once the power stays below the finished threshold for
+    the delay you set. Pick a delay
     longer than the longest pause in your machine's programs (soaking, cooling
     down), or a soak ends the countdown early.
 
@@ -73,9 +74,10 @@ blueprint:
       name: Started after
       description: >-
         Minutes the power has to stay above the start threshold before a cycle
-        counts as started. Keeps a dryer's anti-crease tumble or a short spike
-        from starting a new countdown. 0 starts at once.
-      default: 1
+        counts as started; a dip below it restarts the wait. 1 keeps a dryer's
+        anti-crease tumble from starting a new countdown. Leave it at 0 for a
+        washer or dishwasher, whose drum pauses would keep restarting the wait.
+      default: 0
       selector:
         number:
           min: 0
