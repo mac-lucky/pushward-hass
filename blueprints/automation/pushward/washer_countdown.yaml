@@ -17,7 +17,8 @@ blueprint:
     The countdown runs for the expected cycle length. If the appliance reports
     its own remaining time or finish time, pick that sensor too: it takes
     precedence, and the countdown follows it whenever it moves by more than two
-    minutes.
+    minutes. When the countdown gets close to zero and the cycle is not over
+    yet, it moves on a few minutes at a time, so it never shows done early.
 
 
     **You need** the PushWard integration set up with a key that can send Live
@@ -29,8 +30,8 @@ blueprint:
 
 
     A Home Assistant restart in the middle of a cycle can lose track of it. The
-    countdown then ends by itself after three times the expected length, and
-    there is no done notification for that cycle.
+    countdown then ends by itself when it runs out, and there is no done
+    notification for that cycle.
   domain: automation
   author: mac-lucky
   source_url: https://github.com/mac-lucky/pushward-hass/blob/main/blueprints/automation/pushward/washer_countdown.yaml
@@ -141,18 +142,31 @@ variables:
   sent_end: 0
   finished: false
 
+# Every activity call goes on when it is refused (a used-up Live Activity quota,
+# the activity limit, a server error): the done notification is a separate send
+# with its own quota, and it should still go out.
 actions:
   - action: pushward.create_activity
+    continue_on_error: true
     data:
       slug: !input slug
       name: !input appliance_name
       stale_ttl: "{{ (cycle_minutes * 180) | int }}"
   - repeat:
       sequence:
-        # The finish time: the remaining time sensor when it reads, else the
-        # last one sent, else the expected cycle length from the start.
         - variables:
-            end_at: >-
+            quiet: >-
+              {{ is_number(states(power_sensor))
+                 and states(power_sensor) | float < finished_threshold }}
+            # The server completes and ends a countdown once its end_date has
+            # passed, so the end_date sent has to outlast the next look at the
+            # power: two minutes away while it runs, the whole delay while it
+            # is quiet, plus a minute to spare.
+            need: >-
+              {{ now().timestamp() | int + (finished_delay * 60 if quiet else 120) | int + 60 }}
+            # The expected finish: the remaining time sensor when it reads, else
+            # the last one sent, else the expected cycle length from the start.
+            estimate: >-
               {%- set end = sent_end if sent_end else started_at + cycle_minutes * 60 -%}
               {%- if remaining_sensor -%}
                 {%- set raw = states(remaining_sensor) -%}
@@ -168,28 +182,41 @@ actions:
                   {%- set end = now().timestamp() + as_timedelta(raw).total_seconds() -%}
                 {%- endif -%}
               {%- endif -%}
-              {{ [end | int, started_at + 60] | max }}
+              {{ end | int }}
+        # Past the estimate, the finish time moves ten minutes ahead (or past
+        # the finished delay), each time the last one sent would not outlast it.
+        - variables:
+            end_at: >-
+              {{ estimate if estimate >= need
+                 else sent_end if sent_end >= need
+                 else [need, now().timestamp() | int + 600] | max }}
         - if:
             - condition: template
-              value_template: "{{ (end_at - sent_end) | abs > 120 }}"
+              value_template: "{{ sent_end < need or (end_at - sent_end) | abs > 120 }}"
           then:
+            # A countdown the server ran out (after a restart, say) keeps
+            # progress 1 and a green accent through the merge; these reset
+            # them for the next cycle.
             - action: pushward.update_activity_countdown
+              continue_on_error: true
               data:
                 slug: !input slug
                 state: ongoing
                 start_date: "{{ started_at }}"
                 end_date: "{{ end_at }}"
+                progress: 0
                 state_text: Running
                 icon: !input icon
+                accent_color: blue
             - variables:
                 sent_end: "{{ end_at }}"
         - if:
             - condition: template
-              value_template: >-
-                {{ is_number(states(power_sensor))
-                   and states(power_sensor) | float < finished_threshold }}
+              value_template: "{{ quiet }}"
           then:
-            # Quiet now: staying quiet for the whole delay ends the cycle.
+            # Quiet now: staying quiet for the whole delay ends the cycle. A
+            # rise during the update above came before this wait, so the power
+            # is read again when it times out.
             - wait_for_trigger:
                 - trigger: numeric_state
                   entity_id: !input power_sensor
@@ -198,7 +225,10 @@ actions:
                 minutes: !input finished_delay
               continue_on_timeout: true
             - variables:
-                finished: "{{ wait.trigger is none }}"
+                finished: >-
+                  {{ wait.trigger is none
+                     and is_number(states(power_sensor))
+                     and states(power_sensor) | float < finished_threshold }}
           else:
             # Running: wake when it goes quiet, or every two minutes to check
             # the remaining time.

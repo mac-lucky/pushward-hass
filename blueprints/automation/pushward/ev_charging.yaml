@@ -16,7 +16,9 @@ blueprint:
 
 
     Charging that starts at or above the target runs until it stops, without a
-    target mark.
+    target mark. The charging sensor coming back from unavailable is not a new
+    start, so a Home Assistant restart in the middle of a charge loses track of
+    it; the gauge then ends by itself six hours after its last update.
 
 
     **You need** the PushWard integration set up with a key that can send Live
@@ -85,8 +87,9 @@ blueprint:
       selector:
         text:
 
-# Car integrations drop to unavailable and back while charging; that turns the
-# sensor on again while the run is still going, and is dropped.
+# Car integrations drop to unavailable and back while charging, so turning on
+# from there is no new session, not even after the run stopped at the target.
+# Another start while a run is going is dropped.
 mode: single
 max_exceeded: silent
 
@@ -94,9 +97,13 @@ triggers:
   - trigger: state
     entity_id: !input charging_sensor
     to: "on"
+    not_from:
+      - unavailable
+      - unknown
 
 variables:
   battery_sensor: !input battery_sensor
+  charging_sensor: !input charging_sensor
   car_name: !input car_name
   target: !input target_level
   level_step: !input level_step
@@ -104,8 +111,12 @@ variables:
   level: "{{ start_level }}"
   sent_level: -100
 
+# Every activity call goes on when it is refused (a used-up Live Activity quota,
+# the activity limit, a server error): the notifications are separate sends
+# with their own quota, and they should still go out.
 actions:
   - action: pushward.create_activity
+    continue_on_error: true
     data:
       slug: !input slug
       name: !input car_name
@@ -137,6 +148,7 @@ actions:
                   value_template: "{{ (level - sent_level) | abs >= level_step }}"
               then:
                 - action: pushward.update_activity_gauge
+                  continue_on_error: true
                   data:
                     slug: !input slug
                     state: ongoing
@@ -149,13 +161,22 @@ actions:
                     icon: mdi:car-electric
                 - variables:
                     sent_level: "{{ level }}"
-        - wait_for_trigger:
-            - trigger: state
-              entity_id: !input battery_sensor
-              to: ~
-            - trigger: state
-              entity_id: !input charging_sensor
-              to: "off"
+        # The wait only sees changes from here on, and charging may have
+        # stopped while the update was out: look first. A battery reading
+        # missed that way waits for the next one, or the five minutes.
+        - if:
+            - condition: template
+              value_template: "{{ not is_state(charging_sensor, 'off') }}"
+          then:
+            - wait_for_trigger:
+                - trigger: state
+                  entity_id: !input battery_sensor
+                  to: ~
+                - trigger: state
+                  entity_id: !input charging_sensor
+                  to: "off"
+              timeout: "00:05:00"
+              continue_on_timeout: true
       until:
         - condition: state
           entity_id: !input charging_sensor

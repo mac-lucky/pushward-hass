@@ -34,6 +34,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 
 from custom_components.pushward.answer_stream import _event_data
+from custom_components.pushward.api import PushWardApiError
 from custom_components.pushward.const import (
     CONF_INTEGRATION_KEY,
     CONF_SERVER_URL,
@@ -43,7 +44,7 @@ from custom_components.pushward.const import (
     SERVICE_TEMPLATES,
 )
 
-from .conftest import async_setup_with_api, make_usage_payload
+from .conftest import activity_updates, async_setup_with_api, make_quota_error, make_usage_payload
 from .server_contract import assert_valid_activity_content, assert_valid_notification_request
 
 _ROOT = Path(__file__).parent.parent
@@ -260,16 +261,28 @@ async def _wait(hass: HomeAssistant, freezer, **delta) -> None:
 
 
 def _updates(api: AsyncMock, state: str) -> list[dict]:
-    """The content of every update_activity sent with this wire state, checked against the server contract."""
-    out = []
-    for call in api.update_activity.call_args_list:
-        _slug, sent_state, content = call.args
-        if sent_state != state:
-            continue
-        if state == "ongoing":
+    """activity_updates, with every ongoing frame checked against the server contract."""
+    frames = activity_updates(api, state)
+    if state == "ongoing":
+        for content in frames:
             assert_valid_activity_content(content)
-        out.append(content)
-    return out
+    return frames
+
+
+def _hold(mock: AsyncMock, when=lambda *args, **kwargs: True) -> asyncio.Event:
+    """Keep the calls `when` picks in flight until the returned event is set; the others return at once."""
+    release = asyncio.Event()
+
+    async def held(*args, **kwargs) -> None:
+        if when(*args, **kwargs):
+            await release.wait()
+
+    mock.side_effect = held
+    return release
+
+
+def _ongoing(_slug, state, *_args, **_kwargs) -> bool:
+    return state == "ongoing"
 
 
 def _notifications(api: AsyncMock) -> list[dict]:
@@ -299,8 +312,10 @@ async def test_washer_counts_down_and_says_when_done(hass: HomeAssistant, api: A
         "template": "countdown",
         "start_date": start,
         "end_date": start + 3600,
+        "progress": 0.0,
         "state": "Running",
         "icon": "mdi:washing-machine",
+        "accent_color": "blue",
     }
 
     # A soak: quiet for less than the delay, then running again.
@@ -392,6 +407,81 @@ async def test_washer_unreadable_estimate_keeps_the_countdown(hass: HomeAssistan
     assert frame["end_date"] == start + 1800
 
 
+async def test_washer_running_long_never_lets_the_countdown_run_out(
+    hass: HomeAssistant, api: AsyncMock, freezer
+) -> None:
+    """The server completes and ends a countdown whose end_date passed, machine running or not."""
+    hass.states.async_set("sensor.washer_power", "1", _POWER)
+    await _use_blueprint(hass, "washer_countdown", {"power_sensor": "sensor.washer_power", "cycle_minutes": 30})
+    start = _now()
+    await _set(hass, "sensor.washer_power", "600", _POWER)
+
+    # An eco program runs three times the expected length.
+    for _ in range(45):
+        await _wait(hass, freezer, minutes=2, seconds=1)
+        assert _updates(api, "ongoing")[-1]["end_date"] > _now() + 120, "runs out before the next check"
+    frames = _updates(api, "ongoing")
+    assert len(frames) < 45 / 3, "moved on in steps, not at every check"
+    assert {frame["start_date"] for frame in frames} == {start}
+
+    # Quiet at last: the countdown outlasts the finished delay too.
+    await _set(hass, "sensor.washer_power", "0.5", _POWER)
+    assert _updates(api, "ongoing")[-1]["end_date"] > _now() + 5 * 60
+    await _wait(hass, freezer, minutes=5, seconds=1)
+    assert _updates(api, "ended") == [{"completion_message": "Done"}]
+    assert _notifications(api)[0]["body"] == "Ran for 1 h 31 min."
+
+
+async def test_washer_resets_what_a_run_out_countdown_left_behind(hass: HomeAssistant, api: AsyncMock) -> None:
+    """A countdown the server once ran out keeps progress 1 and its green accent through the merge patch."""
+    hass.states.async_set("sensor.washer_power", "1", _POWER)
+    await _use_blueprint(hass, "washer_countdown", {"power_sensor": "sensor.washer_power"})
+    await _set(hass, "sensor.washer_power", "600", _POWER)
+
+    [frame] = _updates(api, "ongoing")
+    assert (frame["progress"], frame["accent_color"]) == (0, "blue")
+
+
+async def test_washer_says_done_when_its_live_activity_calls_are_refused(
+    hass: HomeAssistant, api: AsyncMock, freezer
+) -> None:
+    """The done notification draws on its own quota, so the Live Activity one running out must not stop it."""
+    api.create_activity.side_effect = make_quota_error()
+    api.update_activity.side_effect = make_quota_error()
+    hass.states.async_set("sensor.washer_power", "1", _POWER)
+    await _use_blueprint(hass, "washer_countdown", {"power_sensor": "sensor.washer_power"})
+
+    await _set(hass, "sensor.washer_power", "600", _POWER)
+    await _set(hass, "sensor.washer_power", "0.5", _POWER)
+    await _wait(hass, freezer, minutes=5, seconds=1)
+
+    [note] = _notifications(api)
+    assert note["title"] == "Washer is done"
+
+
+async def test_washer_power_back_while_an_update_is_out_is_not_done(
+    hass: HomeAssistant, api: AsyncMock, freezer
+) -> None:
+    """The quiet wait starts after the update returns, so it never sees a rise that came during the call."""
+    hass.states.async_set("sensor.washer_power", "1", _POWER)
+    await _use_blueprint(hass, "washer_countdown", {"power_sensor": "sensor.washer_power", "cycle_minutes": 10})
+    await _set(hass, "sensor.washer_power", "600", _POWER)
+    await _wait(hass, freezer, minutes=6, seconds=1)
+
+    # Quiet four minutes before the expected end: the countdown is moved past the
+    # finished delay, and the soak is over before that update returns.
+    release = _hold(api.update_activity, _ongoing)
+    await _set(hass, "sensor.washer_power", "0.5", _POWER)
+    assert len(_updates(api, "ongoing")) == 2
+    await _set(hass, "sensor.washer_power", "300", _POWER)
+    release.set()
+    await _settle(hass)
+
+    await _wait(hass, freezer, minutes=5, seconds=1)
+    assert _updates(api, "ended") == []
+    assert _notifications(api) == []
+
+
 async def test_ev_gauge_ends_at_the_target(hass: HomeAssistant, api: AsyncMock) -> None:
     hass.states.async_set("sensor.car_battery", "60", _BATTERY)
     hass.states.async_set("binary_sensor.car_charging", "off")
@@ -471,6 +561,60 @@ async def test_ev_starting_above_the_target_runs_until_it_stops(hass: HomeAssist
     assert _updates(api, "ended") == [{"completion_message": "Stopped at 95%"}]
     [note] = _notifications(api)
     assert note["body"] == "Battery at 95%."
+
+
+async def _start_charging(hass: HomeAssistant, level: str = "60", inputs: dict | None = None) -> None:
+    hass.states.async_set("sensor.car_battery", level, _BATTERY)
+    hass.states.async_set("binary_sensor.car_charging", "off")
+    await _use_blueprint(
+        hass,
+        "ev_charging",
+        {"battery_sensor": "sensor.car_battery", "charging_sensor": "binary_sensor.car_charging", **(inputs or {})},
+    )
+    await _set(hass, "binary_sensor.car_charging", "on")
+
+
+async def test_ev_charging_stopping_while_an_update_is_out_still_ends(hass: HomeAssistant, api: AsyncMock) -> None:
+    await _start_charging(hass, inputs={"level_step": 1})
+    release = _hold(api.update_activity, _ongoing)
+    await _set(hass, "sensor.car_battery", "61", _BATTERY)
+    assert len(_updates(api, "ongoing")) == 2
+
+    # The car stops at its own limit before that update returns.
+    await _set(hass, "binary_sensor.car_charging", "off")
+    release.set()
+    await _settle(hass)
+
+    assert _updates(api, "ended") == [{"completion_message": "Stopped at 61%"}]
+    [note] = _notifications(api)
+    assert note["title"] == "Car stopped charging"
+
+
+async def test_ev_still_reports_when_a_gauge_update_fails(hass: HomeAssistant, api: AsyncMock) -> None:
+    await _start_charging(hass)
+    api.update_activity.side_effect = PushWardApiError("Service Unavailable", 503)
+    await _set(hass, "sensor.car_battery", "65", _BATTERY)
+    await _set(hass, "binary_sensor.car_charging", "off")
+
+    assert _updates(api, "ended") == [{"completion_message": "Stopped at 65%"}]
+    [note] = _notifications(api)
+    assert note["body"] == "Battery at 65%, short of the 80% target."
+
+
+async def test_ev_charging_sensor_back_from_unavailable_is_no_new_session(hass: HomeAssistant, api: AsyncMock) -> None:
+    """Target 80, the car's own limit 90: the cloud integration dropping out after the target starts nothing."""
+    await _start_charging(hass, level="70")
+    await _set(hass, "sensor.car_battery", "80", _BATTERY)
+    assert len(_notifications(api)) == 1
+
+    await _set(hass, "binary_sensor.car_charging", "unavailable")
+    await _set(hass, "binary_sensor.car_charging", "on")
+    await _set(hass, "sensor.car_battery", "90", _BATTERY)
+    await _set(hass, "binary_sensor.car_charging", "off")
+
+    api.create_activity.assert_awaited_once()
+    assert len(_updates(api, "ended")) == 1
+    assert len(_notifications(api)) == 1
 
 
 async def _start_print(hass: HomeAssistant, inputs: dict | None = None) -> None:
@@ -556,6 +700,36 @@ async def test_print_without_remaining_time_leaves_the_subtitle_empty(hass: Home
     assert _updates(api, "ended") == [{"completion_message": "Failed"}]
 
 
+async def test_print_finishing_while_an_update_is_out_still_ends(hass: HomeAssistant, api: AsyncMock) -> None:
+    await _start_print(hass)
+    await _set(hass, "sensor.p1s_print_progress", "95", {"unit_of_measurement": "%"})
+    release = _hold(api.update_activity, _ongoing)
+    await _set(hass, "sensor.p1s_print_progress", "100", {"unit_of_measurement": "%"})
+    assert len(_updates(api, "ongoing")) == 3
+
+    # The printer reports the finish before that update returns.
+    await _set(hass, "sensor.p1s_print_status", "finish")
+    release.set()
+    await _settle(hass)
+
+    assert _updates(api, "ended") == [{"completion_message": "Finished"}]
+    [note] = _notifications(api)
+    assert note["title"] == "3D printer finished the print"
+
+
+async def test_print_says_how_it_went_when_its_live_activity_calls_are_refused(
+    hass: HomeAssistant, api: AsyncMock
+) -> None:
+    """At the activity limit (409) create_activity fails; the finished notification is a separate send."""
+    api.create_activity.side_effect = PushWardApiError("Activity limit reached", 409)
+    api.update_activity.side_effect = PushWardApiError("Activity limit reached", 409)
+    await _start_print(hass)
+    await _set(hass, "sensor.p1s_print_status", "finish")
+
+    [note] = _notifications(api)
+    assert note["title"] == "3D printer finished the print"
+
+
 async def _open_too_long(hass: HomeAssistant, api: AsyncMock, freezer, entity_id: str, inputs: dict) -> dict:
     """Open the door for longer than it may stay open and return the notification it sent."""
     await _use_blueprint(hass, "door_with_buttons", {"door_entity": entity_id, **inputs})
@@ -620,3 +794,43 @@ async def test_door_closing_on_its_own_takes_the_notification_back(
 
     await _set(hass, "binary_sensor.front_door", "off")
     api.retract_notifications.assert_awaited_once_with("door-binary_sensor-front_door")
+
+
+async def test_door_closing_while_the_alert_goes_out_takes_it_back(
+    hass: HomeAssistant, api: AsyncMock, freezer
+) -> None:
+    hass.states.async_set("binary_sensor.front_door", "off")
+    await _use_blueprint(hass, "door_with_buttons", {"door_entity": "binary_sensor.front_door"})
+    release = _hold(api.create_notification)
+    await _set(hass, "binary_sensor.front_door", "on")
+    await _wait(hass, freezer, minutes=10, seconds=1)
+    assert api.create_notification.call_count == 1
+
+    # Closed before the send returns: the wait for it starts too late to see it.
+    await _set(hass, "binary_sensor.front_door", "off")
+    release.set()
+    await _settle(hass)
+
+    api.retract_notifications.assert_awaited_once_with("door-binary_sensor-front_door")
+
+
+async def test_door_unanswered_stops_waiting_and_alerts_again_next_time(
+    hass: HomeAssistant, api: AsyncMock, freezer
+) -> None:
+    closed = async_mock_service(hass, "cover", "close_cover")
+    hass.states.async_set("cover.garage", "closed", {"friendly_name": "Garage"})
+    note = await _open_too_long(hass, api, freezer, "cover.garage", {"answer_minutes": 30})
+    close, _ignore = note["actions"]
+    await _wait(hass, freezer, minutes=30, seconds=1)
+
+    # Past the wait time the button does nothing, and the door closing takes nothing back.
+    hass.bus.async_fire(EVENT_NOTIFICATION_ACTION, {"action": close["id"]})
+    await _settle(hass)
+    await _set(hass, "cover.garage", "closed", {"friendly_name": "Garage"})
+    assert closed == []
+    api.retract_notifications.assert_not_awaited()
+
+    # The run is over, so the next time it stays open it alerts again.
+    await _set(hass, "cover.garage", "open", {"friendly_name": "Garage"})
+    await _wait(hass, freezer, minutes=10, seconds=1)
+    assert len(_notifications(api)) == 2

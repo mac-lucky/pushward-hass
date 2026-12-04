@@ -15,8 +15,10 @@ blueprint:
 
 
     - OctoPrint: printing `printing`, finished `finishing` and `operational`,
-    failed `cancelling` and `error`. A cancel that falls between two polls
-    reads as finished.
+    failed `cancelling` and `error`. Before Home Assistant 2026.1 the same
+    states start with a capital letter (`Printing`, `Finishing`, `Operational`,
+    `Cancelling`, `Error`), and the values have to match that. A cancel that
+    falls between two polls reads as finished.
 
     - PrusaLink: printing `printing`, finished `finished`, failed `stopped` and
     `error`.
@@ -136,8 +138,12 @@ variables:
   sent_pct: -100
   sent_status: ""
 
+# Every activity call goes on when it is refused (a used-up Live Activity quota,
+# the activity limit, a server error): the finished or failed notification is a
+# separate send with its own quota, and it should still go out.
 actions:
   - action: pushward.create_activity
+    continue_on_error: true
     data:
       slug: !input slug
       name: !input printer_name
@@ -158,6 +164,7 @@ actions:
                   value_template: "{{ (pct - sent_pct) | abs >= progress_step or status != sent_status }}"
               then:
                 - action: pushward.update_activity_generic
+                  continue_on_error: true
                   data:
                     slug: !input slug
                     state: ongoing
@@ -188,13 +195,24 @@ actions:
                 - variables:
                     sent_pct: "{{ pct }}"
                     sent_status: "{{ status }}"
-            - wait_for_trigger:
-                - trigger: state
-                  entity_id: !input progress_sensor
-                  to: ~
-                - trigger: state
-                  entity_id: !input status_sensor
-                  to: ~
+            # The wait only sees changes from here on, and the print may have
+            # ended while the update was out: look first. Any other change
+            # missed that way waits for the next one, or the five minutes.
+            - if:
+                - condition: template
+                  value_template: >-
+                    {{ states(status_sensor) not in finished_states
+                       and states(status_sensor) not in failed_states }}
+              then:
+                - wait_for_trigger:
+                    - trigger: state
+                      entity_id: !input progress_sensor
+                      to: ~
+                    - trigger: state
+                      entity_id: !input status_sensor
+                      to: ~
+                  timeout: "00:05:00"
+                  continue_on_timeout: true
       until:
         - condition: template
           value_template: "{{ status in finished_states or status in failed_states }}"

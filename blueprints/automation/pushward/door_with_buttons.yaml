@@ -19,8 +19,8 @@ blueprint:
     internet for it.
 
 
-    **You need** the PushWard integration set up with a key that can send
-    notifications.
+    **You need** the PushWard integration 0.55.0 or later (the release that
+    fires the answer event), set up with a key that can send notifications.
 
 
     **Action:** `pushward.send_notification` with answerable actions, and
@@ -121,37 +121,47 @@ actions:
       actions: >-
         {{ ([{'id': close_id, 'title': close_label}] if cover_to_close else [])
            + [{'id': ignore_id, 'title': ignore_label}] }}
-  - wait_for_trigger:
-      - trigger: event
-        event_type: pushward_notification_action
-        event_data:
-          action: "{{ close_id }}"
-        id: close
-      - trigger: event
-        event_type: pushward_notification_action
-        event_data:
-          action: "{{ ignore_id }}"
-        id: ignore
-      - trigger: state
-        entity_id: !input door_entity
-        to:
-          - "off"
-          - closed
-        id: closed
-    timeout:
-      minutes: !input answer_minutes
-    continue_on_timeout: false
+  # The wait only sees changes from here on, and the door may have closed while
+  # the notification went out: that counts as closed without waiting.
+  - variables:
+      answer: closed
+  - if:
+      - condition: template
+        value_template: "{{ not is_state(door_entity, ['off', 'closed']) }}"
+    then:
+      - wait_for_trigger:
+          - trigger: event
+            event_type: pushward_notification_action
+            event_data:
+              action: "{{ close_id }}"
+            id: close
+          - trigger: event
+            event_type: pushward_notification_action
+            event_data:
+              action: "{{ ignore_id }}"
+            id: ignore
+          - trigger: state
+            entity_id: !input door_entity
+            to:
+              - "off"
+              - closed
+            id: closed
+        timeout:
+          minutes: !input answer_minutes
+        continue_on_timeout: false
+      - variables:
+          answer: "{{ wait.trigger.id }}"
   - choose:
       - conditions:
           - condition: template
-            value_template: "{{ wait.trigger.id == 'close' and cover_to_close != '' }}"
+            value_template: "{{ answer == 'close' and cover_to_close != '' }}"
         sequence:
           - action: cover.close_cover
             target:
               entity_id: "{{ cover_to_close }}"
       - conditions:
           - condition: template
-            value_template: "{{ wait.trigger.id == 'closed' }}"
+            value_template: "{{ answer == 'closed' }}"
         sequence:
           - action: pushward.clear_notification
             data:
