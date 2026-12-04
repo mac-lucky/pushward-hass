@@ -8,7 +8,8 @@ blueprint:
 
 
     All it needs is a smart plug that measures power. The cycle starts when the
-    power rises above the start threshold, and it counts as finished once the
+    power stays above the start threshold for a minute (so a dryer's
+    anti-crease tumble does not start a new countdown), and it counts as finished once the
     power stays below the finished threshold for the delay you set. Pick a delay
     longer than the longest pause in your machine's programs (soaking, cooling
     down), or a soak ends the countdown early.
@@ -68,6 +69,20 @@ blueprint:
           step: 1
           unit_of_measurement: W
           mode: box
+    start_delay:
+      name: Started after
+      description: >-
+        Minutes the power has to stay above the start threshold before a cycle
+        counts as started. Keeps a dryer's anti-crease tumble or a short spike
+        from starting a new countdown. 0 starts at once.
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 10
+          step: 1
+          unit_of_measurement: min
+          mode: slider
     finished_threshold:
       name: Finished below
       description: >-
@@ -145,15 +160,19 @@ triggers:
   - trigger: numeric_state
     entity_id: !input power_sensor
     above: !input start_threshold
+    for:
+      minutes: !input start_delay
 
 variables:
+  start_delay: !input start_delay
   power_sensor: !input power_sensor
   finished_threshold: !input finished_threshold
   finished_delay: !input finished_delay
   appliance_name: !input appliance_name
   cycle_minutes: !input cycle_minutes
   remaining_sensor: !input remaining_sensor
-  started_at: "{{ now().timestamp() | int }}"
+  # The cycle began when the power first rose, start_delay minutes before the trigger fired.
+  started_at: "{{ now().timestamp() | int - (start_delay * 60) | int }}"
   # The first finish time the remaining time sensor reads, for the ceiling.
   program_end: 0
   sent_end: 0

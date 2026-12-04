@@ -227,6 +227,9 @@ async def api(hass: HomeAssistant, tmp_path: Path) -> AsyncMock:
 
 
 async def _use_blueprint(hass: HomeAssistant, name: str, inputs: dict) -> None:
+    if name == "washer_countdown":
+        # Start at once unless a test is about the start delay itself.
+        inputs = {"start_delay": 0, **inputs}
     config = {"id": name, "alias": name, "use_blueprint": {"path": f"pushward/{name}.yaml", "input": inputs}}
     assert await async_setup_component(hass, "automation", {"automation": [config]})
     await hass.async_block_till_done()
@@ -335,6 +338,36 @@ async def test_washer_counts_down_and_says_when_done(hass: HomeAssistant, api: A
     [note] = _notifications(api)
     assert note["title"] == "Washer is done"
     assert note["body"] == "Ran for 34 min."
+
+
+async def test_washer_ignores_short_spikes_and_dates_the_cycle_from_the_first_rise(
+    hass: HomeAssistant, api: AsyncMock, freezer
+) -> None:
+    hass.states.async_set("sensor.dryer_power", "1", _POWER)
+    await _use_blueprint(
+        hass,
+        "washer_countdown",
+        {"power_sensor": "sensor.dryer_power", "cycle_minutes": 60, "start_delay": 1, "appliance_name": "Dryer"},
+    )
+
+    # An anti-crease tumble: 20 s of power, then idle again.
+    await _set(hass, "sensor.dryer_power", "180", _POWER)
+    await _wait(hass, freezer, seconds=20)
+    await _set(hass, "sensor.dryer_power", "1", _POWER)
+    await _wait(hass, freezer, minutes=5)
+    api.create_activity.assert_not_awaited()
+    assert _notifications(api) == []
+
+    # A real cycle: power stays up for the delay.
+    start = _now()
+    await _set(hass, "sensor.dryer_power", "900", _POWER)
+    await _wait(hass, freezer, seconds=59)
+    api.create_activity.assert_not_awaited()
+    await _wait(hass, freezer, seconds=1)
+    api.create_activity.assert_awaited_once()
+    [frame] = _updates(api, "ongoing")
+    assert frame["start_date"] == start
+    assert frame["end_date"] == start + 3600
 
 
 @pytest.mark.parametrize(
