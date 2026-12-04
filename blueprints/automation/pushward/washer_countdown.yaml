@@ -313,10 +313,14 @@ actions:
       until:
         - condition: template
           value_template: "{{ finished or gave_up }}"
-  - action: pushward.end_activity
+  # Ended with the countdown action rather than end_activity, which leaves the
+  # label at Running: same single update, new label.
+  - action: pushward.update_activity_countdown
     continue_on_error: true
     data:
       slug: !input slug
+      state: ended
+      state_text: "{{ 'Done' if finished else 'Stopped' }}"
       completion_message: "{{ 'Done' if finished else 'Lost track' }}"
   - action: pushward.send_notification
     data:

@@ -237,15 +237,21 @@ actions:
       took: >-
         {%- set m = [((now().timestamp() - started_at) / 60) | round | int, 1] | max -%}
         {{ ((m // 60) ~ ' h ' if m >= 60 else '') ~ (m % 60) ~ ' min' }}
+  # Each end goes through the generic action, not end_activity, so the label
+  # stops saying Printing and the bar shows where it stopped, in one update.
   - choose:
       - conditions:
           - condition: template
             value_template: "{{ status in finished_states }}"
         sequence:
-          - action: pushward.end_activity
+          - action: pushward.update_activity_generic
             continue_on_error: true
             data:
               slug: !input slug
+              state: ended
+              # Full, whatever the progress sensor last read.
+              progress: 1
+              state_text: Finished
               completion_message: Finished
           - action: pushward.send_notification
             data:
@@ -255,20 +261,26 @@ actions:
           - condition: template
             value_template: "{{ status in failed_states }}"
         sequence:
-          - action: pushward.end_activity
+          - action: pushward.update_activity_generic
             continue_on_error: true
             data:
               slug: !input slug
+              state: ended
+              progress: "{{ (pct / 100) | round(3) }}"
+              state_text: Failed
               completion_message: Failed
           - action: pushward.send_notification
             data:
               title: "{{ printer_name }}: print failed"
               body: "Stopped at {{ pct | round | int }}% after {{ took }}."
     default:
-      - action: pushward.end_activity
+      - action: pushward.update_activity_generic
         continue_on_error: true
         data:
           slug: !input slug
+          state: ended
+          progress: "{{ (pct / 100) | round(3) }}"
+          state_text: Stopped
           completion_message: "{{ status_text }}"
       - action: pushward.send_notification
         data:

@@ -201,10 +201,59 @@ def test_home_assistant_accepts_the_blueprint(path: Path) -> None:
     assert blueprint.validate() is None
 
 
+# The card's state label while each blueprint's activity runs. The door one sends
+# notifications only.
+_RUNNING_LABEL = {"washer_countdown": "Running", "ev_charging": "Charging", "print_progress": "Printing"}
+
+
+def _data(call: dict) -> dict:
+    return call.get("data") or {}
+
+
+def test_every_blueprint_with_an_activity_has_a_running_label() -> None:
+    with_activity = {
+        name
+        for name, path in zip(_EXPECTED, _PATHS, strict=True)
+        if any(call["action"] == f"{DOMAIN}.create_activity" for call in _pushward_calls(_load(path)))
+    }
+    assert with_activity == set(_RUNNING_LABEL)
+
+
+@pytest.mark.parametrize("name", sorted(_RUNNING_LABEL))
+def test_activity_ends_on_a_label_of_its_own(name: str) -> None:
+    """end_activity sends only the completion message, so a card ended with it kept saying Running."""
+    services = _service_fields()
+    calls = _pushward_calls(_load(_BLUEPRINTS / "automation" / "pushward" / f"{name}.yaml"))
+    assert f"{DOMAIN}.end_activity" not in [call["action"] for call in calls]
+    running = [_data(call)["state_text"] for call in calls if _data(call).get("state") == "ongoing"]
+    assert running
+    ends = [call for call in calls if _data(call).get("state") == "ended"]
+    assert ends
+    for call in ends:
+        service = call["action"].removeprefix(f"{DOMAIN}.")
+        assert service in services
+        assert "state_text" in services[service]
+        label = _data(call).get("state_text")
+        assert label, f"{call['action']} ends the card on its running label"
+        assert _RUNNING_LABEL[name] not in label
+        assert label not in running
+        assert _data(call).get("completion_message")
+
+
 # --- the automations, run --------------------------------------------------------
 
 _POWER = {"device_class": "power", "unit_of_measurement": "W"}
 _BATTERY = {"device_class": "battery", "unit_of_measurement": "%"}
+_WASHER_DONE = {"template": "countdown", "state": "Done", "completion_message": "Done"}
+_WASHER_LET_GO = {"template": "countdown", "state": "Stopped", "completion_message": "Lost track"}
+
+
+def _gauge_end(level: float, label: str, message: str) -> dict:
+    return {"template": "gauge", "value": float(level), "state": label, "completion_message": message}
+
+
+def _print_end(progress: float, label: str, message: str) -> dict:
+    return {"template": "generic", "progress": float(progress), "state": label, "completion_message": message}
 
 
 @pytest.fixture
@@ -331,7 +380,7 @@ async def test_washer_counts_down_and_says_when_done(hass: HomeAssistant, api: A
     assert _updates(api, "ended") == []
     await _wait(hass, freezer, minutes=1, seconds=1)
 
-    assert _updates(api, "ended") == [{"completion_message": "Done"}]
+    assert _updates(api, "ended") == [_WASHER_DONE]
     [note] = _notifications(api)
     assert note["title"] == "Washer is done"
     assert note["body"] == "Ran for 34 min."
@@ -485,7 +534,7 @@ async def test_washer_long_program_from_its_remaining_time_runs_to_the_end(
 
     await _set(hass, "sensor.washer_power", "0.5", _POWER)
     await _wait(hass, freezer, minutes=5, seconds=1)
-    assert _updates(api, "ended") == [{"completion_message": "Done"}]
+    assert _updates(api, "ended") == [_WASHER_DONE]
     [note] = _notifications(api)
     assert note["title"] == "Washer is done"
 
@@ -510,7 +559,7 @@ async def test_washer_long_program_that_never_ends_is_let_go_past_its_reported_f
         assert _now() < ceiling + 2 * 60 + 5, "still moving the countdown past the ceiling"
         await _wait(hass, freezer, minutes=2, seconds=1)
     assert _now() >= ceiling
-    assert _updates(api, "ended") == [{"completion_message": "Lost track"}]
+    assert _updates(api, "ended") == [_WASHER_LET_GO]
     [note] = _notifications(api)
     assert note["title"] == "Washer: countdown stopped"
 
@@ -552,7 +601,7 @@ async def test_washer_running_long_never_lets_the_countdown_run_out(
     await _set(hass, "sensor.washer_power", "0.5", _POWER)
     assert _updates(api, "ongoing")[-1]["end_date"] > _now() + 5 * 60
     await _wait(hass, freezer, minutes=5, seconds=1)
-    assert _updates(api, "ended") == [{"completion_message": "Done"}]
+    assert _updates(api, "ended") == [_WASHER_DONE]
     assert _notifications(api)[0]["body"] == "Ran for 1 h 31 min."
 
 
@@ -586,7 +635,7 @@ async def test_washer_lets_go_of_a_cycle_that_never_ends(
         await _wait(hass, freezer, minutes=2, seconds=1)
     assert _now() >= ceiling
 
-    assert _updates(api, "ended") == [{"completion_message": "Lost track"}]
+    assert _updates(api, "ended") == [_WASHER_LET_GO]
     frames = _updates(api, "ongoing")
     # The start, then one every eight minutes past the expected 30.
     assert len(frames) <= 1 + (ceiling - start - 30 * 60) // (8 * 60) + 1
@@ -626,7 +675,7 @@ async def test_washer_going_quiet_just_past_the_ceiling_still_ends_as_done(
     await _wait(hass, freezer, minutes=5, seconds=1)
 
     assert len(_updates(api, "ongoing")) == sent, "nothing more is sent past the ceiling"
-    assert _updates(api, "ended") == [{"completion_message": "Done"}]
+    assert _updates(api, "ended") == [_WASHER_DONE]
     [note] = _notifications(api)
     assert note["title"] == "Washer is done"
 
@@ -709,7 +758,7 @@ async def test_ev_gauge_ends_at_the_target(hass: HomeAssistant, api: AsyncMock) 
     assert [frame["value"] for frame in _updates(api, "ongoing")] == [60.0, 66.0]
 
     await _set(hass, "sensor.car_battery", "80", _BATTERY)
-    assert _updates(api, "ended") == [{"completion_message": "Charged to 80%"}]
+    assert _updates(api, "ended") == [_gauge_end(80, "Charged", "Charged to 80%")]
     [note] = _notifications(api)
     assert (note["title"], note["body"]) == ("Car is at 80%", "Reached the 80% target.")
 
@@ -739,7 +788,7 @@ async def test_ev_says_where_charging_stopped(hass: HomeAssistant, api: AsyncMoc
     await _set(hass, "binary_sensor.car_charging", "off")
 
     assert [frame["value"] for frame in _updates(api, "ongoing")] == [60.0, 65.0]
-    assert _updates(api, "ended") == [{"completion_message": "Stopped at 65%"}]
+    assert _updates(api, "ended") == [_gauge_end(65, "Stopped", "Stopped at 65%")]
     [note] = _notifications(api)
     assert (note["title"], note["body"]) == ("Model 3 stopped charging", "Battery at 65%, short of the 80% target.")
 
@@ -757,7 +806,7 @@ async def test_ev_starting_above_the_target_runs_until_it_stops(hass: HomeAssist
     frames = _updates(api, "ongoing")
     assert [frame["value"] for frame in frames] == [90.0, 95.0]
     assert frames[0]["thresholds"] == []
-    assert _updates(api, "ended") == [{"completion_message": "Stopped at 95%"}]
+    assert _updates(api, "ended") == [_gauge_end(95, "Stopped", "Stopped at 95%")]
     [note] = _notifications(api)
     assert note["body"] == "Battery at 95%."
 
@@ -784,7 +833,7 @@ async def test_ev_charging_stopping_while_an_update_is_out_still_ends(hass: Home
     release.set()
     await _settle(hass)
 
-    assert _updates(api, "ended") == [{"completion_message": "Stopped at 61%"}]
+    assert _updates(api, "ended") == [_gauge_end(61, "Stopped", "Stopped at 61%")]
     [note] = _notifications(api)
     assert note["title"] == "Car stopped charging"
 
@@ -795,7 +844,7 @@ async def test_ev_still_reports_when_a_gauge_update_fails(hass: HomeAssistant, a
     await _set(hass, "sensor.car_battery", "65", _BATTERY)
     await _set(hass, "binary_sensor.car_charging", "off")
 
-    assert _updates(api, "ended") == [{"completion_message": "Stopped at 65%"}]
+    assert _updates(api, "ended") == [_gauge_end(65, "Stopped", "Stopped at 65%")]
     [note] = _notifications(api)
     assert note["body"] == "Battery at 65%, short of the 80% target."
 
@@ -861,7 +910,7 @@ async def test_print_progress_until_it_finishes(hass: HomeAssistant, api: AsyncM
     await _set(hass, "sensor.p1s_print_progress", "100", {"unit_of_measurement": "%"})
     await _set(hass, "sensor.p1s_print_status", "finish")
 
-    assert _updates(api, "ended") == [{"completion_message": "Finished"}]
+    assert _updates(api, "ended") == [_print_end(1, "Finished", "Finished")]
     [note] = _notifications(api)
     assert (note["title"], note["body"]) == ("P1S finished the print", "Printed in 1 h 35 min.")
 
@@ -872,7 +921,7 @@ async def test_print_failure_says_where_it_stopped(hass: HomeAssistant, api: Asy
     await _wait(hass, freezer, minutes=50)
     await _set(hass, "sensor.p1s_print_status", "failed")
 
-    assert _updates(api, "ended") == [{"completion_message": "Failed"}]
+    assert _updates(api, "ended") == [_print_end(0.42, "Failed", "Failed")]
     [note] = _notifications(api)
     assert (note["title"], note["body"]) == ("3D printer: print failed", "Stopped at 42% after 50 min.")
 
@@ -896,7 +945,7 @@ async def test_print_without_remaining_time_leaves_the_subtitle_empty(hass: Home
 
     [frame] = _updates(api, "ongoing")
     assert frame["subtitle"] == ""
-    assert _updates(api, "ended") == [{"completion_message": "Failed"}]
+    assert _updates(api, "ended") == [_print_end(0, "Failed", "Failed")]
 
 
 async def test_print_finishing_while_an_update_is_out_still_ends(hass: HomeAssistant, api: AsyncMock) -> None:
@@ -911,7 +960,7 @@ async def test_print_finishing_while_an_update_is_out_still_ends(hass: HomeAssis
     release.set()
     await _settle(hass)
 
-    assert _updates(api, "ended") == [{"completion_message": "Finished"}]
+    assert _updates(api, "ended") == [_print_end(1, "Finished", "Finished")]
     [note] = _notifications(api)
     assert note["title"] == "3D printer finished the print"
 
@@ -937,7 +986,7 @@ async def test_print_lets_go_of_a_printer_that_stops_printing_without_finishing(
             break
         await _wait(hass, freezer, minutes=5)
     assert away + 6 * 3600 <= _now() <= away + 6 * 3600 + 5 * 60
-    assert _updates(api, "ended") == [{"completion_message": "Offline"}]
+    assert _updates(api, "ended") == [_print_end(0.4, "Stopped", "Offline")]
     [note] = _notifications(api)
     assert note["title"] == "P1S stopped printing"
     assert note["body"] == "Offline at 40% for 6 hours, so the activity ended."

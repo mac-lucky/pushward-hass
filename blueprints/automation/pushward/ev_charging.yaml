@@ -133,10 +133,15 @@ actions:
                 - condition: template
                   value_template: "{{ start_level < target <= level }}"
               then:
-                - action: pushward.end_activity
+                # The gauge action ends it, not end_activity: that one would
+                # leave the label at Charging and the needle a step behind.
+                - action: pushward.update_activity_gauge
                   continue_on_error: true
                   data:
                     slug: !input slug
+                    state: ended
+                    value: "{{ level | round | int }}"
+                    state_text: Charged
                     completion_message: "Charged to {{ level | round | int }}%"
                 - action: pushward.send_notification
                   data:
@@ -181,10 +186,13 @@ actions:
         - condition: state
           entity_id: !input charging_sensor
           state: "off"
-  - action: pushward.end_activity
+  - action: pushward.update_activity_gauge
     continue_on_error: true
     data:
       slug: !input slug
+      state: ended
+      value: "{{ level | round | int }}"
+      state_text: Stopped
       completion_message: "Stopped at {{ level | round | int }}%"
   - action: pushward.send_notification
     data:
