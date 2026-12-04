@@ -21,6 +21,13 @@ blueprint:
     yet, it moves on a few minutes at a time, so it never shows done early.
 
 
+    A cycle that never seems to end is let go after three times the expected
+    length, or three hours past it if that is later. That happens when the plug
+    stops reporting or the machine idles above the finished threshold. The
+    countdown then ends and a notification says why, so the activity does not
+    use up your Live Activity updates.
+
+
     **You need** the PushWard integration set up with a key that can send Live
     Activities and notifications. The slug has to fit the key's scope (the app
     suggests `ha-*`), and each appliance needs its own slug.
@@ -89,7 +96,10 @@ blueprint:
         text:
     cycle_minutes:
       name: Expected cycle length
-      description: How long the countdown runs when there is no remaining time sensor.
+      description: >-
+        How long the countdown runs when there is no remaining time sensor. A
+        cycle still not over at three times this (at least three hours past
+        it) is let go.
       default: 90
       selector:
         number:
@@ -139,8 +149,13 @@ variables:
   cycle_minutes: !input cycle_minutes
   remaining_sensor: !input remaining_sensor
   started_at: "{{ now().timestamp() | int }}"
+  # Past this the run lets the cycle go: a plug that stopped reporting or an
+  # idle draw above the finished threshold would otherwise keep the countdown
+  # moving, one update every eight minutes, for as long as Home Assistant runs.
+  give_up_at: "{{ (started_at + ([cycle_minutes * 3, cycle_minutes + 180] | max) * 60) | int }}"
   sent_end: 0
   finished: false
+  gave_up: false
 
 # Every activity call goes on when it is refused (a used-up Live Activity quota,
 # the activity limit, a server error): the done notification is a separate send
@@ -158,6 +173,8 @@ actions:
             quiet: >-
               {{ is_number(states(power_sensor))
                  and states(power_sensor) | float < finished_threshold }}
+            # Past the ceiling nothing more is sent, and this is the last turn.
+            gave_up: "{{ now().timestamp() | int >= give_up_at }}"
             # The server completes and ends a countdown once its end_date has
             # passed, so the end_date sent has to outlast the next look at the
             # power: two minutes away while it runs, the whole delay while it
@@ -192,7 +209,7 @@ actions:
                  else [need, now().timestamp() | int + 600] | max }}
         - if:
             - condition: template
-              value_template: "{{ sent_end < need or (end_at - sent_end) | abs > 120 }}"
+              value_template: "{{ not gave_up and (sent_end < need or (end_at - sent_end) | abs > 120) }}"
           then:
             # A countdown the server ran out (after a restart, say) keeps
             # progress 1 and a green accent through the merge; these reset
@@ -210,45 +227,61 @@ actions:
                 accent_color: blue
             - variables:
                 sent_end: "{{ end_at }}"
-        - if:
-            - condition: template
-              value_template: "{{ quiet }}"
-          then:
-            # Quiet now: staying quiet for the whole delay ends the cycle. A
-            # rise during the update above came before this wait, so the power
-            # is read again when it times out.
-            - wait_for_trigger:
-                - trigger: numeric_state
-                  entity_id: !input power_sensor
-                  above: !input finished_threshold
-              timeout:
-                minutes: !input finished_delay
-              continue_on_timeout: true
-            - variables:
-                finished: >-
-                  {{ wait.trigger is none
-                     and is_number(states(power_sensor))
-                     and states(power_sensor) | float < finished_threshold }}
-          else:
-            # Running: wake when it goes quiet, or every two minutes to check
-            # the remaining time.
-            - wait_for_trigger:
-                - trigger: numeric_state
-                  entity_id: !input power_sensor
-                  below: !input finished_threshold
-              timeout: "00:02:00"
-              continue_on_timeout: true
+        # Past the ceiling a quiet spell still gets its delay, so a cycle that
+        # ends just then is still done; otherwise there is nothing to wait for.
+        - choose:
+            - conditions:
+                - condition: template
+                  value_template: "{{ quiet }}"
+              sequence:
+                # Quiet now: staying quiet for the whole delay ends the cycle. A
+                # rise during the update above came before this wait, so the
+                # power is read again when it times out.
+                - wait_for_trigger:
+                    - trigger: numeric_state
+                      entity_id: !input power_sensor
+                      above: !input finished_threshold
+                  timeout:
+                    minutes: !input finished_delay
+                  continue_on_timeout: true
+                - variables:
+                    finished: >-
+                      {{ wait.trigger is none
+                         and is_number(states(power_sensor))
+                         and states(power_sensor) | float < finished_threshold }}
+            - conditions:
+                - condition: template
+                  value_template: "{{ not gave_up }}"
+              sequence:
+                # Running: wake when it goes quiet, or every two minutes to
+                # check the remaining time.
+                - wait_for_trigger:
+                    - trigger: numeric_state
+                      entity_id: !input power_sensor
+                      below: !input finished_threshold
+                  timeout: "00:02:00"
+                  continue_on_timeout: true
       until:
         - condition: template
-          value_template: "{{ finished }}"
+          value_template: "{{ finished or gave_up }}"
   - action: pushward.end_activity
     continue_on_error: true
     data:
       slug: !input slug
-      completion_message: Done
+      completion_message: "{{ 'Done' if finished else 'Lost track' }}"
   - action: pushward.send_notification
     data:
-      title: "{{ appliance_name }} is done"
+      title: "{{ appliance_name ~ (' is done' if finished else ': countdown stopped') }}"
       body: >-
-        {%- set m = [((now().timestamp() - started_at) / 60 - finished_delay) | round | int, 1] | max -%}
-        Ran for {{ ((m // 60) ~ ' h ' if m >= 60 else '') ~ (m % 60) ~ ' min' }}.
+        {%- set m = ((now().timestamp() - started_at) / 60 - (finished_delay if finished else 0)) | round | int -%}
+        {%- set m = [m, 1] | max -%}
+        {%- set took = ((m // 60) ~ ' h ' if m >= 60 else '') ~ (m % 60) ~ ' min' -%}
+        {%- if finished -%}
+        Ran for {{ took }}.
+        {%- elif is_number(states(power_sensor)) -%}
+        After {{ took }} the power had still not stayed below the finished
+        threshold. If it is done, set the threshold just above what it draws
+        when idle.
+        {%- else -%}
+        No power reading after {{ took }}, so the countdown stopped.
+        {%- endif -%}

@@ -432,6 +432,81 @@ async def test_washer_running_long_never_lets_the_countdown_run_out(
     assert _notifications(api)[0]["body"] == "Ran for 1 h 31 min."
 
 
+@pytest.mark.parametrize(
+    ("power", "body"),
+    [
+        ("unavailable", "No power reading after {took}, so the countdown stopped."),
+        (
+            "6",
+            "After {took} the power had still not stayed below the finished threshold. If it is done, set"
+            " the threshold just above what it draws when idle.",
+        ),
+    ],
+    ids=["plug-gone", "idles-above-the-threshold"],
+)
+async def test_washer_lets_go_of_a_cycle_that_never_ends(
+    hass: HomeAssistant, api: AsyncMock, freezer, power: str, body: str
+) -> None:
+    """Moving the countdown on has a ceiling, or a reading that never drops spends the update quota for good."""
+    hass.states.async_set("sensor.washer_power", "1", _POWER)
+    await _use_blueprint(hass, "washer_countdown", {"power_sensor": "sensor.washer_power", "cycle_minutes": 30})
+    start = _now()
+    await _set(hass, "sensor.washer_power", "600", _POWER)
+    await _wait(hass, freezer, minutes=20)
+    await _set(hass, "sensor.washer_power", power, None if power == "unavailable" else _POWER)
+
+    # Three times 30 minutes is under three hours past it, so it lets go at 3 h 30 min.
+    ceiling = start + (30 + 180) * 60
+    while not _updates(api, "ended"):
+        assert _now() < ceiling + 2 * 60 + 5, "still moving the countdown past the ceiling"
+        await _wait(hass, freezer, minutes=2, seconds=1)
+    assert _now() >= ceiling
+
+    assert _updates(api, "ended") == [{"completion_message": "Lost track"}]
+    frames = _updates(api, "ongoing")
+    # The start, then one every eight minutes past the expected 30.
+    assert len(frames) <= 1 + (ceiling - start - 30 * 60) // (8 * 60) + 1
+    minutes = (_now() - start + 30) // 60
+    [note] = _notifications(api)
+    assert note["title"] == "Washer: countdown stopped"
+    assert note["body"] == body.format(took=f"{minutes // 60} h {minutes % 60} min")
+
+    # Nothing more goes out, and the next cycle gets a run of its own.
+    await _wait(hass, freezer, hours=2)
+    await _wait(hass, freezer, hours=2)
+    assert len(_updates(api, "ongoing")) == len(frames)
+    assert len(_notifications(api)) == 1
+    await _set(hass, "sensor.washer_power", "1", _POWER)
+    await _set(hass, "sensor.washer_power", "600", _POWER)
+    assert api.create_activity.await_count == 2
+    assert len(_updates(api, "ongoing")) == len(frames) + 1
+
+
+async def test_washer_going_quiet_just_past_the_ceiling_still_ends_as_done(
+    hass: HomeAssistant, api: AsyncMock, freezer
+) -> None:
+    hass.states.async_set("sensor.washer_power", "1", _POWER)
+    await _use_blueprint(hass, "washer_countdown", {"power_sensor": "sensor.washer_power", "cycle_minutes": 30})
+    start = _now()
+    await _set(hass, "sensor.washer_power", "600", _POWER)
+    ceiling = start + (30 + 180) * 60
+    while _now() + 2 * 60 + 1 < ceiling:
+        await _wait(hass, freezer, minutes=2, seconds=1)
+
+    # The last check came under two minutes before the ceiling, and the power drops
+    # past the ceiling before the next one: the quiet spell still gets its delay.
+    assert ceiling - 2 * 60 < _now() < ceiling
+    sent = len(_updates(api, "ongoing"))
+    await _wait(hass, freezer, seconds=ceiling - _now() + 10)
+    await _set(hass, "sensor.washer_power", "0.5", _POWER)
+    await _wait(hass, freezer, minutes=5, seconds=1)
+
+    assert len(_updates(api, "ongoing")) == sent, "nothing more is sent past the ceiling"
+    assert _updates(api, "ended") == [{"completion_message": "Done"}]
+    [note] = _notifications(api)
+    assert note["title"] == "Washer is done"
+
+
 async def test_washer_resets_what_a_run_out_countdown_left_behind(hass: HomeAssistant, api: AsyncMock) -> None:
     """A countdown the server once ran out keeps progress 1 and its green accent through the merge patch."""
     hass.states.async_set("sensor.washer_power", "1", _POWER)
