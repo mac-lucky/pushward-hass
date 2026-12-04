@@ -1,0 +1,227 @@
+blueprint:
+  name: PushWard 3D print progress
+  description: >-
+    Follows a 3D print on your phone: a Live Activity with a progress bar on
+    the iPhone Lock Screen and in the Dynamic Island, a Live Update on Android.
+    It starts when the printer starts printing, moves with the progress sensor
+    (every 5 percent unless you change it), and shows the time left when you
+    pick a remaining time sensor. When the print finishes or fails, the activity
+    ends and a notification says which.
+
+
+    The state values default to the Bambu Lab integration (`running`, `finish`,
+    `failed`). For the others, check the status sensor's states under Developer
+    tools > States:
+
+
+    - OctoPrint: printing `printing`, finished `finishing` and `operational`,
+    failed `cancelling` and `error`. A cancel that falls between two polls
+    reads as finished.
+
+    - PrusaLink: printing `printing`, finished `finished`, failed `stopped` and
+    `error`.
+
+
+    Any other status (paused, offline) keeps the activity up and shows it.
+
+
+    **You need** the PushWard integration set up with a key that can send Live
+    Activities and notifications. The slug has to fit the key's scope (the app
+    suggests `ha-*`).
+
+
+    **Template:** generic, sent with `pushward.update_activity_generic`.
+  domain: automation
+  author: mac-lucky
+  source_url: https://github.com/mac-lucky/pushward-hass/blob/main/blueprints/automation/pushward/print_progress.yaml
+  homeassistant:
+    min_version: "2025.7.0"
+  input:
+    progress_sensor:
+      name: Progress
+      description: The print progress, 0 to 100.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+    status_sensor:
+      name: Printer status
+      description: The sensor whose state says printing, finished or failed.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+    printing_states:
+      name: Printing states
+      description: Status values that mean a print is running. Entering one starts the activity.
+      default:
+        - running
+      selector:
+        text:
+          multiple: true
+    finished_states:
+      name: Finished states
+      default:
+        - finish
+      selector:
+        text:
+          multiple: true
+    failed_states:
+      name: Failed states
+      default:
+        - failed
+      selector:
+        text:
+          multiple: true
+    remaining_sensor:
+      name: Remaining time (optional)
+      description: >-
+        A sensor with the time left, in minutes or with its own time unit, or a
+        timestamp sensor with the finish time.
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+    progress_step:
+      name: Update every
+      description: >-
+        Progress points between two updates; a status change always updates.
+        Every update counts toward your Live Activity updates, and the free plan
+        has 250 a month, so 5 keeps a print near 20. On a paid plan, 1 moves the
+        bar with every percent.
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 25
+          step: 1
+          unit_of_measurement: "%"
+          mode: slider
+    printer_name:
+      name: Printer name
+      description: Shown on the activity and in the notifications.
+      default: 3D printer
+      selector:
+        text:
+    slug:
+      name: Activity slug
+      description: Letters, digits, - and _. Use a different one for each printer.
+      default: ha-print
+      selector:
+        text:
+
+# A pause and resume enters a printing state again in the middle of a print;
+# the run already follows it, so that start is dropped.
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input status_sensor
+    to: !input printing_states
+
+variables:
+  progress_sensor: !input progress_sensor
+  status_sensor: !input status_sensor
+  printing_states: !input printing_states
+  finished_states: !input finished_states
+  failed_states: !input failed_states
+  remaining_sensor: !input remaining_sensor
+  progress_step: !input progress_step
+  printer_name: !input printer_name
+  started_at: "{{ now().timestamp() | int }}"
+  status: "{{ states(status_sensor) }}"
+  pct: 0
+  sent_pct: -100
+  sent_status: ""
+
+actions:
+  - action: pushward.create_activity
+    data:
+      slug: !input slug
+      name: !input printer_name
+      stale_ttl: 21600
+  - repeat:
+      sequence:
+        - variables:
+            status: "{{ states(status_sensor) }}"
+            pct: >-
+              {{ [[states(progress_sensor) | float, 0] | max, 100] | min
+                 if is_number(states(progress_sensor)) else pct }}
+        - if:
+            - condition: template
+              value_template: "{{ status not in finished_states and status not in failed_states }}"
+          then:
+            - if:
+                - condition: template
+                  value_template: "{{ (pct - sent_pct) | abs >= progress_step or status != sent_status }}"
+              then:
+                - action: pushward.update_activity_generic
+                  data:
+                    slug: !input slug
+                    state: ongoing
+                    progress: "{{ (pct / 100) | round(3) }}"
+                    state_text: >-
+                      {{ 'Printing' if status in printing_states
+                         else status | replace('_', ' ') | capitalize }}
+                    subtitle: >-
+                      {%- set secs = none -%}
+                      {%- if remaining_sensor -%}
+                        {%- set raw = states(remaining_sensor) -%}
+                        {%- set unit = state_attr(remaining_sensor, 'unit_of_measurement') -%}
+                        {%- if state_attr(remaining_sensor, 'device_class') == 'timestamp' -%}
+                          {%- if as_timestamp(raw, none) is not none -%}
+                            {%- set secs = as_timestamp(raw) - now().timestamp() -%}
+                          {%- endif -%}
+                        {%- elif is_number(raw) -%}
+                          {%- set secs = raw | float * {'s': 1, 'min': 60, 'h': 3600, 'd': 86400}.get(unit, 60) -%}
+                        {%- elif ':' in raw and as_timedelta(raw) is not none -%}
+                          {%- set secs = as_timedelta(raw).total_seconds() -%}
+                        {%- endif -%}
+                      {%- endif -%}
+                      {%- if secs is not none and secs >= 60 -%}
+                        {%- set m = (secs / 60) | round | int -%}
+                        {{ ((m // 60) ~ ' h ' if m >= 60 else '') ~ (m % 60) ~ ' min left' }}
+                      {%- endif -%}
+                    icon: mdi:printer-3d-nozzle
+                - variables:
+                    sent_pct: "{{ pct }}"
+                    sent_status: "{{ status }}"
+            - wait_for_trigger:
+                - trigger: state
+                  entity_id: !input progress_sensor
+                  to: ~
+                - trigger: state
+                  entity_id: !input status_sensor
+                  to: ~
+      until:
+        - condition: template
+          value_template: "{{ status in finished_states or status in failed_states }}"
+  - variables:
+      took: >-
+        {%- set m = [((now().timestamp() - started_at) / 60) | round | int, 1] | max -%}
+        {{ ((m // 60) ~ ' h ' if m >= 60 else '') ~ (m % 60) ~ ' min' }}
+  - if:
+      - condition: template
+        value_template: "{{ status in finished_states }}"
+    then:
+      - action: pushward.end_activity
+        continue_on_error: true
+        data:
+          slug: !input slug
+          completion_message: Finished
+      - action: pushward.send_notification
+        data:
+          title: "{{ printer_name }} finished the print"
+          body: "Printed in {{ took }}."
+    else:
+      - action: pushward.end_activity
+        continue_on_error: true
+        data:
+          slug: !input slug
+          completion_message: Failed
+      - action: pushward.send_notification
+        data:
+          title: "{{ printer_name }}: print failed"
+          body: "Stopped at {{ pct | round | int }}% after {{ took }}."

@@ -1,0 +1,158 @@
+blueprint:
+  name: PushWard door left open, with buttons
+  description: >-
+    Tells your phone when a door or the garage has been open too long, with a
+    Close and an Ignore button on the notification. It goes out time-sensitive,
+    so on iPhone it can get through a Focus; on Android the buttons sit right in
+    the notification shade.
+
+
+    Close closes the cover you pick, or the door itself when it is a cover (a
+    garage door, a gate). Without any cover to close, only Ignore is shown.
+    If the door closes before anyone answers, the notification is taken back
+    from every phone. After the wait time the buttons stop doing anything, so
+    set it to how long a late answer still makes sense.
+
+
+    The answer comes back through the integration's
+    `pushward_notification_action` event; nothing has to be reachable from the
+    internet for it.
+
+
+    **You need** the PushWard integration set up with a key that can send
+    notifications.
+
+
+    **Action:** `pushward.send_notification` with answerable actions, and
+    `pushward.clear_notification` when the door closes on its own.
+  domain: automation
+  author: mac-lucky
+  source_url: https://github.com/mac-lucky/pushward-hass/blob/main/blueprints/automation/pushward/door_with_buttons.yaml
+  homeassistant:
+    min_version: "2025.7.0"
+  input:
+    door_entity:
+      name: Door
+      description: A door or window sensor (on is open), or a cover such as a garage door (open is open).
+      selector:
+        entity:
+          filter:
+            - domain:
+                - binary_sensor
+                - cover
+    open_minutes:
+      name: Open for
+      description: Minutes it may stay open before the notification goes out.
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 240
+          step: 1
+          unit_of_measurement: min
+          mode: box
+    close_cover:
+      name: Cover to close (optional)
+      description: >-
+        What the Close button closes. Leave it empty when the door itself is a
+        cover.
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: cover
+    close_label:
+      name: Close button
+      default: Close
+      selector:
+        text:
+    ignore_label:
+      name: Ignore button
+      default: Ignore
+      selector:
+        text:
+    answer_minutes:
+      name: Wait for an answer
+      description: Minutes the buttons keep working.
+      default: 60
+      selector:
+        number:
+          min: 1
+          max: 1440
+          step: 1
+          unit_of_measurement: min
+          mode: box
+
+# One open door, one notification: the run waits for its answer, and the door
+# closing ends that wait before it can open again.
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input door_entity
+    to:
+      - "on"
+      - open
+    for:
+      minutes: !input open_minutes
+
+variables:
+  door_entity: !input door_entity
+  open_minutes: !input open_minutes
+  close_cover: !input close_cover
+  close_label: !input close_label
+  ignore_label: !input ignore_label
+  cover_to_close: "{{ close_cover or (door_entity if door_entity.startswith('cover.') else '') }}"
+  door_name: "{{ state_attr(door_entity, 'friendly_name') or door_entity }}"
+  tag: "{{ ('door-' ~ door_entity | replace('.', '-'))[:64] }}"
+
+actions:
+  # Per-run action ids, so the answer to an older notification never acts here.
+  - variables:
+      close_id: "{{ 'close_' ~ context.id }}"
+      ignore_id: "{{ 'ignore_' ~ context.id }}"
+  - action: pushward.send_notification
+    data:
+      title: "{{ door_name }} is open"
+      body: "Open for {{ open_minutes | int }} minute{{ '' if open_minutes | int == 1 else 's' }}."
+      level: time-sensitive
+      collapse_id: "{{ tag }}"
+      actions: >-
+        {{ ([{'id': close_id, 'title': close_label}] if cover_to_close else [])
+           + [{'id': ignore_id, 'title': ignore_label}] }}
+  - wait_for_trigger:
+      - trigger: event
+        event_type: pushward_notification_action
+        event_data:
+          action: "{{ close_id }}"
+        id: close
+      - trigger: event
+        event_type: pushward_notification_action
+        event_data:
+          action: "{{ ignore_id }}"
+        id: ignore
+      - trigger: state
+        entity_id: !input door_entity
+        to:
+          - "off"
+          - closed
+        id: closed
+    timeout:
+      minutes: !input answer_minutes
+    continue_on_timeout: false
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ wait.trigger.id == 'close' and cover_to_close != '' }}"
+        sequence:
+          - action: cover.close_cover
+            target:
+              entity_id: "{{ cover_to_close }}"
+      - conditions:
+          - condition: template
+            value_template: "{{ wait.trigger.id == 'closed' }}"
+        sequence:
+          - action: pushward.clear_notification
+            data:
+              collapse_id: "{{ tag }}"

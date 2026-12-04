@@ -33,7 +33,7 @@ In Home Assistant, the [PushWard panel](#pushward-panel) in the sidebar lists ev
 
 ## Contents
 
-[What it looks like](#what-it-looks-like) | [How it works](#how-it-works) | [Features](#features) | [Android](#android) | [Prerequisites](#prerequisites) | [Installation](#installation) | [Agent skill](#agent-skill) | [Configuration](#configuration) | [Account sensors](#account-sensors) | [Notify entity](#notify-entity) | [Pause switch](#pause-switch) | [Services](#services) | [Domain Defaults](#domain-defaults) | [Contributing](#contributing) | [Support](#support) | [Translations](#translations) | [Development](#development) | [CI/CD & Releases](#cicd--releases) | [Server compatibility](#server-compatibility) | [Troubleshooting](#troubleshooting) | [Requirements & License](#requirements--license)
+[What it looks like](#what-it-looks-like) | [How it works](#how-it-works) | [Features](#features) | [Android](#android) | [Prerequisites](#prerequisites) | [Installation](#installation) | [Agent skill](#agent-skill) | [Configuration](#configuration) | [Account sensors](#account-sensors) | [Notify entity](#notify-entity) | [Pause switch](#pause-switch) | [Blueprints](#blueprints) | [Services](#services) | [Domain Defaults](#domain-defaults) | [Contributing](#contributing) | [Support](#support) | [Translations](#translations) | [Development](#development) | [CI/CD & Releases](#cicd--releases) | [Server compatibility](#server-compatibility) | [Troubleshooting](#troubleshooting) | [Requirements & License](#requirements--license)
 
 ## How it works
 
@@ -97,6 +97,7 @@ The surfaces are independent (separate config, managers, and caches) and share o
 - **Services** for the whole surface: create/update/end/delete activities (with a per-template update action), pause and resume timers, send notifications, send email, refresh/delete widgets, generate a ThumbHash, mute and unmute
 - **Notify entity** per account, for `notify.send_message` and notify groups
 - **Pause switch** per account: one toggle (or automation) that silences everything but critical alerts on every phone
+- **[Blueprints](#blueprints)** to import: a washer countdown, an EV charging gauge, 3D print progress, and a door-left-open alert with Close and Ignore buttons
 
 ## Android
 
@@ -783,6 +784,19 @@ The state is read from PushWard at setup, after each change and every 15 minutes
       target:
         entity_id: switch.pushward_pause_notifications
 ```
+
+## Blueprints
+
+Four automation blueprints for jobs around the house. Import one, pick your entities in the form and the automation is ready; none of them needs a tracked entity.
+
+- Washer, dryer or dishwasher: a countdown driven by a smart plug's power reading (or the appliance's own remaining time), then a "Washer is done" notification. [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmac-lucky%2Fpushward-hass%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpushward%2Fwasher_countdown.yaml)
+- EV charging: a battery gauge with your target marked, ending with a notification at the target or wherever charging stopped. [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmac-lucky%2Fpushward-hass%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpushward%2Fev_charging.yaml)
+- 3D print: progress and time left while it prints, then a notification saying it finished or failed. The defaults fit Bambu Lab; the description has the values for OctoPrint and PrusaLink. [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmac-lucky%2Fpushward-hass%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpushward%2Fprint_progress.yaml)
+- Door or garage left open: a notification with Close and Ignore buttons, taken back again if the door closes before anyone answers. [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fmac-lucky%2Fpushward-hass%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpushward%2Fdoor_with_buttons.yaml)
+
+The first three are Live Activities on iPhone and Live Updates on Android. They need a key that can send Live Activities and notifications, and a slug inside the key's scope: the defaults (`ha-washer`, `ha-ev-charging`, `ha-print`) fit the suggested `ha-*`. Every activity update counts toward your Live Activity updates, 250 a month on the free plan. The washer sends three per cycle, more when its remaining time sensor changes its mind; the EV and print ones send one every 5 points unless you change that in the form.
+
+Blueprints import from `main`, so a fix reaches you when you re-import (**Settings > Automations & scenes > Blueprints**, the three-dot menu, **Re-import blueprint**). Your automations keep their inputs.
 
 ## Services
 

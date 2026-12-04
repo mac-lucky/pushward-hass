@@ -1,0 +1,224 @@
+blueprint:
+  name: PushWard washer countdown
+  description: >-
+    Puts a countdown for your washer (or dryer, or dishwasher) on your phone
+    while it runs: a Live Activity on the iPhone Lock Screen and in the Dynamic
+    Island, a Live Update on Android. When the cycle is over, the countdown ends
+    and you get a short "Washer is done" notification.
+
+
+    All it needs is a smart plug that measures power. The cycle starts when the
+    power rises above the start threshold, and it counts as finished once the
+    power stays below the finished threshold for the delay you set. Pick a delay
+    longer than the longest pause in your machine's programs (soaking, cooling
+    down), or a soak ends the countdown early.
+
+
+    The countdown runs for the expected cycle length. If the appliance reports
+    its own remaining time or finish time, pick that sensor too: it takes
+    precedence, and the countdown follows it whenever it moves by more than two
+    minutes.
+
+
+    **You need** the PushWard integration set up with a key that can send Live
+    Activities and notifications. The slug has to fit the key's scope (the app
+    suggests `ha-*`), and each appliance needs its own slug.
+
+
+    **Template:** countdown, sent with `pushward.update_activity_countdown`.
+
+
+    A Home Assistant restart in the middle of a cycle can lose track of it. The
+    countdown then ends by itself after three times the expected length, and
+    there is no done notification for that cycle.
+  domain: automation
+  author: mac-lucky
+  source_url: https://github.com/mac-lucky/pushward-hass/blob/main/blueprints/automation/pushward/washer_countdown.yaml
+  homeassistant:
+    min_version: "2025.7.0"
+  input:
+    power_sensor:
+      name: Power sensor
+      description: The smart plug's power reading.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: power
+    start_threshold:
+      name: Started above
+      description: Power above this means a cycle has started.
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 3000
+          step: 1
+          unit_of_measurement: W
+          mode: box
+    finished_threshold:
+      name: Finished below
+      description: >-
+        Power below this, for the delay below, means the cycle is over. Set it
+        just above what the machine draws when idle.
+      default: 5
+      selector:
+        number:
+          min: 0
+          max: 3000
+          step: 0.5
+          unit_of_measurement: W
+          mode: box
+    finished_delay:
+      name: Finished after
+      description: Minutes the power has to stay below the finished threshold.
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 60
+          step: 1
+          unit_of_measurement: min
+          mode: slider
+    appliance_name:
+      name: Appliance name
+      description: Shown on the activity and in the done notification.
+      default: Washer
+      selector:
+        text:
+    cycle_minutes:
+      name: Expected cycle length
+      description: How long the countdown runs when there is no remaining time sensor.
+      default: 90
+      selector:
+        number:
+          min: 5
+          max: 600
+          step: 5
+          unit_of_measurement: min
+          mode: box
+    remaining_sensor:
+      name: Remaining time (optional)
+      description: >-
+        A sensor with the time left, in minutes or with its own time unit, or a
+        timestamp sensor with the finish time. Leave it empty to count down the
+        expected cycle length.
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+    icon:
+      name: Icon
+      default: mdi:washing-machine
+      selector:
+        icon:
+    slug:
+      name: Activity slug
+      description: Letters, digits, - and _. Use a different one for each appliance.
+      default: ha-washer
+      selector:
+        text:
+
+# A soak dips the power and brings it back while the run is still waiting for
+# the end, so a second start in the same cycle is expected and dropped.
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: numeric_state
+    entity_id: !input power_sensor
+    above: !input start_threshold
+
+variables:
+  power_sensor: !input power_sensor
+  finished_threshold: !input finished_threshold
+  finished_delay: !input finished_delay
+  appliance_name: !input appliance_name
+  cycle_minutes: !input cycle_minutes
+  remaining_sensor: !input remaining_sensor
+  started_at: "{{ now().timestamp() | int }}"
+  sent_end: 0
+  finished: false
+
+actions:
+  - action: pushward.create_activity
+    data:
+      slug: !input slug
+      name: !input appliance_name
+      stale_ttl: "{{ (cycle_minutes * 180) | int }}"
+  - repeat:
+      sequence:
+        # The finish time: the remaining time sensor when it reads, else the
+        # last one sent, else the expected cycle length from the start.
+        - variables:
+            end_at: >-
+              {%- set end = sent_end if sent_end else started_at + cycle_minutes * 60 -%}
+              {%- if remaining_sensor -%}
+                {%- set raw = states(remaining_sensor) -%}
+                {%- set unit = state_attr(remaining_sensor, 'unit_of_measurement') -%}
+                {%- if state_attr(remaining_sensor, 'device_class') == 'timestamp' -%}
+                  {%- if as_timestamp(raw, none) is not none -%}
+                    {%- set end = as_timestamp(raw) -%}
+                  {%- endif -%}
+                {%- elif is_number(raw) -%}
+                  {%- set seconds = {'s': 1, 'min': 60, 'h': 3600, 'd': 86400}.get(unit, 60) -%}
+                  {%- set end = now().timestamp() + raw | float * seconds -%}
+                {%- elif ':' in raw and as_timedelta(raw) is not none -%}
+                  {%- set end = now().timestamp() + as_timedelta(raw).total_seconds() -%}
+                {%- endif -%}
+              {%- endif -%}
+              {{ [end | int, started_at + 60] | max }}
+        - if:
+            - condition: template
+              value_template: "{{ (end_at - sent_end) | abs > 120 }}"
+          then:
+            - action: pushward.update_activity_countdown
+              data:
+                slug: !input slug
+                state: ongoing
+                start_date: "{{ started_at }}"
+                end_date: "{{ end_at }}"
+                state_text: Running
+                icon: !input icon
+            - variables:
+                sent_end: "{{ end_at }}"
+        - if:
+            - condition: template
+              value_template: >-
+                {{ is_number(states(power_sensor))
+                   and states(power_sensor) | float < finished_threshold }}
+          then:
+            # Quiet now: staying quiet for the whole delay ends the cycle.
+            - wait_for_trigger:
+                - trigger: numeric_state
+                  entity_id: !input power_sensor
+                  above: !input finished_threshold
+              timeout:
+                minutes: !input finished_delay
+              continue_on_timeout: true
+            - variables:
+                finished: "{{ wait.trigger is none }}"
+          else:
+            # Running: wake when it goes quiet, or every two minutes to check
+            # the remaining time.
+            - wait_for_trigger:
+                - trigger: numeric_state
+                  entity_id: !input power_sensor
+                  below: !input finished_threshold
+              timeout: "00:02:00"
+              continue_on_timeout: true
+      until:
+        - condition: template
+          value_template: "{{ finished }}"
+  - action: pushward.end_activity
+    continue_on_error: true
+    data:
+      slug: !input slug
+      completion_message: Done
+  - action: pushward.send_notification
+    data:
+      title: "{{ appliance_name }} is done"
+      body: >-
+        {%- set m = [((now().timestamp() - started_at) / 60 - finished_delay) | round | int, 1] | max -%}
+        Ran for {{ ((m // 60) ~ ' h ' if m >= 60 else '') ~ (m % 60) ~ ' min' }}.

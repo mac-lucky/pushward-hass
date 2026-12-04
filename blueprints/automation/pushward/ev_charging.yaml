@@ -1,0 +1,173 @@
+blueprint:
+  name: PushWard EV charging gauge
+  description: >-
+    Shows your car's battery on your phone while it charges: a gauge Live
+    Activity on the iPhone Lock Screen and in the Dynamic Island, a Live Update
+    on Android. The gauge moves as the battery fills (every 5 points unless you
+    change it) and marks your target. When the battery reaches the target, the
+    activity ends and you get a notification; if charging stops first, you get
+    one saying where it stopped.
+
+
+    It starts when the charging sensor turns on. Most car integrations have one
+    (a binary sensor with the battery charging device class). If all you have
+    is the charger's power, make a Threshold helper from it under Settings >
+    Devices & services > Helpers, and pick that.
+
+
+    Charging that starts at or above the target runs until it stops, without a
+    target mark.
+
+
+    **You need** the PushWard integration set up with a key that can send Live
+    Activities and notifications. The slug has to fit the key's scope (the app
+    suggests `ha-*`).
+
+
+    **Template:** gauge, sent with `pushward.update_activity_gauge`.
+  domain: automation
+  author: mac-lucky
+  source_url: https://github.com/mac-lucky/pushward-hass/blob/main/blueprints/automation/pushward/ev_charging.yaml
+  homeassistant:
+    min_version: "2025.7.0"
+  input:
+    battery_sensor:
+      name: Battery level
+      description: The car's state of charge, in percent.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              device_class: battery
+    charging_sensor:
+      name: Charging
+      description: On while the car is charging.
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+    car_name:
+      name: Car name
+      description: Shown on the activity and in the notifications.
+      default: Car
+      selector:
+        text:
+    target_level:
+      name: Target
+      description: The charge you want; reaching it ends the activity.
+      default: 80
+      selector:
+        number:
+          min: 10
+          max: 100
+          step: 1
+          unit_of_measurement: "%"
+          mode: slider
+    level_step:
+      name: Update every
+      description: >-
+        Battery points between two gauge updates. Every update counts toward
+        your Live Activity updates, and the free plan has 250 a month; on a paid
+        plan, 1 moves the gauge with every percent. The target is checked on
+        every reading either way.
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 20
+          step: 1
+          unit_of_measurement: "%"
+          mode: slider
+    slug:
+      name: Activity slug
+      description: Letters, digits, - and _. Use a different one for each car.
+      default: ha-ev-charging
+      selector:
+        text:
+
+# Car integrations drop to unavailable and back while charging; that turns the
+# sensor on again while the run is still going, and is dropped.
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input charging_sensor
+    to: "on"
+
+variables:
+  battery_sensor: !input battery_sensor
+  car_name: !input car_name
+  target: !input target_level
+  level_step: !input level_step
+  start_level: "{{ states(battery_sensor) | float(0) }}"
+  level: "{{ start_level }}"
+  sent_level: -100
+
+actions:
+  - action: pushward.create_activity
+    data:
+      slug: !input slug
+      name: !input car_name
+      stale_ttl: 21600
+  - repeat:
+      sequence:
+        - if:
+            - condition: template
+              value_template: "{{ is_number(states(battery_sensor)) }}"
+          then:
+            - variables:
+                level: "{{ [[states(battery_sensor) | float, 0] | max, 100] | min }}"
+            - if:
+                - condition: template
+                  value_template: "{{ start_level < target <= level }}"
+              then:
+                - action: pushward.end_activity
+                  continue_on_error: true
+                  data:
+                    slug: !input slug
+                    completion_message: "Charged to {{ level | round | int }}%"
+                - action: pushward.send_notification
+                  data:
+                    title: "{{ car_name }} is at {{ level | round | int }}%"
+                    body: "Reached the {{ target | int }}% target."
+                - stop: Target reached
+            - if:
+                - condition: template
+                  value_template: "{{ (level - sent_level) | abs >= level_step }}"
+              then:
+                - action: pushward.update_activity_gauge
+                  data:
+                    slug: !input slug
+                    state: ongoing
+                    value: "{{ level | round | int }}"
+                    min_value: 0
+                    max_value: 100
+                    unit: "%"
+                    thresholds: "{{ [{'value': target}] if start_level < target else [] }}"
+                    state_text: Charging
+                    icon: mdi:car-electric
+                - variables:
+                    sent_level: "{{ level }}"
+        - wait_for_trigger:
+            - trigger: state
+              entity_id: !input battery_sensor
+              to: ~
+            - trigger: state
+              entity_id: !input charging_sensor
+              to: "off"
+      until:
+        - condition: state
+          entity_id: !input charging_sensor
+          state: "off"
+  - action: pushward.end_activity
+    continue_on_error: true
+    data:
+      slug: !input slug
+      completion_message: "Stopped at {{ level | round | int }}%"
+  - action: pushward.send_notification
+    data:
+      title: "{{ car_name }} stopped charging"
+      body: >-
+        {%- set pct = level | round | int -%}
+        Battery at {{ pct }}%{{ ', short of the ' ~ (target | int) ~ '% target' if pct < target else '' }}.
