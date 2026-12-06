@@ -1,6 +1,6 @@
 [![HACS](https://img.shields.io/badge/HACS-Default-41BDF5.svg?style=for-the-badge)](https://hacs.xyz)
 [![Website](https://img.shields.io/badge/pushward.app-5B4FE5?style=for-the-badge&logo=safari&logoColor=white)](https://pushward.app)
-[![App Store](https://img.shields.io/badge/App_Store-Download-0D96F6?style=for-the-badge&logo=apple&logoColor=white)](https://apps.apple.com/app/id6759689999)
+[![App Store](https://img.shields.io/badge/App_Store-Download-0D96F6?style=for-the-badge&logo=apple&logoColor=white)](https://apps.apple.com/app/id6759689999?ppid=f26fd7df-e877-400a-9d75-318637ff5493)
 [![Google Play](https://img.shields.io/badge/Google_Play-Download-34A853?style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.maclucky.pushward)
 
 # PushWard for Home Assistant
@@ -11,7 +11,7 @@
 
 Mirror Home Assistant entities onto your phone via [PushWard](https://pushward.app), as **Live Activities** (Dynamic Island + Lock Screen; Live Updates on Android) and **Home/Lock Screen widgets**, plus account usage sensors and services to send push notifications, transactional email, and activity/widget updates from your automations.
 
-> **New to PushWard?** Learn more at **[pushward.app](https://pushward.app)**. The app is on the **[App Store](https://apps.apple.com/app/id6759689999)** and **[Google Play](https://play.google.com/store/apps/details?id=com.maclucky.pushward)**; you control everything from this integration and your automations.
+> **New to PushWard?** Learn more at **[pushward.app](https://pushward.app)**. The app is on the **[App Store](https://apps.apple.com/app/id6759689999?ppid=f26fd7df-e877-400a-9d75-318637ff5493)** and **[Google Play](https://play.google.com/store/apps/details?id=com.maclucky.pushward)**; you control everything from this integration and your automations.
 
 ## What it looks like
 
@@ -1781,6 +1781,6 @@ Narrow to one area with `custom_components.pushward.api` (HTTP calls) or `custom
 - **Home Assistant 2025.7.0+** (set in `hacs.json`)
 - **Python 3.13.2+**
 - A [PushWard](https://pushward.app) account and integration key
-- The PushWard app on your phone ([App Store](https://apps.apple.com/app/id6759689999), [Google Play](https://play.google.com/store/apps/details?id=com.maclucky.pushward))
+- The PushWard app on your phone ([App Store](https://apps.apple.com/app/id6759689999?ppid=f26fd7df-e877-400a-9d75-318637ff5493), [Google Play](https://play.google.com/store/apps/details?id=com.maclucky.pushward))
 
 Licensed under [MIT](LICENSE).
