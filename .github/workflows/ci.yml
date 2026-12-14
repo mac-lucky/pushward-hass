@@ -75,7 +75,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.15"
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "latest"
       - run: uv sync --frozen
@@ -95,7 +95,7 @@ jobs:
           persist-credentials: false
       - name: Build changelog
         id: changelog
-        uses: mikepenz/release-changelog-builder-action@b0db9d18b53447ef9f940a46c8f31653c4d9f621 # v6.5.0
+        uses: mikepenz/release-changelog-builder-action@fd5e5bd95bc816fdb5da704f80acfdb18895aca6 # v6.6.0
         with:
           mode: "COMMIT"
           configurationJson: |
