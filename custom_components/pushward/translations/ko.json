@@ -1,0 +1,3228 @@
+{
+  "entity": {
+    "sensor": {
+      "notifications_used": {
+        "name": "사용한 알림"
+      },
+      "live_activity_updates_used": {
+        "name": "사용한 실시간 현황 업데이트"
+      },
+      "widget_updates_used": {
+        "name": "사용한 위젯 업데이트"
+      },
+      "emails_used": {
+        "name": "사용한 이메일"
+      },
+      "subscription_tier": {
+        "name": "구독 등급",
+        "state": {
+          "free": "무료",
+          "premium": "프리미엄"
+        }
+      }
+    },
+    "notify": {
+      "push_notification": {
+        "name": "푸시 알림"
+      }
+    },
+    "switch": {
+      "pause_notifications": {
+        "name": "알림 일시정지"
+      }
+    }
+  },
+  "services": {
+    "update_activity": {
+      "name": "활동 업데이트(지원 중단 예정)",
+      "description": "PushWard 실시간 현황의 상태와 콘텐츠를 업데이트합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "활동의 슬러그 식별자입니다."
+        },
+        "state": {
+          "name": "상태",
+          "description": "원하는 활동 상태입니다."
+        },
+        "template": {
+          "name": "템플릿",
+          "description": "활동 레이아웃 템플릿입니다."
+        },
+        "progress": {
+          "name": "진행률",
+          "description": "0.0에서 1.0 사이의 진행률 값입니다."
+        },
+        "state_text": {
+          "name": "상태 텍스트",
+          "description": "활동 상태로 표시되는 텍스트입니다."
+        },
+        "icon": {
+          "name": "아이콘",
+          "description": "SF Symbol 또는 MDI 아이콘 이름입니다(예: arrow.down.circle.fill, mdi:download)."
+        },
+        "subtitle": {
+          "name": "부제목",
+          "description": "활동에 표시되는 부제목 텍스트입니다."
+        },
+        "compact_label": {
+          "name": "Dynamic Island 레이블",
+          "description": "컴팩트 보기에서 템플릿의 기본 내용을 대신하는 최대 4자의 텍스트입니다. iPhone에서는 Dynamic Island의 왼쪽 영역에 아이콘, 단계 링 또는 타임라인의 최고/최저 표시 대신 나타납니다(최소 보기에서는 무시됨). Android 16 QPR2 이상에서는 상태 표시줄 칩의 텍스트입니다."
+        },
+        "compact_trailing_label": {
+          "name": "Dynamic Island 오른쪽 레이블",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 단계 카운터나 타이머 등 해당 템플릿의 기본 내용 대신 표시되는 최대 4자의 텍스트입니다. 오른쪽 아이콘과 함께 설정하면 레이블이 우선합니다. 최소 보기에서는 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "compact_trailing_icon": {
+          "name": "Dynamic Island 오른쪽 아이콘",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 해당 템플릿의 기본 내용 대신 표시되는 SF Symbol 또는 MDI 아이콘입니다(예: airplane.departure, mdi:airplane-takeoff). 강조 색상으로 표시됩니다. Dynamic Island 오른쪽 레이블이 설정되어 있으면 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "accent_color": {
+          "name": "강조 색상",
+          "description": "활동의 강조 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "remaining_time": {
+          "name": "남은 시간",
+          "description": "남은 시간(초)입니다."
+        },
+        "url": {
+          "name": "URL",
+          "description": "탭할 수 있는 버튼으로 표시되는 기본 URL입니다. http(s) 또는 homeassistant:// 같은 사용자 지정 스킴을 사용합니다."
+        },
+        "secondary_url": {
+          "name": "보조 URL",
+          "description": "탭할 수 있는 두 번째 버튼으로 표시되는 보조 URL입니다."
+        },
+        "end_date": {
+          "name": "종료 일시",
+          "description": "Unix 타임스탬프입니다. Countdown: 카운트다운이 끝나는 시각입니다. 실시간 진행률(Generic 및 Steps): 진행률 막대의 애니메이션이 끝나는 시각입니다."
+        },
+        "total_steps": {
+          "name": "전체 단계 수",
+          "description": "전체 단계의 수입니다."
+        },
+        "current_step": {
+          "name": "현재 단계",
+          "description": "현재 단계의 번호입니다."
+        },
+        "severity": {
+          "name": "심각도",
+          "description": "경보의 심각도 수준입니다."
+        },
+        "severity_label": {
+          "name": "심각도 레이블",
+          "description": "정보/경고/심각 배지의 텍스트를 바꿉니다. Alert 템플릿 전용입니다."
+        },
+        "value": {
+          "name": "값",
+          "description": "Gauge: 숫자 값입니다. Timeline: 레이블이 있는 값 객체입니다(예: Temp=22.5)."
+        },
+        "min_value": {
+          "name": "최솟값",
+          "description": "게이지의 최솟값입니다."
+        },
+        "max_value": {
+          "name": "최댓값",
+          "description": "게이지의 최댓값입니다."
+        },
+        "unit": {
+          "name": "단위",
+          "description": "값의 표시 단위입니다(예: °C, %)."
+        },
+        "completion_message": {
+          "name": "완료 메시지",
+          "description": "활동이 종료될 때 표시되는 메시지입니다."
+        },
+        "scale": {
+          "name": "스케일",
+          "description": "Y축 스케일 모드(선형 또는 로그)입니다. Timeline 템플릿 전용입니다."
+        },
+        "decimals": {
+          "name": "소수점 자릿수",
+          "description": "값을 표시할 때의 소수점 자릿수(0-10)입니다. Timeline 템플릿 전용입니다."
+        },
+        "smoothing": {
+          "name": "부드러운 선",
+          "description": "데이터 포인트 사이의 곡선 보간을 활성화합니다. Timeline 템플릿 전용입니다."
+        },
+        "thresholds": {
+          "name": "임계값",
+          "description": "스파크라인에 표시되는 가로 기준선입니다. Timeline 템플릿 전용입니다."
+        },
+        "sound": {
+          "name": "사운드",
+          "description": "이 업데이트에 대해 기기에서 재생되는 알림 사운드입니다."
+        },
+        "priority": {
+          "name": "우선순위 재정의",
+          "description": "업데이트별 우선순위(0-10)입니다. 이 푸시에 한해 활동에 구성된 우선순위를 재정의합니다."
+        },
+        "background_color": {
+          "name": "배경 색상",
+          "description": "실시간 현황의 배경 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "text_color": {
+          "name": "텍스트 색상",
+          "description": "실시간 현황의 텍스트 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "warning_threshold": {
+          "name": "경고 임계값",
+          "description": "카운트다운이 경고 상태로 전환되는 시점으로, end_date까지 남은 시간(초)입니다. Countdown 템플릿 전용입니다."
+        },
+        "alarm": {
+          "name": "알람",
+          "description": "카운트다운이 만료되면 기기에서 알람을 울립니다. Countdown 템플릿 전용입니다. iPhone에서는 iOS 26 이상이 필요하며, Android에서는 앱에 '알람 및 리마인더' 권한이 필요합니다."
+        },
+        "snooze_seconds": {
+          "name": "다시 알림 시간(초)",
+          "description": "알람의 다시 알림 버튼이 카운트다운을 연장하는 시간(60-3600)입니다. 기본값은 300(5분)입니다. 알람을 켜야 합니다(Countdown 템플릿 전용)."
+        },
+        "step_labels": {
+          "name": "단계 레이블",
+          "description": "단계 레이블을 순서대로 나열한 목록입니다. 길이가 total_steps와 같아야 합니다. Steps 템플릿 전용입니다."
+        },
+        "step_rows": {
+          "name": "단계 행 높이",
+          "description": "단계별 행 높이(1-10)를 순서대로 나열한 목록입니다. 길이가 total_steps와 같아야 합니다. Steps 템플릿 전용입니다."
+        },
+        "step_weights": {
+          "name": "단계 너비 비율",
+          "description": "단계의 상대적 너비를 순서대로 나열한 목록이며 모두 양수여야 합니다. 길이가 total_steps와 같아야 합니다. Steps 템플릿 전용입니다."
+        },
+        "step_colors": {
+          "name": "단계 색상",
+          "description": "단계별 색상(색상 이름 또는 hex)을 순서대로 나열한 목록입니다. 빈 항목은 강조 색상을 사용합니다. 길이가 total_steps와 같아야 합니다. Steps 템플릿 전용입니다."
+        },
+        "live_progress": {
+          "name": "실시간 진행률",
+          "description": "업데이트 사이에 진행률 막대를 종료 일시까지 애니메이션으로 채웁니다. Generic 및 Steps 템플릿에서 사용하며, Steps에는 시작 일시도 필요합니다."
+        },
+        "fired_at": {
+          "name": "발생 시각",
+          "description": "경보가 발생한 시각의 Unix 타임스탬프입니다. Alert 템플릿 전용입니다."
+        },
+        "units": {
+          "name": "단위 매핑",
+          "description": "계열별 단위 레이블입니다. 키는 값 딕셔너리의 키와 일치해야 합니다. Timeline 템플릿 전용입니다."
+        },
+        "duration": {
+          "name": "지속 시간",
+          "description": "한 번 설정하면 신경 쓸 필요가 없는, 종료 일시의 대안입니다. 초 단위 값(>=1) 또는 \"1h30m\" 같은 지속 시간 문자열을 사용합니다. 서버가 시작/종료를 현재 시각 기준으로 다시 맞춥니다. 지속 시간과 종료 일시 중 하나만 보내세요. 둘 다 설정하면 지속 시간이 우선합니다."
+        },
+        "start_date": {
+          "name": "시작 일시",
+          "description": "Unix 타임스탬프입니다. Countdown: 카운트다운이 시작된 시각이며, 서버의 기본값은 현재 시각입니다. Steps 실시간 진행률: 현재 단계가 시작된 시각입니다."
+        },
+        "history": {
+          "name": "기록(초기 데이터)",
+          "description": "스파크라인의 초기 데이터입니다. 계열 이름에 (타임스탬프, 값) 목록을 연결한 객체입니다. 초기 데이터로만 사용되며, 첫 업데이트 이후에는 서버가 이어받습니다."
+        },
+        "tap_action": {
+          "name": "탭 동작",
+          "description": "활동 전체의 탭 대상을 객체로 지정합니다. url(필수), foreground(선택 사항)를 사용하며, http(s) url에는 method/headers/body로 무음 webhook을 설정할 수 있습니다."
+        },
+        "url_action": {
+          "name": "기본 버튼",
+          "description": "탭할 수 있는 기본 버튼을 객체로 지정합니다. url(필수)과 선택 사항인 title, icon, foreground를 사용하며, 무음 webhook에는 http(s)용 method/headers/body를 사용합니다."
+        },
+        "secondary_url_action": {
+          "name": "보조 버튼",
+          "description": "탭할 수 있는 보조 버튼입니다. 객체 형식은 기본 버튼과 같습니다."
+        },
+        "ended_ttl": {
+          "name": "종료 TTL",
+          "description": "활동이 종료된 후 보관하는 시간(초)입니다."
+        },
+        "stale_ttl": {
+          "name": "오래됨 TTL",
+          "description": "활동이 오래된 것으로 간주되기까지의 시간(초)입니다."
+        },
+        "dismissal_ttl": {
+          "name": "숨김 TTL",
+          "description": "종료된 활동이 제거되기 전까지 잠금 화면에 남아 있는 시간(초)입니다. 0이면 종료 즉시 제거합니다."
+        },
+        "image_url": {
+          "name": "이미지 URL",
+          "description": "아이콘 옆에 표시되는 사진의 https URL입니다. 휴대폰이 직접 다운로드하므로 공용 인터넷에서 접근할 수 있어야 합니다. LAN 주소는 로드되지 않지만 ThumbHash는 표시됩니다."
+        },
+        "image_shape": {
+          "name": "이미지 모양",
+          "description": "사진의 프레임 형태입니다. poster는 세로로 긴 비율을 유지하고, square는 기본값이며, circle은 원형으로 자릅니다."
+        },
+        "image_thumbhash": {
+          "name": "이미지 ThumbHash",
+          "description": "URL을 가져올 수 없을 때 표시되는 흐릿한 인라인 미리보기이며, LAN에 있는 이미지에는 이 미리보기만 표시됩니다. URL에서 자동으로 계산하려면 비워 두거나, 'ThumbHash 생성' 작업을 사용하여 Home Assistant가 읽을 수 있는 이미지로 만드세요."
+        }
+      },
+      "sections": {
+        "countdown_options": {
+          "name": "Countdown 옵션",
+          "description": "Countdown 템플릿에서만 사용됩니다."
+        },
+        "steps_options": {
+          "name": "Steps 옵션",
+          "description": "Steps 템플릿에서만 사용됩니다."
+        },
+        "image_options": {
+          "name": "이미지",
+          "description": "아이콘 옆에 표시되는 이미지로, 선택 사항입니다. Generic 및 Steps 템플릿 전용입니다."
+        },
+        "alert_options": {
+          "name": "Alert 옵션",
+          "description": "Alert 템플릿에서만 사용됩니다."
+        },
+        "gauge_timeline_options": {
+          "name": "Gauge 및 Timeline 옵션",
+          "description": "Gauge 및 Timeline 템플릿에서만 사용됩니다."
+        },
+        "action_buttons": {
+          "name": "작업 버튼",
+          "description": "활동에서 탭할 수 있는 URL과 다양한 버튼/탭 동작입니다."
+        },
+        "display_options": {
+          "name": "표시, 색상 및 사운드",
+          "description": "선택 사항인 스타일과 업데이트별 재정의입니다. 모든 템플릿에 적용됩니다."
+        }
+      }
+    },
+    "update_activity_generic": {
+      "name": "활동 업데이트(Generic)",
+      "description": "PushWard 실시간 현황의 상태와 콘텐츠를 업데이트합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "활동의 슬러그 식별자입니다."
+        },
+        "state": {
+          "name": "상태",
+          "description": "원하는 활동 상태입니다."
+        },
+        "state_text": {
+          "name": "상태 텍스트",
+          "description": "활동 상태로 표시되는 텍스트입니다."
+        },
+        "subtitle": {
+          "name": "부제목",
+          "description": "활동에 표시되는 부제목 텍스트입니다."
+        },
+        "compact_label": {
+          "name": "Dynamic Island 레이블",
+          "description": "컴팩트 보기에서 템플릿의 기본 내용을 대신하는 최대 4자의 텍스트입니다. iPhone에서는 Dynamic Island의 왼쪽 영역에 아이콘, 단계 링 또는 타임라인의 최고/최저 표시 대신 나타납니다(최소 보기에서는 무시됨). Android 16 QPR2 이상에서는 상태 표시줄 칩의 텍스트입니다."
+        },
+        "compact_trailing_label": {
+          "name": "Dynamic Island 오른쪽 레이블",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 단계 카운터나 타이머 등 해당 템플릿의 기본 내용 대신 표시되는 최대 4자의 텍스트입니다. 오른쪽 아이콘과 함께 설정하면 레이블이 우선합니다. 최소 보기에서는 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "compact_trailing_icon": {
+          "name": "Dynamic Island 오른쪽 아이콘",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 해당 템플릿의 기본 내용 대신 표시되는 SF Symbol 또는 MDI 아이콘입니다(예: airplane.departure, mdi:airplane-takeoff). 강조 색상으로 표시됩니다. Dynamic Island 오른쪽 레이블이 설정되어 있으면 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "icon": {
+          "name": "아이콘",
+          "description": "SF Symbol 또는 MDI 아이콘 이름입니다(예: arrow.down.circle.fill, mdi:download)."
+        },
+        "progress": {
+          "name": "진행률",
+          "description": "0.0에서 1.0 사이의 진행률 값입니다."
+        },
+        "live_progress": {
+          "name": "실시간 진행률",
+          "description": "업데이트 사이에 진행률 막대를 종료 일시까지 애니메이션으로 채웁니다."
+        },
+        "start_date": {
+          "name": "시작 일시",
+          "description": "애니메이션 구간이 시작된 시각의 Unix 타임스탬프입니다."
+        },
+        "end_date": {
+          "name": "종료 일시",
+          "description": "진행률 막대가 애니메이션으로 향하는 시각의 Unix 타임스탬프입니다. 실시간 진행률이 켜져 있으면 미래 시각이어야 합니다."
+        },
+        "completion_message": {
+          "name": "완료 메시지",
+          "description": "활동이 종료될 때 표시되는 메시지입니다."
+        },
+        "accent_color": {
+          "name": "강조 색상",
+          "description": "활동의 강조 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "background_color": {
+          "name": "배경 색상",
+          "description": "실시간 현황의 배경 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "text_color": {
+          "name": "텍스트 색상",
+          "description": "실시간 현황의 텍스트 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "remaining_time": {
+          "name": "남은 시간",
+          "description": "남은 시간(초)입니다."
+        },
+        "sound": {
+          "name": "사운드",
+          "description": "이 업데이트에 대해 기기에서 재생되는 알림 사운드입니다."
+        },
+        "priority": {
+          "name": "우선순위 재정의",
+          "description": "업데이트별 우선순위(0-10)입니다. 이 푸시에 한해 활동에 구성된 우선순위를 재정의합니다."
+        },
+        "url": {
+          "name": "URL",
+          "description": "탭할 수 있는 버튼으로 표시되는 기본 URL입니다. http(s) 또는 homeassistant:// 같은 사용자 지정 스킴을 사용합니다."
+        },
+        "secondary_url": {
+          "name": "보조 URL",
+          "description": "탭할 수 있는 두 번째 버튼으로 표시되는 보조 URL입니다."
+        },
+        "tap_action": {
+          "name": "탭 동작",
+          "description": "활동 전체의 탭 대상을 객체로 지정합니다. url(필수), foreground(선택 사항)를 사용하며, http(s) url에는 method/headers/body로 무음 webhook을 설정할 수 있습니다."
+        },
+        "url_action": {
+          "name": "기본 버튼",
+          "description": "탭할 수 있는 기본 버튼을 객체로 지정합니다. url(필수)과 선택 사항인 title, icon, foreground를 사용하며, 무음 webhook에는 http(s)용 method/headers/body를 사용합니다."
+        },
+        "secondary_url_action": {
+          "name": "보조 버튼",
+          "description": "탭할 수 있는 보조 버튼입니다. 객체 형식은 기본 버튼과 같습니다."
+        },
+        "ended_ttl": {
+          "name": "종료 TTL",
+          "description": "활동이 종료된 후 보관하는 시간(초)입니다."
+        },
+        "stale_ttl": {
+          "name": "오래됨 TTL",
+          "description": "활동이 오래된 것으로 간주되기까지의 시간(초)입니다."
+        },
+        "dismissal_ttl": {
+          "name": "숨김 TTL",
+          "description": "종료된 활동이 제거되기 전까지 잠금 화면에 남아 있는 시간(초)입니다. 0이면 종료 즉시 제거합니다."
+        },
+        "image_url": {
+          "name": "이미지 URL",
+          "description": "아이콘 옆에 표시되는 사진의 https URL입니다. 휴대폰이 직접 다운로드하므로 공용 인터넷에서 접근할 수 있어야 합니다. LAN 주소는 로드되지 않지만 ThumbHash는 표시됩니다."
+        },
+        "image_shape": {
+          "name": "이미지 모양",
+          "description": "사진의 프레임 형태입니다. poster는 세로로 긴 비율을 유지하고, square는 기본값이며, circle은 원형으로 자릅니다."
+        },
+        "image_thumbhash": {
+          "name": "이미지 ThumbHash",
+          "description": "URL을 가져올 수 없을 때 표시되는 흐릿한 인라인 미리보기이며, LAN에 있는 이미지에는 이 미리보기만 표시됩니다. URL에서 자동으로 계산하려면 비워 두거나, 'ThumbHash 생성' 작업을 사용하여 Home Assistant가 읽을 수 있는 이미지로 만드세요."
+        }
+      },
+      "sections": {
+        "labels": {
+          "name": "레이블 및 아이콘",
+          "description": "선택 사항인 텍스트 레이블과 아이콘입니다. 모든 템플릿에 적용됩니다."
+        },
+        "action_buttons": {
+          "name": "작업 버튼",
+          "description": "활동에서 탭할 수 있는 URL과 다양한 버튼/탭 동작입니다."
+        },
+        "display_options": {
+          "name": "표시, 색상 및 사운드",
+          "description": "선택 사항인 스타일과 업데이트별 재정의입니다. 모든 템플릿에 적용됩니다."
+        },
+        "image_options": {
+          "name": "이미지",
+          "description": "아이콘 옆에 표시되는 이미지로, 선택 사항입니다. Generic 및 Steps 템플릿 전용입니다."
+        }
+      }
+    },
+    "update_activity_countdown": {
+      "name": "활동 업데이트(Countdown)",
+      "description": "PushWard 실시간 현황의 상태와 콘텐츠를 업데이트합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "활동의 슬러그 식별자입니다."
+        },
+        "state": {
+          "name": "상태",
+          "description": "원하는 활동 상태입니다."
+        },
+        "end_date": {
+          "name": "종료 일시",
+          "description": "카운트다운 종료 일시의 Unix 타임스탬프입니다."
+        },
+        "completion_message": {
+          "name": "완료 메시지",
+          "description": "활동이 종료될 때 표시되는 메시지입니다."
+        },
+        "state_text": {
+          "name": "상태 텍스트",
+          "description": "활동 상태로 표시되는 텍스트입니다."
+        },
+        "subtitle": {
+          "name": "부제목",
+          "description": "활동에 표시되는 부제목 텍스트입니다."
+        },
+        "compact_label": {
+          "name": "Dynamic Island 레이블",
+          "description": "컴팩트 보기에서 템플릿의 기본 내용을 대신하는 최대 4자의 텍스트입니다. iPhone에서는 Dynamic Island의 왼쪽 영역에 아이콘, 단계 링 또는 타임라인의 최고/최저 표시 대신 나타납니다(최소 보기에서는 무시됨). Android 16 QPR2 이상에서는 상태 표시줄 칩의 텍스트입니다."
+        },
+        "compact_trailing_label": {
+          "name": "Dynamic Island 오른쪽 레이블",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 단계 카운터나 타이머 등 해당 템플릿의 기본 내용 대신 표시되는 최대 4자의 텍스트입니다. 오른쪽 아이콘과 함께 설정하면 레이블이 우선합니다. 최소 보기에서는 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "compact_trailing_icon": {
+          "name": "Dynamic Island 오른쪽 아이콘",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 해당 템플릿의 기본 내용 대신 표시되는 SF Symbol 또는 MDI 아이콘입니다(예: airplane.departure, mdi:airplane-takeoff). 강조 색상으로 표시됩니다. Dynamic Island 오른쪽 레이블이 설정되어 있으면 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "icon": {
+          "name": "아이콘",
+          "description": "SF Symbol 또는 MDI 아이콘 이름입니다(예: arrow.down.circle.fill, mdi:download)."
+        },
+        "progress": {
+          "name": "진행률",
+          "description": "0.0에서 1.0 사이의 진행률 값입니다."
+        },
+        "warning_threshold": {
+          "name": "경고 임계값",
+          "description": "카운트다운이 경고 상태로 전환되는 시점으로, end_date까지 남은 시간(초)입니다. Countdown 템플릿 전용입니다."
+        },
+        "alarm": {
+          "name": "알람",
+          "description": "카운트다운이 만료되면 기기에서 알람을 울립니다. Countdown 템플릿 전용입니다. iPhone에서는 iOS 26 이상이 필요하며, Android에서는 앱에 '알람 및 리마인더' 권한이 필요합니다."
+        },
+        "snooze_seconds": {
+          "name": "다시 알림 시간(초)",
+          "description": "알람의 다시 알림 버튼이 카운트다운을 연장하는 시간(60-3600)입니다. 기본값은 300(5분)입니다. 알람을 켜야 합니다(Countdown 템플릿 전용)."
+        },
+        "direction": {
+          "name": "카운트 방향",
+          "description": "down(기본값)은 종료 일시까지 카운트다운합니다. up은 시작 일시(기본값은 현재 시각이며 과거 시각도 가능)부터 카운트업하며 종료 일시, 지속 시간, 경고 임계값, 알람, 다시 알림 시간(초), 완료 메시지를 사용하지 않습니다."
+        },
+        "goal": {
+          "name": "목표",
+          "description": "카운트업 타이머의 목표입니다. 초 단위 값 또는 \"2h\" 같은 지속 시간 문자열을 사용합니다. 눈금자가 목표까지 채워진 후에는 초과 시간으로 시계가 주황색으로 바뀝니다. 카운트 방향이 up일 때만 사용됩니다. 같은 슬러그의 다음 실행에도 유지되며, YAML에서 goal: null을 지정하면 제거됩니다."
+        },
+        "show_ruler": {
+          "name": "눈금자 표시",
+          "description": "진행률 눈금자를 표시합니다. 기본적으로 켜져 있습니다."
+        },
+        "paused": {
+          "name": "일시정지됨",
+          "description": "켜면 시계가 멈추고, 끄면 다시 진행됩니다. 이미 같은 상태이면 아무것도 바뀌지 않습니다."
+        },
+        "accent_color": {
+          "name": "강조 색상",
+          "description": "활동의 강조 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "background_color": {
+          "name": "배경 색상",
+          "description": "실시간 현황의 배경 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "text_color": {
+          "name": "텍스트 색상",
+          "description": "실시간 현황의 텍스트 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "remaining_time": {
+          "name": "남은 시간",
+          "description": "남은 시간(초)입니다."
+        },
+        "sound": {
+          "name": "사운드",
+          "description": "이 업데이트에 대해 기기에서 재생되는 알림 사운드입니다."
+        },
+        "priority": {
+          "name": "우선순위 재정의",
+          "description": "업데이트별 우선순위(0-10)입니다. 이 푸시에 한해 활동에 구성된 우선순위를 재정의합니다."
+        },
+        "duration": {
+          "name": "지속 시간",
+          "description": "한 번 설정하면 신경 쓸 필요가 없는, 종료 일시의 대안입니다. 초 단위 값(>=1) 또는 \"1h30m\" 같은 지속 시간 문자열을 사용합니다. 서버가 시작/종료를 현재 시각 기준으로 다시 맞춥니다. 지속 시간과 종료 일시 중 하나만 보내세요. 둘 다 설정하면 지속 시간이 우선합니다."
+        },
+        "start_date": {
+          "name": "시작 일시",
+          "description": "카운트다운이 시작된 시각의 Unix 타임스탬프입니다(경과/남은 시간 막대의 기준점). 서버의 기본값은 현재 시각입니다."
+        },
+        "url": {
+          "name": "URL",
+          "description": "탭할 수 있는 버튼으로 표시되는 기본 URL입니다. http(s) 또는 homeassistant:// 같은 사용자 지정 스킴을 사용합니다."
+        },
+        "secondary_url": {
+          "name": "보조 URL",
+          "description": "탭할 수 있는 두 번째 버튼으로 표시되는 보조 URL입니다."
+        },
+        "tap_action": {
+          "name": "탭 동작",
+          "description": "활동 전체의 탭 대상을 객체로 지정합니다. url(필수), foreground(선택 사항)를 사용하며, http(s) url에는 method/headers/body로 무음 webhook을 설정할 수 있습니다."
+        },
+        "url_action": {
+          "name": "기본 버튼",
+          "description": "탭할 수 있는 기본 버튼을 객체로 지정합니다. url(필수)과 선택 사항인 title, icon, foreground를 사용하며, 무음 webhook에는 http(s)용 method/headers/body를 사용합니다."
+        },
+        "secondary_url_action": {
+          "name": "보조 버튼",
+          "description": "탭할 수 있는 보조 버튼입니다. 객체 형식은 기본 버튼과 같습니다."
+        },
+        "ended_ttl": {
+          "name": "종료 TTL",
+          "description": "활동이 종료된 후 보관하는 시간(초)입니다."
+        },
+        "stale_ttl": {
+          "name": "오래됨 TTL",
+          "description": "활동이 오래된 것으로 간주되기까지의 시간(초)입니다."
+        },
+        "dismissal_ttl": {
+          "name": "숨김 TTL",
+          "description": "종료된 활동이 제거되기 전까지 잠금 화면에 남아 있는 시간(초)입니다. 0이면 종료 즉시 제거합니다."
+        }
+      },
+      "sections": {
+        "labels": {
+          "name": "레이블 및 아이콘",
+          "description": "선택 사항인 텍스트 레이블과 아이콘입니다. 모든 템플릿에 적용됩니다."
+        },
+        "countdown_options": {
+          "name": "Countdown 옵션",
+          "description": "Countdown 템플릿에서만 사용됩니다."
+        },
+        "action_buttons": {
+          "name": "작업 버튼",
+          "description": "활동에서 탭할 수 있는 URL과 다양한 버튼/탭 동작입니다."
+        },
+        "display_options": {
+          "name": "표시, 색상 및 사운드",
+          "description": "선택 사항인 스타일과 업데이트별 재정의입니다. 모든 템플릿에 적용됩니다."
+        }
+      }
+    },
+    "update_activity_steps": {
+      "name": "활동 업데이트(Steps)",
+      "description": "PushWard 실시간 현황의 상태와 콘텐츠를 업데이트합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "활동의 슬러그 식별자입니다."
+        },
+        "state": {
+          "name": "상태",
+          "description": "원하는 활동 상태입니다."
+        },
+        "total_steps": {
+          "name": "전체 단계 수",
+          "description": "전체 단계의 수입니다."
+        },
+        "current_step": {
+          "name": "현재 단계",
+          "description": "현재 단계의 번호입니다."
+        },
+        "state_text": {
+          "name": "상태 텍스트",
+          "description": "활동 상태로 표시되는 텍스트입니다."
+        },
+        "subtitle": {
+          "name": "부제목",
+          "description": "활동에 표시되는 부제목 텍스트입니다."
+        },
+        "compact_label": {
+          "name": "Dynamic Island 레이블",
+          "description": "컴팩트 보기에서 템플릿의 기본 내용을 대신하는 최대 4자의 텍스트입니다. iPhone에서는 Dynamic Island의 왼쪽 영역에 아이콘, 단계 링 또는 타임라인의 최고/최저 표시 대신 나타납니다(최소 보기에서는 무시됨). Android 16 QPR2 이상에서는 상태 표시줄 칩의 텍스트입니다."
+        },
+        "compact_trailing_label": {
+          "name": "Dynamic Island 오른쪽 레이블",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 단계 카운터나 타이머 등 해당 템플릿의 기본 내용 대신 표시되는 최대 4자의 텍스트입니다. 오른쪽 아이콘과 함께 설정하면 레이블이 우선합니다. 최소 보기에서는 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "compact_trailing_icon": {
+          "name": "Dynamic Island 오른쪽 아이콘",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 해당 템플릿의 기본 내용 대신 표시되는 SF Symbol 또는 MDI 아이콘입니다(예: airplane.departure, mdi:airplane-takeoff). 강조 색상으로 표시됩니다. Dynamic Island 오른쪽 레이블이 설정되어 있으면 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "icon": {
+          "name": "아이콘",
+          "description": "SF Symbol 또는 MDI 아이콘 이름입니다(예: arrow.down.circle.fill, mdi:download)."
+        },
+        "progress": {
+          "name": "진행률",
+          "description": "0.0에서 1.0 사이의 진행률 값입니다."
+        },
+        "step_labels": {
+          "name": "단계 레이블",
+          "description": "단계 레이블을 순서대로 나열한 목록입니다. 길이가 total_steps와 같아야 합니다. Steps 템플릿 전용입니다."
+        },
+        "step_rows": {
+          "name": "단계 행 높이",
+          "description": "단계별 행 높이(1-10)를 순서대로 나열한 목록입니다. 길이가 total_steps와 같아야 합니다. Steps 템플릿 전용입니다."
+        },
+        "step_weights": {
+          "name": "단계 너비 비율",
+          "description": "단계의 상대적 너비를 순서대로 나열한 목록이며 모두 양수여야 합니다. 길이가 total_steps와 같아야 합니다. Steps 템플릿 전용입니다."
+        },
+        "step_colors": {
+          "name": "단계 색상",
+          "description": "단계별 색상(색상 이름 또는 hex)을 순서대로 나열한 목록입니다. 빈 항목은 강조 색상을 사용합니다. 길이가 total_steps와 같아야 합니다. Steps 템플릿 전용입니다."
+        },
+        "live_progress": {
+          "name": "실시간 진행률",
+          "description": "업데이트 사이에 현재 단계의 구간을 종료 일시까지 애니메이션으로 채웁니다. 시작 일시와 종료 일시가 필요합니다."
+        },
+        "start_date": {
+          "name": "시작 일시",
+          "description": "현재 단계가 시작된 시각의 Unix 타임스탬프입니다. 애니메이션 막대의 기준점이며 종료 일시보다 앞서야 합니다."
+        },
+        "end_date": {
+          "name": "종료 일시",
+          "description": "애니메이션 막대가 채워지며 향하는 시각의 Unix 타임스탬프입니다. 미래 시각이어야 합니다."
+        },
+        "url": {
+          "name": "URL",
+          "description": "탭할 수 있는 버튼으로 표시되는 기본 URL입니다. http(s) 또는 homeassistant:// 같은 사용자 지정 스킴을 사용합니다."
+        },
+        "secondary_url": {
+          "name": "보조 URL",
+          "description": "탭할 수 있는 두 번째 버튼으로 표시되는 보조 URL입니다."
+        },
+        "completion_message": {
+          "name": "완료 메시지",
+          "description": "활동이 종료될 때 표시되는 메시지입니다."
+        },
+        "accent_color": {
+          "name": "강조 색상",
+          "description": "활동의 강조 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "background_color": {
+          "name": "배경 색상",
+          "description": "실시간 현황의 배경 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "text_color": {
+          "name": "텍스트 색상",
+          "description": "실시간 현황의 텍스트 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "remaining_time": {
+          "name": "남은 시간",
+          "description": "남은 시간(초)입니다."
+        },
+        "sound": {
+          "name": "사운드",
+          "description": "이 업데이트에 대해 기기에서 재생되는 알림 사운드입니다."
+        },
+        "priority": {
+          "name": "우선순위 재정의",
+          "description": "업데이트별 우선순위(0-10)입니다. 이 푸시에 한해 활동에 구성된 우선순위를 재정의합니다."
+        },
+        "tap_action": {
+          "name": "탭 동작",
+          "description": "활동 전체의 탭 대상을 객체로 지정합니다. url(필수), foreground(선택 사항)를 사용하며, http(s) url에는 method/headers/body로 무음 webhook을 설정할 수 있습니다."
+        },
+        "url_action": {
+          "name": "기본 버튼",
+          "description": "탭할 수 있는 기본 버튼을 객체로 지정합니다. url(필수)과 선택 사항인 title, icon, foreground를 사용하며, 무음 webhook에는 http(s)용 method/headers/body를 사용합니다."
+        },
+        "secondary_url_action": {
+          "name": "보조 버튼",
+          "description": "탭할 수 있는 보조 버튼입니다. 객체 형식은 기본 버튼과 같습니다."
+        },
+        "ended_ttl": {
+          "name": "종료 TTL",
+          "description": "활동이 종료된 후 보관하는 시간(초)입니다."
+        },
+        "stale_ttl": {
+          "name": "오래됨 TTL",
+          "description": "활동이 오래된 것으로 간주되기까지의 시간(초)입니다."
+        },
+        "dismissal_ttl": {
+          "name": "숨김 TTL",
+          "description": "종료된 활동이 제거되기 전까지 잠금 화면에 남아 있는 시간(초)입니다. 0이면 종료 즉시 제거합니다."
+        },
+        "duration": {
+          "name": "지속 시간",
+          "description": "한 번 설정하면 신경 쓸 필요가 없는, 종료 일시의 대안입니다. 초 단위 값(>=1) 또는 \"1h30m\" 같은 지속 시간 문자열을 사용합니다. 서버가 시작/종료를 현재 시각 기준으로 다시 맞춥니다. 지속 시간과 종료 일시 중 하나만 보내세요. 둘 다 설정하면 지속 시간이 우선합니다."
+        },
+        "image_url": {
+          "name": "이미지 URL",
+          "description": "아이콘 옆에 표시되는 사진의 https URL입니다. 휴대폰이 직접 다운로드하므로 공용 인터넷에서 접근할 수 있어야 합니다. LAN 주소는 로드되지 않지만 ThumbHash는 표시됩니다."
+        },
+        "image_shape": {
+          "name": "이미지 모양",
+          "description": "사진의 프레임 형태입니다. poster는 세로로 긴 비율을 유지하고, square는 기본값이며, circle은 원형으로 자릅니다."
+        },
+        "image_thumbhash": {
+          "name": "이미지 ThumbHash",
+          "description": "URL을 가져올 수 없을 때 표시되는 흐릿한 인라인 미리보기이며, LAN에 있는 이미지에는 이 미리보기만 표시됩니다. URL에서 자동으로 계산하려면 비워 두거나, 'ThumbHash 생성' 작업을 사용하여 Home Assistant가 읽을 수 있는 이미지로 만드세요."
+        }
+      },
+      "sections": {
+        "labels": {
+          "name": "레이블 및 아이콘",
+          "description": "선택 사항인 텍스트 레이블과 아이콘입니다. 모든 템플릿에 적용됩니다."
+        },
+        "steps_options": {
+          "name": "Steps 옵션",
+          "description": "Steps 템플릿에서만 사용됩니다."
+        },
+        "image_options": {
+          "name": "이미지",
+          "description": "아이콘 옆에 표시되는 이미지로, 선택 사항입니다. Generic 및 Steps 템플릿 전용입니다."
+        },
+        "action_buttons": {
+          "name": "작업 버튼",
+          "description": "활동에서 탭할 수 있는 URL과 다양한 버튼/탭 동작입니다."
+        },
+        "display_options": {
+          "name": "표시, 색상 및 사운드",
+          "description": "선택 사항인 스타일과 업데이트별 재정의입니다. 모든 템플릿에 적용됩니다."
+        }
+      }
+    },
+    "update_activity_alert": {
+      "name": "활동 업데이트(Alert)",
+      "description": "PushWard 실시간 현황의 상태와 콘텐츠를 업데이트합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "활동의 슬러그 식별자입니다."
+        },
+        "state": {
+          "name": "상태",
+          "description": "원하는 활동 상태입니다."
+        },
+        "severity": {
+          "name": "심각도",
+          "description": "경보의 심각도 수준입니다."
+        },
+        "severity_label": {
+          "name": "심각도 레이블",
+          "description": "정보/경고/심각 배지의 텍스트를 바꿉니다. Alert 템플릿 전용입니다."
+        },
+        "state_text": {
+          "name": "상태 텍스트",
+          "description": "활동 상태로 표시되는 텍스트입니다."
+        },
+        "subtitle": {
+          "name": "부제목",
+          "description": "활동에 표시되는 부제목 텍스트입니다."
+        },
+        "compact_label": {
+          "name": "Dynamic Island 레이블",
+          "description": "컴팩트 보기에서 템플릿의 기본 내용을 대신하는 최대 4자의 텍스트입니다. iPhone에서는 Dynamic Island의 왼쪽 영역에 아이콘, 단계 링 또는 타임라인의 최고/최저 표시 대신 나타납니다(최소 보기에서는 무시됨). Android 16 QPR2 이상에서는 상태 표시줄 칩의 텍스트입니다."
+        },
+        "compact_trailing_label": {
+          "name": "Dynamic Island 오른쪽 레이블",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 단계 카운터나 타이머 등 해당 템플릿의 기본 내용 대신 표시되는 최대 4자의 텍스트입니다. 오른쪽 아이콘과 함께 설정하면 레이블이 우선합니다. 최소 보기에서는 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "compact_trailing_icon": {
+          "name": "Dynamic Island 오른쪽 아이콘",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 해당 템플릿의 기본 내용 대신 표시되는 SF Symbol 또는 MDI 아이콘입니다(예: airplane.departure, mdi:airplane-takeoff). 강조 색상으로 표시됩니다. Dynamic Island 오른쪽 레이블이 설정되어 있으면 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "icon": {
+          "name": "아이콘",
+          "description": "SF Symbol 또는 MDI 아이콘 이름입니다(예: arrow.down.circle.fill, mdi:download)."
+        },
+        "progress": {
+          "name": "진행률",
+          "description": "0.0에서 1.0 사이의 진행률 값입니다."
+        },
+        "fired_at": {
+          "name": "발생 시각",
+          "description": "경보가 발생한 시각의 Unix 타임스탬프입니다. Alert 템플릿 전용입니다."
+        },
+        "url": {
+          "name": "URL",
+          "description": "탭할 수 있는 버튼으로 표시되는 기본 URL입니다. http(s) 또는 homeassistant:// 같은 사용자 지정 스킴을 사용합니다."
+        },
+        "secondary_url": {
+          "name": "보조 URL",
+          "description": "탭할 수 있는 두 번째 버튼으로 표시되는 보조 URL입니다."
+        },
+        "completion_message": {
+          "name": "완료 메시지",
+          "description": "활동이 종료될 때 표시되는 메시지입니다."
+        },
+        "accent_color": {
+          "name": "강조 색상",
+          "description": "활동의 강조 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "background_color": {
+          "name": "배경 색상",
+          "description": "실시간 현황의 배경 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "text_color": {
+          "name": "텍스트 색상",
+          "description": "실시간 현황의 텍스트 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "remaining_time": {
+          "name": "남은 시간",
+          "description": "남은 시간(초)입니다."
+        },
+        "sound": {
+          "name": "사운드",
+          "description": "이 업데이트에 대해 기기에서 재생되는 알림 사운드입니다."
+        },
+        "priority": {
+          "name": "우선순위 재정의",
+          "description": "업데이트별 우선순위(0-10)입니다. 이 푸시에 한해 활동에 구성된 우선순위를 재정의합니다."
+        },
+        "tap_action": {
+          "name": "탭 동작",
+          "description": "활동 전체의 탭 대상을 객체로 지정합니다. url(필수), foreground(선택 사항)를 사용하며, http(s) url에는 method/headers/body로 무음 webhook을 설정할 수 있습니다."
+        },
+        "url_action": {
+          "name": "기본 버튼",
+          "description": "탭할 수 있는 기본 버튼을 객체로 지정합니다. url(필수)과 선택 사항인 title, icon, foreground를 사용하며, 무음 webhook에는 http(s)용 method/headers/body를 사용합니다."
+        },
+        "secondary_url_action": {
+          "name": "보조 버튼",
+          "description": "탭할 수 있는 보조 버튼입니다. 객체 형식은 기본 버튼과 같습니다."
+        },
+        "ended_ttl": {
+          "name": "종료 TTL",
+          "description": "활동이 종료된 후 보관하는 시간(초)입니다."
+        },
+        "stale_ttl": {
+          "name": "오래됨 TTL",
+          "description": "활동이 오래된 것으로 간주되기까지의 시간(초)입니다."
+        },
+        "dismissal_ttl": {
+          "name": "숨김 TTL",
+          "description": "종료된 활동이 제거되기 전까지 잠금 화면에 남아 있는 시간(초)입니다. 0이면 종료 즉시 제거합니다."
+        }
+      },
+      "sections": {
+        "labels": {
+          "name": "레이블 및 아이콘",
+          "description": "선택 사항인 텍스트 레이블과 아이콘입니다. 모든 템플릿에 적용됩니다."
+        },
+        "alert_options": {
+          "name": "Alert 옵션",
+          "description": "Alert 템플릿에서만 사용됩니다."
+        },
+        "action_buttons": {
+          "name": "작업 버튼",
+          "description": "활동에서 탭할 수 있는 URL과 다양한 버튼/탭 동작입니다."
+        },
+        "display_options": {
+          "name": "표시, 색상 및 사운드",
+          "description": "선택 사항인 스타일과 업데이트별 재정의입니다. 모든 템플릿에 적용됩니다."
+        }
+      }
+    },
+    "update_activity_gauge": {
+      "name": "활동 업데이트(Gauge)",
+      "description": "PushWard 실시간 현황의 상태와 콘텐츠를 업데이트합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "활동의 슬러그 식별자입니다."
+        },
+        "state": {
+          "name": "상태",
+          "description": "원하는 활동 상태입니다."
+        },
+        "value": {
+          "name": "값",
+          "description": "Gauge: 숫자 값입니다. Timeline: 레이블이 있는 값 객체입니다(예: Temp=22.5)."
+        },
+        "min_value": {
+          "name": "최솟값",
+          "description": "게이지의 최솟값입니다."
+        },
+        "max_value": {
+          "name": "최댓값",
+          "description": "게이지의 최댓값입니다."
+        },
+        "unit": {
+          "name": "단위",
+          "description": "값의 표시 단위입니다(예: °C, %)."
+        },
+        "thresholds": {
+          "name": "임계값",
+          "description": "게이지에 표시되는 최대 4개의 표시선이며 각각 객체입니다. value(필수)와 선택 사항인 color, label(최대 12자)을 사용합니다. 범위 안에 임계값이 하나이면 값 옆에 목표로 표시되고, 둘 이상이면 영역 표시로 그려집니다."
+        },
+        "state_text": {
+          "name": "상태 텍스트",
+          "description": "활동 상태로 표시되는 텍스트입니다."
+        },
+        "subtitle": {
+          "name": "부제목",
+          "description": "활동에 표시되는 부제목 텍스트입니다."
+        },
+        "compact_label": {
+          "name": "Dynamic Island 레이블",
+          "description": "컴팩트 보기에서 템플릿의 기본 내용을 대신하는 최대 4자의 텍스트입니다. iPhone에서는 Dynamic Island의 왼쪽 영역에 아이콘, 단계 링 또는 타임라인의 최고/최저 표시 대신 나타납니다(최소 보기에서는 무시됨). Android 16 QPR2 이상에서는 상태 표시줄 칩의 텍스트입니다."
+        },
+        "compact_trailing_label": {
+          "name": "Dynamic Island 오른쪽 레이블",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 단계 카운터나 타이머 등 해당 템플릿의 기본 내용 대신 표시되는 최대 4자의 텍스트입니다. 오른쪽 아이콘과 함께 설정하면 레이블이 우선합니다. 최소 보기에서는 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "compact_trailing_icon": {
+          "name": "Dynamic Island 오른쪽 아이콘",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 해당 템플릿의 기본 내용 대신 표시되는 SF Symbol 또는 MDI 아이콘입니다(예: airplane.departure, mdi:airplane-takeoff). 강조 색상으로 표시됩니다. Dynamic Island 오른쪽 레이블이 설정되어 있으면 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "icon": {
+          "name": "아이콘",
+          "description": "SF Symbol 또는 MDI 아이콘 이름입니다(예: arrow.down.circle.fill, mdi:download)."
+        },
+        "progress": {
+          "name": "진행률",
+          "description": "0.0에서 1.0 사이의 진행률 값입니다."
+        },
+        "completion_message": {
+          "name": "완료 메시지",
+          "description": "활동이 종료될 때 표시되는 메시지입니다."
+        },
+        "accent_color": {
+          "name": "강조 색상",
+          "description": "활동의 강조 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "background_color": {
+          "name": "배경 색상",
+          "description": "실시간 현황의 배경 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "text_color": {
+          "name": "텍스트 색상",
+          "description": "실시간 현황의 텍스트 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "remaining_time": {
+          "name": "남은 시간",
+          "description": "남은 시간(초)입니다."
+        },
+        "sound": {
+          "name": "사운드",
+          "description": "이 업데이트에 대해 기기에서 재생되는 알림 사운드입니다."
+        },
+        "priority": {
+          "name": "우선순위 재정의",
+          "description": "업데이트별 우선순위(0-10)입니다. 이 푸시에 한해 활동에 구성된 우선순위를 재정의합니다."
+        },
+        "url": {
+          "name": "URL",
+          "description": "탭할 수 있는 버튼으로 표시되는 기본 URL입니다. http(s) 또는 homeassistant:// 같은 사용자 지정 스킴을 사용합니다."
+        },
+        "secondary_url": {
+          "name": "보조 URL",
+          "description": "탭할 수 있는 두 번째 버튼으로 표시되는 보조 URL입니다."
+        },
+        "tap_action": {
+          "name": "탭 동작",
+          "description": "활동 전체의 탭 대상을 객체로 지정합니다. url(필수), foreground(선택 사항)를 사용하며, http(s) url에는 method/headers/body로 무음 webhook을 설정할 수 있습니다."
+        },
+        "url_action": {
+          "name": "기본 버튼",
+          "description": "탭할 수 있는 기본 버튼을 객체로 지정합니다. url(필수)과 선택 사항인 title, icon, foreground를 사용하며, 무음 webhook에는 http(s)용 method/headers/body를 사용합니다."
+        },
+        "secondary_url_action": {
+          "name": "보조 버튼",
+          "description": "탭할 수 있는 보조 버튼입니다. 객체 형식은 기본 버튼과 같습니다."
+        },
+        "ended_ttl": {
+          "name": "종료 TTL",
+          "description": "활동이 종료된 후 보관하는 시간(초)입니다."
+        },
+        "stale_ttl": {
+          "name": "오래됨 TTL",
+          "description": "활동이 오래된 것으로 간주되기까지의 시간(초)입니다."
+        },
+        "dismissal_ttl": {
+          "name": "숨김 TTL",
+          "description": "종료된 활동이 제거되기 전까지 잠금 화면에 남아 있는 시간(초)입니다. 0이면 종료 즉시 제거합니다."
+        }
+      },
+      "sections": {
+        "labels": {
+          "name": "레이블 및 아이콘",
+          "description": "선택 사항인 텍스트 레이블과 아이콘입니다. 모든 템플릿에 적용됩니다."
+        },
+        "action_buttons": {
+          "name": "작업 버튼",
+          "description": "활동에서 탭할 수 있는 URL과 다양한 버튼/탭 동작입니다."
+        },
+        "display_options": {
+          "name": "표시, 색상 및 사운드",
+          "description": "선택 사항인 스타일과 업데이트별 재정의입니다. 모든 템플릿에 적용됩니다."
+        }
+      }
+    },
+    "update_activity_timeline": {
+      "name": "활동 업데이트(Timeline)",
+      "description": "PushWard 실시간 현황의 상태와 콘텐츠를 업데이트합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "활동의 슬러그 식별자입니다."
+        },
+        "state": {
+          "name": "상태",
+          "description": "원하는 활동 상태입니다."
+        },
+        "value": {
+          "name": "값",
+          "description": "Gauge: 숫자 값입니다. Timeline: 레이블이 있는 값 객체입니다(예: Temp=22.5)."
+        },
+        "unit": {
+          "name": "단위",
+          "description": "값의 표시 단위입니다(예: °C, %)."
+        },
+        "state_text": {
+          "name": "상태 텍스트",
+          "description": "활동 상태로 표시되는 텍스트입니다."
+        },
+        "subtitle": {
+          "name": "부제목",
+          "description": "활동에 표시되는 부제목 텍스트입니다."
+        },
+        "compact_label": {
+          "name": "Dynamic Island 레이블",
+          "description": "컴팩트 보기에서 템플릿의 기본 내용을 대신하는 최대 4자의 텍스트입니다. iPhone에서는 Dynamic Island의 왼쪽 영역에 아이콘, 단계 링 또는 타임라인의 최고/최저 표시 대신 나타납니다(최소 보기에서는 무시됨). Android 16 QPR2 이상에서는 상태 표시줄 칩의 텍스트입니다."
+        },
+        "compact_trailing_label": {
+          "name": "Dynamic Island 오른쪽 레이블",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 단계 카운터나 타이머 등 해당 템플릿의 기본 내용 대신 표시되는 최대 4자의 텍스트입니다. 오른쪽 아이콘과 함께 설정하면 레이블이 우선합니다. 최소 보기에서는 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "compact_trailing_icon": {
+          "name": "Dynamic Island 오른쪽 아이콘",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 해당 템플릿의 기본 내용 대신 표시되는 SF Symbol 또는 MDI 아이콘입니다(예: airplane.departure, mdi:airplane-takeoff). 강조 색상으로 표시됩니다. Dynamic Island 오른쪽 레이블이 설정되어 있으면 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "icon": {
+          "name": "아이콘",
+          "description": "SF Symbol 또는 MDI 아이콘 이름입니다(예: arrow.down.circle.fill, mdi:download)."
+        },
+        "progress": {
+          "name": "진행률",
+          "description": "0.0에서 1.0 사이의 진행률 값입니다."
+        },
+        "units": {
+          "name": "단위 매핑",
+          "description": "계열별 단위 레이블입니다. 키는 값 딕셔너리의 키와 일치해야 합니다. Timeline 템플릿 전용입니다."
+        },
+        "primary_series": {
+          "name": "기본 계열",
+          "description": "대표 값으로 표시되고 컴팩트 보기의 최고/최저 범위에 사용되는 계열의 레이블입니다. 자동으로 선택된 계열을 유지하려면 비워 두세요. 최대 32자입니다. Timeline 템플릿 전용입니다."
+        },
+        "scale": {
+          "name": "스케일",
+          "description": "Y축 스케일 모드(선형 또는 로그)입니다. Timeline 템플릿 전용입니다."
+        },
+        "decimals": {
+          "name": "소수점 자릿수",
+          "description": "값을 표시할 때의 소수점 자릿수(0-10)입니다. Timeline 템플릿 전용입니다."
+        },
+        "smoothing": {
+          "name": "부드러운 선",
+          "description": "데이터 포인트 사이의 곡선 보간을 활성화합니다. Timeline 템플릿 전용입니다."
+        },
+        "thresholds": {
+          "name": "임계값",
+          "description": "스파크라인에 표시되는 가로 기준선입니다. Timeline 템플릿 전용입니다."
+        },
+        "completion_message": {
+          "name": "완료 메시지",
+          "description": "활동이 종료될 때 표시되는 메시지입니다."
+        },
+        "accent_color": {
+          "name": "강조 색상",
+          "description": "활동의 강조 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "background_color": {
+          "name": "배경 색상",
+          "description": "실시간 현황의 배경 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "text_color": {
+          "name": "텍스트 색상",
+          "description": "실시간 현황의 텍스트 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "remaining_time": {
+          "name": "남은 시간",
+          "description": "남은 시간(초)입니다."
+        },
+        "sound": {
+          "name": "사운드",
+          "description": "이 업데이트에 대해 기기에서 재생되는 알림 사운드입니다."
+        },
+        "priority": {
+          "name": "우선순위 재정의",
+          "description": "업데이트별 우선순위(0-10)입니다. 이 푸시에 한해 활동에 구성된 우선순위를 재정의합니다."
+        },
+        "history": {
+          "name": "기록(초기 데이터)",
+          "description": "스파크라인의 초기 데이터입니다. 계열 이름에 (타임스탬프, 값) 목록을 연결한 객체입니다. 초기 데이터로만 사용되며, 첫 업데이트 이후에는 서버가 이어받습니다."
+        },
+        "url": {
+          "name": "URL",
+          "description": "탭할 수 있는 버튼으로 표시되는 기본 URL입니다. http(s) 또는 homeassistant:// 같은 사용자 지정 스킴을 사용합니다."
+        },
+        "secondary_url": {
+          "name": "보조 URL",
+          "description": "탭할 수 있는 두 번째 버튼으로 표시되는 보조 URL입니다."
+        },
+        "tap_action": {
+          "name": "탭 동작",
+          "description": "활동 전체의 탭 대상을 객체로 지정합니다. url(필수), foreground(선택 사항)를 사용하며, http(s) url에는 method/headers/body로 무음 webhook을 설정할 수 있습니다."
+        },
+        "url_action": {
+          "name": "기본 버튼",
+          "description": "탭할 수 있는 기본 버튼을 객체로 지정합니다. url(필수)과 선택 사항인 title, icon, foreground를 사용하며, 무음 webhook에는 http(s)용 method/headers/body를 사용합니다."
+        },
+        "secondary_url_action": {
+          "name": "보조 버튼",
+          "description": "탭할 수 있는 보조 버튼입니다. 객체 형식은 기본 버튼과 같습니다."
+        },
+        "ended_ttl": {
+          "name": "종료 TTL",
+          "description": "활동이 종료된 후 보관하는 시간(초)입니다."
+        },
+        "stale_ttl": {
+          "name": "오래됨 TTL",
+          "description": "활동이 오래된 것으로 간주되기까지의 시간(초)입니다."
+        },
+        "dismissal_ttl": {
+          "name": "숨김 TTL",
+          "description": "종료된 활동이 제거되기 전까지 잠금 화면에 남아 있는 시간(초)입니다. 0이면 종료 즉시 제거합니다."
+        }
+      },
+      "sections": {
+        "labels": {
+          "name": "레이블 및 아이콘",
+          "description": "선택 사항인 텍스트 레이블과 아이콘입니다. 모든 템플릿에 적용됩니다."
+        },
+        "gauge_timeline_options": {
+          "name": "Gauge 및 Timeline 옵션",
+          "description": "Gauge 및 Timeline 템플릿에서만 사용됩니다."
+        },
+        "action_buttons": {
+          "name": "작업 버튼",
+          "description": "활동에서 탭할 수 있는 URL과 다양한 버튼/탭 동작입니다."
+        },
+        "display_options": {
+          "name": "표시, 색상 및 사운드",
+          "description": "선택 사항인 스타일과 업데이트별 재정의입니다. 모든 템플릿에 적용됩니다."
+        }
+      }
+    },
+    "update_activity_board": {
+      "name": "활동 업데이트(Board)",
+      "description": "PushWard Board 실시간 현황(타일 1~4개)을 업데이트합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "활동의 슬러그 식별자입니다."
+        },
+        "state": {
+          "name": "상태",
+          "description": "원하는 활동 상태입니다."
+        },
+        "tiles": {
+          "name": "타일",
+          "description": "타일 1~4개의 목록입니다. 각 타일에는 label(필수, ≤32), value(필수 문자열, ≤16)와 선택 사항인 unit(≤8), icon(SF Symbol 또는 mdi:), color(색상 이름 또는 hex), trend(up/down/flat), url_action 객체를 사용합니다."
+        },
+        "state_text": {
+          "name": "상태 텍스트",
+          "description": "활동 상태로 표시되는 텍스트입니다."
+        },
+        "subtitle": {
+          "name": "부제목",
+          "description": "활동에 표시되는 부제목 텍스트입니다."
+        },
+        "compact_label": {
+          "name": "Dynamic Island 레이블",
+          "description": "컴팩트 보기에서 템플릿의 기본 내용을 대신하는 최대 4자의 텍스트입니다. iPhone에서는 Dynamic Island의 왼쪽 영역에 아이콘, 단계 링 또는 타임라인의 최고/최저 표시 대신 나타납니다(최소 보기에서는 무시됨). Android 16 QPR2 이상에서는 상태 표시줄 칩의 텍스트입니다."
+        },
+        "compact_trailing_label": {
+          "name": "Dynamic Island 오른쪽 레이블",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 단계 카운터나 타이머 등 해당 템플릿의 기본 내용 대신 표시되는 최대 4자의 텍스트입니다. 오른쪽 아이콘과 함께 설정하면 레이블이 우선합니다. 최소 보기에서는 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "compact_trailing_icon": {
+          "name": "Dynamic Island 오른쪽 아이콘",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 해당 템플릿의 기본 내용 대신 표시되는 SF Symbol 또는 MDI 아이콘입니다(예: airplane.departure, mdi:airplane-takeoff). 강조 색상으로 표시됩니다. Dynamic Island 오른쪽 레이블이 설정되어 있으면 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "icon": {
+          "name": "아이콘",
+          "description": "SF Symbol 또는 MDI 아이콘 이름입니다(예: square.grid.2x2.fill, mdi:view-dashboard)."
+        },
+        "completion_message": {
+          "name": "완료 메시지",
+          "description": "활동이 종료될 때 표시되는 메시지입니다."
+        },
+        "accent_color": {
+          "name": "강조 색상",
+          "description": "활동의 강조 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "background_color": {
+          "name": "배경 색상",
+          "description": "실시간 현황의 배경 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "text_color": {
+          "name": "텍스트 색상",
+          "description": "실시간 현황의 텍스트 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "tap_action": {
+          "name": "탭 동작",
+          "description": "활동 전체의 탭 대상을 객체로 지정합니다. url(필수), foreground(선택 사항)를 사용하며, http(s) url에는 method/headers/body로 무음 webhook을 설정할 수 있습니다. (타일별 탭 동작은 각 타일의 url_action에 지정합니다.)"
+        },
+        "sound": {
+          "name": "사운드",
+          "description": "이 업데이트에 대해 기기에서 재생되는 알림 사운드입니다."
+        },
+        "priority": {
+          "name": "우선순위 재정의",
+          "description": "업데이트별 우선순위(0-10)입니다. 이 푸시에 한해 활동에 구성된 우선순위를 재정의합니다."
+        },
+        "ended_ttl": {
+          "name": "종료 TTL",
+          "description": "활동이 종료된 후 보관하는 시간(초)입니다."
+        },
+        "stale_ttl": {
+          "name": "오래됨 TTL",
+          "description": "활동이 오래된 것으로 간주되기까지의 시간(초)입니다."
+        },
+        "dismissal_ttl": {
+          "name": "숨김 TTL",
+          "description": "종료된 활동이 제거되기 전까지 잠금 화면에 남아 있는 시간(초)입니다. 0이면 종료 즉시 제거합니다."
+        }
+      }
+    },
+    "update_activity_log": {
+      "name": "활동 업데이트(Log)",
+      "description": "PushWard Log 실시간 현황(최신순 1~20줄)을 업데이트합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "활동의 슬러그 식별자입니다."
+        },
+        "state": {
+          "name": "상태",
+          "description": "원하는 활동 상태입니다."
+        },
+        "lines": {
+          "name": "줄",
+          "description": "최신순으로 나열한 로그 1~20줄의 목록입니다. 각 줄에는 text(필수, ≤512)와 선택 사항인 at(Unix 타임스탬프), level(info/warn/error)을 사용합니다."
+        },
+        "state_text": {
+          "name": "상태 텍스트",
+          "description": "활동 상태로 표시되는 텍스트입니다."
+        },
+        "subtitle": {
+          "name": "부제목",
+          "description": "활동에 표시되는 부제목 텍스트입니다."
+        },
+        "compact_label": {
+          "name": "Dynamic Island 레이블",
+          "description": "컴팩트 보기에서 템플릿의 기본 내용을 대신하는 최대 4자의 텍스트입니다. iPhone에서는 Dynamic Island의 왼쪽 영역에 아이콘, 단계 링 또는 타임라인의 최고/최저 표시 대신 나타납니다(최소 보기에서는 무시됨). Android 16 QPR2 이상에서는 상태 표시줄 칩의 텍스트입니다."
+        },
+        "compact_trailing_label": {
+          "name": "Dynamic Island 오른쪽 레이블",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 단계 카운터나 타이머 등 해당 템플릿의 기본 내용 대신 표시되는 최대 4자의 텍스트입니다. 오른쪽 아이콘과 함께 설정하면 레이블이 우선합니다. 최소 보기에서는 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "compact_trailing_icon": {
+          "name": "Dynamic Island 오른쪽 아이콘",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 해당 템플릿의 기본 내용 대신 표시되는 SF Symbol 또는 MDI 아이콘입니다(예: airplane.departure, mdi:airplane-takeoff). 강조 색상으로 표시됩니다. Dynamic Island 오른쪽 레이블이 설정되어 있으면 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "icon": {
+          "name": "아이콘",
+          "description": "SF Symbol 또는 MDI 아이콘 이름입니다(예: list.bullet.rectangle, mdi:format-list-bulleted)."
+        },
+        "completion_message": {
+          "name": "완료 메시지",
+          "description": "활동이 종료될 때 표시되는 메시지입니다."
+        },
+        "accent_color": {
+          "name": "강조 색상",
+          "description": "활동의 강조 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "background_color": {
+          "name": "배경 색상",
+          "description": "실시간 현황의 배경 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "text_color": {
+          "name": "텍스트 색상",
+          "description": "실시간 현황의 텍스트 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "tap_action": {
+          "name": "탭 동작",
+          "description": "활동 전체의 탭 대상을 객체로 지정합니다. url(필수), foreground(선택 사항)를 사용하며, http(s) url에는 method/headers/body로 무음 webhook을 설정할 수 있습니다."
+        },
+        "sound": {
+          "name": "사운드",
+          "description": "이 업데이트에 대해 기기에서 재생되는 알림 사운드입니다."
+        },
+        "priority": {
+          "name": "우선순위 재정의",
+          "description": "업데이트별 우선순위(0-10)입니다. 이 푸시에 한해 활동에 구성된 우선순위를 재정의합니다."
+        },
+        "ended_ttl": {
+          "name": "종료 TTL",
+          "description": "활동이 종료된 후 보관하는 시간(초)입니다."
+        },
+        "stale_ttl": {
+          "name": "오래됨 TTL",
+          "description": "활동이 오래된 것으로 간주되기까지의 시간(초)입니다."
+        },
+        "dismissal_ttl": {
+          "name": "숨김 TTL",
+          "description": "종료된 활동이 제거되기 전까지 잠금 화면에 남아 있는 시간(초)입니다. 0이면 종료 즉시 제거합니다."
+        }
+      }
+    },
+    "update_activity_media": {
+      "name": "활동 업데이트(Media)",
+      "description": "PushWard Media 실시간 현황을 업데이트합니다. 커버 아트, 움직이는 재생 막대, 사용자의 webhook을 호출하는 재생 제어 버튼이 있는 원격 플레이어 카드입니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "활동의 슬러그 식별자입니다."
+        },
+        "state": {
+          "name": "상태",
+          "description": "원하는 활동 상태입니다."
+        },
+        "media_title": {
+          "name": "미디어 제목",
+          "description": "플레이어 카드에 크게 표시되는 트랙, 에피소드 또는 채널입니다(최대 128자). 활동 이름은 소스 기기입니다."
+        },
+        "subtitle": {
+          "name": "부제목",
+          "description": "미디어 제목 아래에 표시되는 아티스트, 프로그램 또는 채널입니다."
+        },
+        "compact_label": {
+          "name": "Dynamic Island 레이블",
+          "description": "컴팩트 보기에서 템플릿의 기본 내용을 대신하는 최대 4자의 텍스트입니다. iPhone에서는 Dynamic Island의 왼쪽 영역에 아이콘, 단계 링 또는 타임라인의 최고/최저 표시 대신 나타납니다(최소 보기에서는 무시됨). Android 16 QPR2 이상에서는 상태 표시줄 칩의 텍스트입니다."
+        },
+        "compact_trailing_label": {
+          "name": "Dynamic Island 오른쪽 레이블",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 단계 카운터나 타이머 등 해당 템플릿의 기본 내용 대신 표시되는 최대 4자의 텍스트입니다. 오른쪽 아이콘과 함께 설정하면 레이블이 우선합니다. 최소 보기에서는 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "compact_trailing_icon": {
+          "name": "Dynamic Island 오른쪽 아이콘",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 해당 템플릿의 기본 내용 대신 표시되는 SF Symbol 또는 MDI 아이콘입니다(예: airplane.departure, mdi:airplane-takeoff). 강조 색상으로 표시됩니다. Dynamic Island 오른쪽 레이블이 설정되어 있으면 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "playback_state": {
+          "name": "재생 상태",
+          "description": "playing, paused, stopped 또는 buffering입니다. 재생 막대는 playing 상태에서만 움직입니다."
+        },
+        "position_seconds": {
+          "name": "재생 위치",
+          "description": "측정한 순간의 재생 위치(초)입니다."
+        },
+        "duration_seconds": {
+          "name": "지속 시간",
+          "description": "전체 길이(초, 최대 604800)입니다. 라이브 스트림이면 생략하세요. 막대는 표시되지 않지만 경과 시간은 계속 표시됩니다."
+        },
+        "position_at": {
+          "name": "재생 위치 측정 시각",
+          "description": "재생 위치를 측정한 시각의 Unix 타임스탬프(초)입니다. 기본값은 현재 시각이며 미래 시각은 사용할 수 없습니다."
+        },
+        "volume": {
+          "name": "볼륨",
+          "description": "0.0에서 1.0 사이의 볼륨 수준이며, 볼륨 버튼 사이에 얇은 막대로 표시됩니다."
+        },
+        "favorite": {
+          "name": "즐겨찾기",
+          "description": "하트 버튼을 채웁니다."
+        },
+        "controls": {
+          "name": "제어 버튼",
+          "description": "재생 제어 버튼을 슬롯별 키로 지정한 객체입니다. 슬롯은 previous, play_pause, play, pause, next, stop, favorite, volume_down, volume_up이며, 추가로 extra(각각 아이콘이 있는 사용자 지정 버튼 최대 3개의 목록)를 사용할 수 있습니다. 각 슬롯에는 url, title, icon, method, headers, body를 사용하며 foreground 키는 없습니다. http(s) URL은 항상 무음 webhook(기본값 POST)이고, 사용자 지정 스킴 URL은 해당 앱을 엽니다."
+        },
+        "image_url": {
+          "name": "이미지 URL",
+          "description": "아이콘 옆에 표시되는 사진의 https URL입니다. 휴대폰이 직접 다운로드하므로 공용 인터넷에서 접근할 수 있어야 합니다. LAN 주소는 로드되지 않지만 ThumbHash는 표시됩니다."
+        },
+        "image_shape": {
+          "name": "이미지 모양",
+          "description": "사진의 프레임 형태입니다. poster는 세로로 긴 비율을 유지하고, square는 기본값이며, circle은 원형으로 자릅니다."
+        },
+        "image_thumbhash": {
+          "name": "이미지 ThumbHash",
+          "description": "URL을 가져올 수 없을 때 표시되는 흐릿한 인라인 미리보기이며, LAN에 있는 이미지에는 이 미리보기만 표시됩니다. URL에서 자동으로 계산하려면 비워 두거나, 'ThumbHash 생성' 작업을 사용하여 Home Assistant가 읽을 수 있는 이미지로 만드세요."
+        },
+        "state_text": {
+          "name": "상태 텍스트",
+          "description": "활동 상태로 표시되는 텍스트입니다."
+        },
+        "icon": {
+          "name": "아이콘",
+          "description": "SF Symbol 또는 MDI 아이콘 이름입니다(예: music.note, mdi:music)."
+        },
+        "completion_message": {
+          "name": "완료 메시지",
+          "description": "활동이 종료될 때 표시되는 메시지입니다."
+        },
+        "accent_color": {
+          "name": "강조 색상",
+          "description": "활동의 강조 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "background_color": {
+          "name": "배경 색상",
+          "description": "실시간 현황의 배경 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "text_color": {
+          "name": "텍스트 색상",
+          "description": "실시간 현황의 텍스트 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "tap_action": {
+          "name": "탭 동작",
+          "description": "활동 전체의 탭 대상을 객체로 지정합니다. url(필수), foreground(선택 사항)를 사용하며, http(s) url에는 method/headers/body로 무음 webhook을 설정할 수 있습니다."
+        },
+        "sound": {
+          "name": "사운드",
+          "description": "이 업데이트에 대해 기기에서 재생되는 알림 사운드입니다."
+        },
+        "priority": {
+          "name": "우선순위 재정의",
+          "description": "업데이트별 우선순위(0-10)입니다. 이 푸시에 한해 활동에 구성된 우선순위를 재정의합니다."
+        },
+        "ended_ttl": {
+          "name": "종료 TTL",
+          "description": "활동이 종료된 후 보관하는 시간(초)입니다."
+        },
+        "stale_ttl": {
+          "name": "오래됨 TTL",
+          "description": "활동이 오래된 것으로 간주되기까지의 시간(초)입니다."
+        },
+        "dismissal_ttl": {
+          "name": "숨김 TTL",
+          "description": "종료된 활동이 제거되기 전까지 잠금 화면에 남아 있는 시간(초)입니다. 0이면 종료 즉시 제거합니다."
+        }
+      }
+    },
+    "update_activity_approval": {
+      "name": "활동 업데이트(Approval)",
+      "description": "PushWard Approval 실시간 현황을 업데이트합니다. 답변 버튼 2-4개가 있는 질문 카드로, 버튼은 사용자의 webhook을 호출하거나 탭한 옵션을 서버에 기록합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "활동의 슬러그 식별자입니다."
+        },
+        "state": {
+          "name": "상태",
+          "description": "원하는 활동 상태입니다."
+        },
+        "options": {
+          "name": "옵션",
+          "description": "답변 버튼 2-4개의 목록입니다. 각 버튼에는 id(필수, 최대 64자, 슬러그 형식), title(필수, 최대 24자)과 선택 사항인 style(primary/secondary/destructive), icon(버튼이 3개 이상이면 필수), url, method, headers, body를 사용합니다. http(s) url은 항상 무음 webhook(기본값 POST)입니다. url이 없는 옵션은 서버가 기록하며, 첫 번째 탭이 읽기 전용 answer 필드에 저장되고 활동이 종료됩니다. options를 다시 보내면 새 라운드가 시작됩니다."
+        },
+        "source": {
+          "name": "소스",
+          "description": "카드 헤더에 표시되는 발신 소스 배지입니다(최대 24자)."
+        },
+        "details": {
+          "name": "세부 정보",
+          "description": "배경 정보를 보여 주는 최대 2개의 행을 객체 목록으로 지정합니다. label(필수, 최대 24자)과 value(필수, 최대 64자)를 사용합니다."
+        },
+        "on_expire": {
+          "name": "만료 시",
+          "description": "종료 일시까지 답변이 없을 때 서버가 답변으로 기록할(by: expired) 옵션 ID입니다. none이면 옵션을 기록하지 않습니다. 기한이 취소되는 것은 아니며, 어느 경우든 활동은 종료 일시에 만료되어 종료됩니다. 종료 일시가 필요합니다."
+        },
+        "end_date": {
+          "name": "종료 일시",
+          "description": "질문이 만료되는 시각의 Unix 타임스탬프(초)입니다. 그때까지 아무도 답변하지 않으면 '만료 시' 설정과 관계없이 활동이 만료되어 종료됩니다. 이 작업으로 변경할 수는 있지만 제거할 수는 없습니다. '만료 시'를 사용할 때는 필수입니다."
+        },
+        "state_text": {
+          "name": "상태 텍스트",
+          "description": "활동 상태로 표시되는 텍스트입니다. 카드가 묻는 질문입니다."
+        },
+        "subtitle": {
+          "name": "부제목",
+          "description": "활동에 표시되는 부제목 텍스트입니다."
+        },
+        "compact_label": {
+          "name": "Dynamic Island 레이블",
+          "description": "컴팩트 보기에서 템플릿의 기본 내용을 대신하는 최대 4자의 텍스트입니다. iPhone에서는 Dynamic Island의 왼쪽 영역에 아이콘, 단계 링 또는 타임라인의 최고/최저 표시 대신 나타납니다(최소 보기에서는 무시됨). Android 16 QPR2 이상에서는 상태 표시줄 칩의 텍스트입니다."
+        },
+        "compact_trailing_label": {
+          "name": "Dynamic Island 오른쪽 레이블",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 단계 카운터나 타이머 등 해당 템플릿의 기본 내용 대신 표시되는 최대 4자의 텍스트입니다. 오른쪽 아이콘과 함께 설정하면 레이블이 우선합니다. 최소 보기에서는 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "compact_trailing_icon": {
+          "name": "Dynamic Island 오른쪽 아이콘",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 해당 템플릿의 기본 내용 대신 표시되는 SF Symbol 또는 MDI 아이콘입니다(예: airplane.departure, mdi:airplane-takeoff). 강조 색상으로 표시됩니다. Dynamic Island 오른쪽 레이블이 설정되어 있으면 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "icon": {
+          "name": "아이콘",
+          "description": "SF Symbol 또는 MDI 아이콘 이름입니다(예: questionmark.circle.fill, mdi:help-circle)."
+        },
+        "completion_message": {
+          "name": "완료 메시지",
+          "description": "활동이 종료될 때 표시되는 메시지입니다."
+        },
+        "accent_color": {
+          "name": "강조 색상",
+          "description": "활동의 강조 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "background_color": {
+          "name": "배경 색상",
+          "description": "실시간 현황의 배경 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "text_color": {
+          "name": "텍스트 색상",
+          "description": "실시간 현황의 텍스트 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "tap_action": {
+          "name": "탭 동작",
+          "description": "활동 전체의 탭 대상을 객체로 지정합니다. url(필수), foreground(선택 사항)를 사용하며, http(s) url에는 method/headers/body로 무음 webhook을 설정할 수 있습니다."
+        },
+        "sound": {
+          "name": "사운드",
+          "description": "이 업데이트에 대해 기기에서 재생되는 알림 사운드입니다."
+        },
+        "priority": {
+          "name": "우선순위 재정의",
+          "description": "업데이트별 우선순위(0-10)입니다. 이 푸시에 한해 활동에 구성된 우선순위를 재정의합니다."
+        },
+        "ended_ttl": {
+          "name": "종료 TTL",
+          "description": "활동이 종료된 후 보관하는 시간(초)입니다."
+        },
+        "stale_ttl": {
+          "name": "오래됨 TTL",
+          "description": "활동이 오래된 것으로 간주되기까지의 시간(초)입니다."
+        },
+        "dismissal_ttl": {
+          "name": "숨김 TTL",
+          "description": "종료된 활동이 제거되기 전까지 잠금 화면에 남아 있는 시간(초)입니다. 0이면 종료 즉시 제거합니다."
+        }
+      }
+    },
+    "update_activity_checklist": {
+      "name": "활동 업데이트(Checklist)",
+      "description": "PushWard Checklist 실시간 현황을 업데이트합니다. 잠금 화면, 워치 또는 알림에서 체크할 수 있는 최대 8개의 항목입니다. Home Assistant는 체크 여부를 알 수 없으며, 이 작업은 목록을 보내기만 합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "활동의 슬러그 식별자입니다."
+        },
+        "state": {
+          "name": "상태",
+          "description": "원하는 활동 상태입니다."
+        },
+        "items": {
+          "name": "항목",
+          "description": "항목 1-8개의 목록입니다. 각 항목에는 id(필수, 고유한 값, 영문자, 숫자, - 또는 _로 된 1-16자), label(필수, 최대 40자)과 선택 사항인 checked(true/false)를 사용합니다. 이 목록은 저장된 목록을 대체합니다. checked를 생략하면 서버에 있는 해당 id의 체크 상태가 유지됩니다. 목록이 종료된 후(모든 항목이 체크됨) 상태를 ongoing으로 하여 보내면 처음부터 다시 시작되며, checked가 없는 모든 항목은 체크되지 않은 상태로 시작합니다. 휴대폰에서 한 체크는 Home Assistant에 전달되지 않습니다."
+        },
+        "auto_end": {
+          "name": "자동 종료",
+          "description": "켜면 모든 항목이 체크되고 몇 초 후에 활동이 종료됩니다. 끄면 모두 체크된 목록도 '활동 종료'로 종료할 때까지 열려 있습니다. 기본적으로 켜져 있으며, 생략하면 이미 설정된 값이 유지됩니다."
+        },
+        "subtitle": {
+          "name": "부제목",
+          "description": "활동에 표시되는 부제목 텍스트입니다."
+        },
+        "compact_label": {
+          "name": "Dynamic Island 레이블",
+          "description": "컴팩트 보기에서 템플릿의 기본 내용을 대신하는 최대 4자의 텍스트입니다. iPhone에서는 Dynamic Island의 왼쪽 영역에 아이콘, 단계 링 또는 타임라인의 최고/최저 표시 대신 나타납니다(최소 보기에서는 무시됨). Android 16 QPR2 이상에서는 상태 표시줄 칩의 텍스트입니다."
+        },
+        "compact_trailing_label": {
+          "name": "Dynamic Island 오른쪽 레이블",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 단계 카운터나 타이머 등 해당 템플릿의 기본 내용 대신 표시되는 최대 4자의 텍스트입니다. 오른쪽 아이콘과 함께 설정하면 레이블이 우선합니다. 최소 보기에서는 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "compact_trailing_icon": {
+          "name": "Dynamic Island 오른쪽 아이콘",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 해당 템플릿의 기본 내용 대신 표시되는 SF Symbol 또는 MDI 아이콘입니다(예: airplane.departure, mdi:airplane-takeoff). 강조 색상으로 표시됩니다. Dynamic Island 오른쪽 레이블이 설정되어 있으면 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "icon": {
+          "name": "아이콘",
+          "description": "SF Symbol 또는 MDI 아이콘 이름입니다(예: checklist, mdi:format-list-checks)."
+        },
+        "completion_message": {
+          "name": "완료 메시지",
+          "description": "활동이 종료될 때 표시되는 메시지입니다."
+        },
+        "accent_color": {
+          "name": "강조 색상",
+          "description": "활동의 강조 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "background_color": {
+          "name": "배경 색상",
+          "description": "실시간 현황의 배경 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "text_color": {
+          "name": "텍스트 색상",
+          "description": "실시간 현황의 텍스트 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "tap_action": {
+          "name": "탭 동작",
+          "description": "활동 전체의 탭 대상을 객체로 지정합니다. url(필수), foreground(선택 사항)를 사용하며, http(s) url에는 method/headers/body로 무음 webhook을 설정할 수 있습니다."
+        },
+        "sound": {
+          "name": "사운드",
+          "description": "이 업데이트에 대해 기기에서 재생되는 알림 사운드입니다."
+        },
+        "priority": {
+          "name": "우선순위 재정의",
+          "description": "업데이트별 우선순위(0-10)입니다. 이 푸시에 한해 활동에 구성된 우선순위를 재정의합니다."
+        },
+        "ended_ttl": {
+          "name": "종료 TTL",
+          "description": "활동이 종료된 후 보관하는 시간(초)입니다."
+        },
+        "stale_ttl": {
+          "name": "오래됨 TTL",
+          "description": "활동이 오래된 것으로 간주되기까지의 시간(초)입니다."
+        },
+        "dismissal_ttl": {
+          "name": "숨김 TTL",
+          "description": "종료된 활동이 제거되기 전까지 잠금 화면에 남아 있는 시간(초)입니다. 0이면 종료 즉시 제거합니다."
+        }
+      }
+    },
+    "update_activity_code": {
+      "name": "활동 업데이트(Code)",
+      "description": "PushWard Code 실시간 현황을 업데이트합니다. 무인 택배함, 카운터 또는 로그인 화면에서 보여 줄 한 줄 코드이며, QR 코드와 기한을 추가할 수 있습니다. 종료 일시가 되면 서버가 자동으로 활동을 종료합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "활동의 슬러그 식별자입니다."
+        },
+        "state": {
+          "name": "상태",
+          "description": "원하는 활동 상태입니다."
+        },
+        "code": {
+          "name": "코드",
+          "description": "공백과 대시를 포함하여 보낸 그대로 한 줄에 표시되는 코드입니다. 1-16자이며 줄바꿈은 사용할 수 없습니다. YAML에서는 따옴표로 묶으세요. 따옴표가 없으면 012345는 8진수로 읽혀 5349로 전송됩니다."
+        },
+        "qr": {
+          "name": "QR 코드",
+          "description": "휴대폰이 잠금 화면의 코드 옆에 QR 코드로 그리는 텍스트로, 선택 사항이며 최대 84바이트입니다. Android에서는 앱에 표시됩니다. 같은 슬러그에 대한 이후 호출에도 저장된 값이 유지되며, YAML에서 qr: null을 지정하면 제거됩니다."
+        },
+        "end_date": {
+          "name": "종료 일시",
+          "description": "코드가 유효한 기한의 Unix 타임스탬프(초)입니다. 카드는 이 시각까지 카운트다운하며, 시각이 지나면 서버가 활동을 종료합니다. 같은 슬러그에 대한 이후 호출에도 저장된 값이 유지되며, YAML에서 end_date: null을 지정하면 제거됩니다."
+        },
+        "sensitive": {
+          "name": "민감한 정보",
+          "description": "켜면 잠금 화면, Dynamic Island, 워치, Android 잠금 화면(잠겨 있는 동안 카드 전체가 숨겨짐) 및 모든 알림에 코드가 표시되지 않습니다. PushWard 앱과 Mac에는 표시됩니다. 생략하면 이미 설정된 값이 유지되지만, 새로 만든 카드는 숨기지 않은 상태로 시작합니다. 비공개 코드라면 호출할 때마다 설정하세요."
+        },
+        "subtitle": {
+          "name": "부제목",
+          "description": "활동에 표시되는 부제목 텍스트입니다."
+        },
+        "compact_label": {
+          "name": "Dynamic Island 레이블",
+          "description": "컴팩트 보기에서 템플릿의 기본 내용을 대신하는 최대 4자의 텍스트입니다. iPhone에서는 Dynamic Island의 왼쪽 영역에 아이콘, 단계 링 또는 타임라인의 최고/최저 표시 대신 나타납니다(최소 보기에서는 무시됨). Android 16 QPR2 이상에서는 상태 표시줄 칩의 텍스트입니다."
+        },
+        "compact_trailing_label": {
+          "name": "Dynamic Island 오른쪽 레이블",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 단계 카운터나 타이머 등 해당 템플릿의 기본 내용 대신 표시되는 최대 4자의 텍스트입니다. 오른쪽 아이콘과 함께 설정하면 레이블이 우선합니다. 최소 보기에서는 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "compact_trailing_icon": {
+          "name": "Dynamic Island 오른쪽 아이콘",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 해당 템플릿의 기본 내용 대신 표시되는 SF Symbol 또는 MDI 아이콘입니다(예: airplane.departure, mdi:airplane-takeoff). 강조 색상으로 표시됩니다. Dynamic Island 오른쪽 레이블이 설정되어 있으면 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "icon": {
+          "name": "아이콘",
+          "description": "SF Symbol 또는 MDI 아이콘 이름입니다(예: arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "완료 메시지",
+          "description": "활동이 종료될 때 표시되는 메시지입니다."
+        },
+        "accent_color": {
+          "name": "강조 색상",
+          "description": "활동의 강조 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "background_color": {
+          "name": "배경 색상",
+          "description": "실시간 현황의 배경 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "text_color": {
+          "name": "텍스트 색상",
+          "description": "실시간 현황의 텍스트 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "tap_action": {
+          "name": "탭 동작",
+          "description": "활동 전체의 탭 대상을 객체로 지정합니다. url(필수), foreground(선택 사항)를 사용하며, http(s) url에는 method/headers/body로 무음 webhook을 설정할 수 있습니다."
+        },
+        "sound": {
+          "name": "사운드",
+          "description": "이 업데이트에 대해 기기에서 재생되는 알림 사운드입니다."
+        },
+        "priority": {
+          "name": "우선순위 재정의",
+          "description": "업데이트별 우선순위(0-10)입니다. 이 푸시에 한해 활동에 구성된 우선순위를 재정의합니다."
+        },
+        "ended_ttl": {
+          "name": "종료 TTL",
+          "description": "활동이 종료된 후 보관하는 시간(초)입니다."
+        },
+        "stale_ttl": {
+          "name": "오래됨 TTL",
+          "description": "활동이 오래된 것으로 간주되기까지의 시간(초)입니다."
+        },
+        "dismissal_ttl": {
+          "name": "숨김 TTL",
+          "description": "종료된 활동이 제거되기 전까지 잠금 화면에 남아 있는 시간(초)입니다. 0이면 종료 즉시 제거합니다."
+        }
+      }
+    },
+    "update_activity_queue": {
+      "name": "활동 업데이트(Queue)",
+      "description": "PushWard Queue 실시간 현황을 업데이트합니다. 동시에 진행되는 다운로드나 가전제품처럼 각각 상태, 진행률, 짧은 값이 있는 최대 8개의 행입니다. 모든 행이 완료되고 몇 초 후에 서버가 활동을 종료합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "활동의 슬러그 식별자입니다."
+        },
+        "state": {
+          "name": "상태",
+          "description": "원하는 활동 상태입니다."
+        },
+        "rows": {
+          "name": "행",
+          "description": "행 1-8개의 목록입니다. 각 행에는 label(필수, 최대 40자)과 선택 사항인 status(active, pending, done 또는 failed, 생략하면 active), progress(0-1), value(최대 16자)를 사용합니다. 이 목록은 저장된 목록을 대체합니다."
+        },
+        "row_progress": {
+          "name": "행 진행률",
+          "description": "잠금 화면에 행의 진행률을 표시하는 방식입니다. bar(기본값)는 각 행 아래에 막대로, ring은 행 옆에 링으로 표시하며 ring을 사용하면 행을 하나 더 표시할 수 있습니다."
+        },
+        "order": {
+          "name": "행 순서",
+          "description": "sender(기본값)는 보낸 순서를 유지합니다. status는 실패한 행을 맨 앞에 두고 진행 중, 대기 중, 완료 순으로 표시합니다."
+        },
+        "auto_end": {
+          "name": "자동 종료",
+          "description": "켜면 모든 행이 완료되고 몇 초 후에 활동이 종료됩니다(실패한 행은 완료로 간주되지 않음). 끄면 완료된 Queue도 '활동 종료'로 종료할 때까지 열려 있습니다. 기본적으로 켜져 있으며, 생략하면 이미 설정된 값이 유지됩니다."
+        },
+        "subtitle": {
+          "name": "부제목",
+          "description": "활동에 표시되는 부제목 텍스트입니다."
+        },
+        "compact_label": {
+          "name": "Dynamic Island 레이블",
+          "description": "컴팩트 보기에서 템플릿의 기본 내용을 대신하는 최대 4자의 텍스트입니다. iPhone에서는 Dynamic Island의 왼쪽 영역에 아이콘, 단계 링 또는 타임라인의 최고/최저 표시 대신 나타납니다(최소 보기에서는 무시됨). Android 16 QPR2 이상에서는 상태 표시줄 칩의 텍스트입니다."
+        },
+        "compact_trailing_label": {
+          "name": "Dynamic Island 오른쪽 레이블",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 단계 카운터나 타이머 등 해당 템플릿의 기본 내용 대신 표시되는 최대 4자의 텍스트입니다. 오른쪽 아이콘과 함께 설정하면 레이블이 우선합니다. 최소 보기에서는 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "compact_trailing_icon": {
+          "name": "Dynamic Island 오른쪽 아이콘",
+          "description": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 해당 템플릿의 기본 내용 대신 표시되는 SF Symbol 또는 MDI 아이콘입니다(예: airplane.departure, mdi:airplane-takeoff). 강조 색상으로 표시됩니다. Dynamic Island 오른쪽 레이블이 설정되어 있으면 무시됩니다. PushWard 1.19.1 이상이 필요합니다."
+        },
+        "icon": {
+          "name": "아이콘",
+          "description": "SF Symbol 또는 MDI 아이콘 이름입니다(예: arrow.down.circle.fill, mdi:download)."
+        },
+        "completion_message": {
+          "name": "완료 메시지",
+          "description": "활동이 종료될 때 표시되는 메시지입니다."
+        },
+        "accent_color": {
+          "name": "강조 색상",
+          "description": "활동의 강조 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "background_color": {
+          "name": "배경 색상",
+          "description": "실시간 현황의 배경 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "text_color": {
+          "name": "텍스트 색상",
+          "description": "실시간 현황의 텍스트 색상입니다. Hex(#RRGGBB) 또는 색상 이름을 사용합니다."
+        },
+        "tap_action": {
+          "name": "탭 동작",
+          "description": "활동 전체의 탭 대상을 객체로 지정합니다. url(필수), foreground(선택 사항)를 사용하며, http(s) url에는 method/headers/body로 무음 webhook을 설정할 수 있습니다."
+        },
+        "url_action": {
+          "name": "기본 버튼",
+          "description": "탭할 수 있는 기본 버튼을 객체로 지정합니다. url(필수)과 선택 사항인 title, icon, foreground를 사용하며, 무음 webhook에는 http(s)용 method/headers/body를 사용합니다."
+        },
+        "secondary_url_action": {
+          "name": "보조 버튼",
+          "description": "탭할 수 있는 보조 버튼이며, 객체 형식은 기본 버튼과 같습니다."
+        },
+        "sound": {
+          "name": "사운드",
+          "description": "이 업데이트에 대해 기기에서 재생되는 알림 사운드입니다."
+        },
+        "priority": {
+          "name": "우선순위 재정의",
+          "description": "업데이트별 우선순위(0-10)입니다. 이 푸시에 한해 활동에 구성된 우선순위를 재정의합니다."
+        },
+        "ended_ttl": {
+          "name": "종료 TTL",
+          "description": "활동이 종료된 후 보관하는 시간(초)입니다."
+        },
+        "stale_ttl": {
+          "name": "오래됨 TTL",
+          "description": "활동이 오래된 것으로 간주되기까지의 시간(초)입니다."
+        },
+        "dismissal_ttl": {
+          "name": "숨김 TTL",
+          "description": "종료된 활동이 제거되기 전까지 잠금 화면에 남아 있는 시간(초)입니다. 0이면 종료 즉시 제거합니다."
+        }
+      }
+    },
+    "create_activity": {
+      "name": "활동 만들기",
+      "description": "새 PushWard 실시간 현황을 만듭니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "활동의 고유한 슬러그 식별자입니다."
+        },
+        "name": {
+          "name": "이름",
+          "description": "활동의 표시 이름입니다."
+        },
+        "priority": {
+          "name": "우선순위",
+          "description": "활동의 우선순위입니다(0 = 가장 낮음, 10 = 가장 높음)."
+        },
+        "ended_ttl": {
+          "name": "종료 TTL",
+          "description": "활동이 종료된 후 보관하는 시간(초)입니다."
+        },
+        "stale_ttl": {
+          "name": "오래됨 TTL",
+          "description": "활동이 오래된 것으로 간주되기까지의 시간(초)입니다."
+        },
+        "dismissal_ttl": {
+          "name": "숨김 TTL",
+          "description": "종료된 활동이 제거되기 전까지 잠금 화면에 남아 있는 시간(초)입니다. 0이면 종료 즉시 제거합니다."
+        }
+      }
+    },
+    "generate_thumbhash": {
+      "name": "ThumbHash 생성",
+      "description": "이미지의 흐릿한 인라인 미리보기를 계산하여 반환합니다. 결과는 활동이나 구성요소의 이미지 설정에 바로 붙여넣을 수 있습니다.",
+      "fields": {
+        "image_url": {
+          "name": "이미지 URL",
+          "description": "이미지의 http 또는 https URL입니다. 휴대폰에서 볼 수 없는 LAN 카메라를 포함하여 Home Assistant가 접근할 수 있는 것이면 모두 사용할 수 있습니다."
+        },
+        "image_path": {
+          "name": "이미지 경로",
+          "description": "URL 대신 사용할 로컬 이미지 파일의 경로입니다. 해당 디렉터리가 configuration.yaml의 allowlist_external_dirs에서 허용되어 있어야 합니다."
+        }
+      }
+    },
+    "end_activity": {
+      "name": "활동 종료",
+      "description": "PushWard 실시간 현황을 종료합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "종료할 활동의 슬러그 식별자입니다."
+        },
+        "completion_message": {
+          "name": "완료 메시지",
+          "description": "활동이 종료될 때 표시되는 메시지로, 선택 사항입니다."
+        }
+      }
+    },
+    "delete_activity": {
+      "name": "활동 삭제",
+      "description": "PushWard 실시간 현황을 삭제합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "삭제할 활동의 슬러그 식별자입니다."
+        }
+      }
+    },
+    "pause_timer": {
+      "name": "타이머 일시정지",
+      "description": "Countdown(타이머) 실시간 현황을 일시정지하거나, '일시정지됨'을 꺼서 다시 진행합니다. 이미 종료된 타이머는 이 작업을 무시하며, 활동 한도 때문에 휴대폰에서 제거된 타이머는 거부됩니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "Countdown 활동의 슬러그입니다."
+        },
+        "paused": {
+          "name": "일시정지됨",
+          "description": "켜면 시계가 일시정지되고, 끄면 다시 진행됩니다. 기본적으로 켜져 있습니다."
+        }
+      }
+    },
+    "widget_refresh": {
+      "name": "위젯 새로 고침",
+      "description": "추적 중인 PushWard 위젯을 강제로 새로 고칩니다. 메모리 내 변경 비교 캐시를 건너뛰므로 값이 바뀌지 않았더라도 위젯을 다시 렌더링하여 기기에 푸시합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "위젯의 슬러그 식별자입니다. slug 또는 entity_id 중 하나를 제공해야 합니다."
+        },
+        "entity_id": {
+          "name": "구성요소",
+          "description": "위젯에 연결된 HA 구성요소입니다. slug 또는 entity_id 중 하나를 제공해야 합니다."
+        }
+      }
+    },
+    "send_notification": {
+      "name": "알림 보내기",
+      "description": "PushWard를 통해 푸시 알림을 보냅니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요. 계정이 두 개 이상 추가되어 있고 응답 변수를 사용할 때는 필수입니다."
+        },
+        "title": {
+          "name": "제목",
+          "description": "알림 제목입니다."
+        },
+        "body": {
+          "name": "본문",
+          "description": "알림 본문 텍스트입니다."
+        },
+        "subtitle": {
+          "name": "부제목",
+          "description": "제목 아래에 표시되는 부제목으로, 선택 사항입니다."
+        },
+        "level": {
+          "name": "수준",
+          "description": "방해 수준입니다. 알림이 전달되는 방식을 제어합니다. Android에서 critical을 사용하려면 PushWard 앱에 방해 금지 모드 접근 권한을 허용해야 합니다."
+        },
+        "volume": {
+          "name": "볼륨",
+          "description": "긴급 알림의 사운드 볼륨(0.0-1.0)입니다. 수준이 critical일 때만 사용됩니다. Android에서는 무시됩니다."
+        },
+        "thread_id": {
+          "name": "스레드 ID",
+          "description": "기기에서 알림을 함께 묶습니다."
+        },
+        "collapse_id": {
+          "name": "병합 ID",
+          "description": "중복 제거 키입니다. 같은 키를 가진 이전 알림을 대체합니다."
+        },
+        "source": {
+          "name": "소스",
+          "description": "PushWard 받은함에서 알림을 묶는 데 사용하는 소스 식별자입니다."
+        },
+        "source_display_name": {
+          "name": "소스 표시 이름",
+          "description": "PushWard 받은함에 표시되는 알아보기 쉬운 소스 이름입니다."
+        },
+        "activity_slug": {
+          "name": "활동 슬러그",
+          "description": "이 알림을 기존 실시간 현황에 연결합니다."
+        },
+        "push": {
+          "name": "푸시",
+          "description": "모든 기기에 푸시 알림으로 보냅니다. false이면 알림이 받은함에만 저장됩니다."
+        },
+        "url": {
+          "name": "URL",
+          "description": "알림을 탭할 때 열리는 URL입니다. /lovelace/kitchen 같은 경로는 Home Assistant의 외부 URL에서 열립니다."
+        },
+        "open_url_on_tap": {
+          "name": "탭하면 URL 열기",
+          "description": "알림을 탭하면 알림 대신 URL이 열립니다. 단, 해당 기기에서 링크가 확인 없이 열리는 경우(PushWard 앱의 '신뢰하는 사이트'이거나 '링크 열기 전에 확인'이 꺼진 경우)에만 적용됩니다. 다른 링크는 알림을 먼저 엽니다. URL이 필요합니다. 이전 앱 버전에서는 종전처럼 알림이 열립니다."
+        },
+        "media": {
+          "name": "미디어",
+          "description": "`url`(HTTPS)과 `type`(image, video 또는 audio)을 포함하는 객체로 지정하는 미디어 첨부 파일입니다. Android는 알림 창에 이미지만 표시합니다."
+        },
+        "icon_url": {
+          "name": "아이콘 URL",
+          "description": "알림별 사용자 지정 아이콘의 HTTPS URL입니다."
+        },
+        "metadata": {
+          "name": "메타데이터",
+          "description": "알림에 첨부되는 추가 메타데이터의 키-값 쌍입니다."
+        },
+        "actions": {
+          "name": "작업",
+          "description": "작업 버튼의 목록입니다. 각 작업은 id, title과 선택 사항인 url, foreground, destructive, authentication_required, icon을 포함하는 객체입니다. url이 /lovelace/kitchen 같은 경로이면 Home Assistant의 외부 URL에서 열립니다. Android는 알림 창에 처음 3개의 버튼을 표시하고 앱에는 모두 표시합니다. http(s) url에는 method(GET/POST/PUT/PATCH/DELETE/HEAD), headers, body로 무음 webhook을 보낼 수도 있습니다. url(및 foreground)을 생략하면 PushWard가 탭을 직접 기록합니다. 기록은 get_notification_answer로 읽거나 pushward_notification_action 이벤트를 트리거로 사용하세요. 무음 작업에 text_input: true를 설정하면 답장을 입력하도록 요청합니다(선택 사항: text_input_placeholder, text_input_button_title). url이 없으면 PushWard가 답장을 기록하고, http(s) url이 있으면 text 필드가 있는 JSON으로 사용자의 webhook에 보냅니다. 대신 body에 넣으려면 {{input}} 자리표시자를 사용하고, 작업이 전송되기 전에 Home Assistant가 렌더링하여 없애지 않도록 자동화에서 body를 Jinja raw 블록으로 감싸세요."
+        },
+        "send_at": {
+          "name": "전송 시각",
+          "description": "알림을 지금 보내지 않고 나중에 보냅니다. 최대 365일 후까지 지정할 수 있습니다. PushWard가 알림을 보관했다가 이 시각에 전송하며, 전송될 때 알림 한도에 포함됩니다. UTC 오프셋이 없는 시각은 Home Assistant의 시간대로 해석됩니다. '반복'과 함께 사용하면 반복이 시작되는 시점이 됩니다. cancel_scheduled_notification에 사용할 id를 받으려면 응답을 요청하세요."
+        },
+        "recurrence": {
+          "name": "반복",
+          "description": "일정에 따라 알림을 반복합니다. 객체에는 cron(분, 시, 일, 월, 요일의 5개 필드 또는 @hourly/@daily/@weekly/@monthly/@yearly)과 선택 사항인 timezone(기본값은 Home Assistant의 시간대)을 사용하며, 반복을 끝내려면 until(날짜 및 시간) 또는 count(1-1000회 전송)를 추가할 수 있습니다. 전송 간격은 최소 15분이어야 합니다. 반복 전체가 하나의 id를 유지하며, cancel_scheduled_notification으로 중지합니다."
+        },
+        "acknowledge": {
+          "name": "확인 요청",
+          "description": "누군가 확인할 때까지 푸시를 다시 보냅니다. true이면 기본값을 사용하고, 객체이면 repeat_seconds(30-3600, 기본값 60), expire_seconds(60-10800, 기본값 3600), action_title(버튼 레이블, 기본값 Acknowledge) 중 원하는 것을 지정합니다. url이 없는 작업을 탭하면 확인된 것으로 처리됩니다. 그런 작업이 없으면 PushWard가 Acknowledge 버튼을 추가합니다. push가 필요하며, 수준이 passive이면 사용할 수 없습니다. 동시에 최대 25개까지 반복할 수 있으며, 이를 초과하면 지금 보내는 알림은 반복 없이 한 번만 전송됩니다. 확인 기록을 받으려면 응답을 요청하세요. cancel_notifications로 중지합니다."
+        },
+        "tags": {
+          "name": "태그",
+          "description": "최대 10개의 레이블이며, 각각 공백 없이 인쇄 가능한 ASCII 문자 1-64자입니다. cancel_notifications로 확인 요청 알림을 한꺼번에 중지할 때 사용합니다. '확인 요청'이 필요합니다."
+        },
+        "callback_url": {
+          "name": "콜백 URL",
+          "description": "알림이 확인되거나 만료되면 PushWard가 확인 기록을 POST로 보내는 공개 https URL입니다. 통합 키에서 파생된 시크릿으로 서명됩니다. 로컬 주소는 거부되므로 Home Assistant webhook에는 Home Assistant Cloud URL이나 다른 공개 URL이 필요합니다. '확인 요청'이 필요합니다."
+        },
+        "snooze": {
+          "name": "다시 알림",
+          "description": "최대 3개의 다시 알림 버튼이며, 각각 1에서 1440 사이의 서로 다른 분 단위 값입니다. 버튼을 탭하면 알림이 숨겨지고 해당 시간이 지난 후 그 기기에 다시 표시됩니다. '확인 요청'과 함께 사용할 수 없으며, 작업과 합쳐 버튼은 최대 10개입니다."
+        }
+      }
+    },
+    "cancel_scheduled_notification": {
+      "name": "예약된 알림 취소",
+      "description": "send_notification의 send_at 또는 '반복'으로 예약한 알림을 취소합니다. 반복 알림을 취소하면 전송 중이더라도 반복 전체가 중지됩니다. 취소된 알림은 PushWard 앱에 24시간 동안 취소됨으로 표시됩니다. 더 이상 존재하지 않는 id는 무시됩니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 PushWard 계정이 두 개 이상 추가되어 있으면 필수입니다."
+        },
+        "scheduled_notification_id": {
+          "name": "예약된 알림 ID",
+          "description": "send_notification이 반환한 scheduled_notification_id입니다."
+        }
+      }
+    },
+    "list_scheduled_notifications": {
+      "name": "예약된 알림 목록",
+      "description": "예약된 알림을 반환합니다. 대기 중인 알림(기본값)은 가장 빠른 순으로, 다른 상태는 최신순으로 정렬합니다. 반복 알림에는 recurrence, 지금까지 전송된 횟수(occurrence), 마지막으로 전송된 시각(last_sent_at)이 포함됩니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 PushWard 계정이 두 개 이상 추가되어 있으면 필수입니다."
+        },
+        "status": {
+          "name": "상태",
+          "description": "반환할 알림입니다. scheduled(기본값)는 아직 대기 중인 알림을 나열합니다. sent와 failed는 7일, canceled는 24시간 동안 보관됩니다."
+        }
+      }
+    },
+    "get_notification_answer": {
+      "name": "알림 답변 가져오기",
+      "description": "url이 없는 작업을 포함해 보낸 알림의 답변을 기다렸다가, 탭한 작업(action_id), 입력한 답장(text), 답변 시각(answered_at)을 반환합니다. 제한 시간 안에 아무도 답변하지 않으면 answered는 false입니다. 답변은 30일 동안 보관되므로, 나중에 제한 시간을 0으로 호출하면 기다리지 않고 읽을 수 있습니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 PushWard 계정이 두 개 이상 추가되어 있으면 필수입니다."
+        },
+        "notification_id": {
+          "name": "알림 ID",
+          "description": "send_notification이 반환한 notification_id 또는 전송된 예약 알림의 notification_id입니다."
+        },
+        "timeout": {
+          "name": "제한 시간",
+          "description": "답변을 기다리는 시간(초)입니다(최대 24시간). 0이면 기다리지 않고 현재 답변을 읽습니다."
+        }
+      }
+    },
+    "cancel_notifications": {
+      "name": "확인 요청 알림 취소",
+      "description": "확인 요청 알림의 반복을 중지합니다. 태그와 함께 보낸 활성 알림 전체 또는 notification_id로 지정한 알림 하나를 중지할 수 있습니다. 이 통합구성요소의 키로 보낸 알림에만 적용되며, 해당 알림의 콜백은 전송되지 않습니다. 선택적 응답에는 태그의 경우 취소된 알림 수(canceled), notification_id의 경우 확인 기록이 포함됩니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정에서 태그를 취소하려면 비워 두세요. 계정이 두 개 이상 추가되어 있고 notification_id를 사용할 때는 필수입니다."
+        },
+        "tag": {
+          "name": "태그",
+          "description": "이 태그와 함께 보낸 모든 활성 확인 요청 알림을 취소합니다."
+        },
+        "notification_id": {
+          "name": "알림 ID",
+          "description": "send_notification이 반환한 notification_id로 확인 요청 알림 하나를 취소합니다."
+        }
+      }
+    },
+    "clear_notification": {
+      "name": "알림 지우기",
+      "description": "collapse_id와 함께 보낸 알림을 회수합니다. 각 기기는 해당 알림을 화면에서 제거하고 PushWard 앱에서 읽음으로 표시합니다. 해당 collapse_id를 가진 계정 또는 조직의 확인 요청 알림은 어떤 통합 키로 보냈는지에 관계없이 반복이 중지됩니다(그룹이나 태그로 제한된 조직 키의 경우 해당 키로 보낸 알림만). Companion 앱의 clear_notification과 마찬가지로 가능한 범위에서 처리되며 결과가 보장되지는 않습니다. 선택적 응답에는 전송된 기기 수(devices)가 포함됩니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정에서 지우려면 비워 두세요."
+        },
+        "collapse_id": {
+          "name": "병합 ID",
+          "description": "알림을 보낼 때 사용한 collapse_id이며 최대 64자입니다."
+        }
+      }
+    },
+    "send_email": {
+      "name": "이메일 보내기",
+      "description": "PushWard를 통해 트랜잭션 이메일을 보냅니다. 텍스트 본문, HTML 본문 또는 둘 다 제공하세요. 통합 키에 \"emails\" 권한이 필요합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 PushWard 계정이 두 개 이상 추가되어 있으면 필수입니다."
+        },
+        "to": {
+          "name": "받는 사람",
+          "description": "받는 사람의 이메일 주소입니다. PushWard 앱에서 이미 추가하고 확인한 주소여야 하며, 확인되지 않은 주소는 거부됩니다."
+        },
+        "subject": {
+          "name": "제목",
+          "description": "이메일 제목입니다."
+        },
+        "body": {
+          "name": "본문",
+          "description": "일반 텍스트 이메일 본문입니다. 이 필드, HTML 본문 또는 둘 다 제공하세요."
+        },
+        "html_body": {
+          "name": "HTML 본문",
+          "description": "HTML 이메일 본문입니다. 이 필드, 일반 텍스트 본문 또는 둘 다 제공하세요."
+        }
+      }
+    },
+    "delete_widget": {
+      "name": "위젯 삭제",
+      "description": "서버에서 PushWard 위젯을 삭제합니다. 추적 위젯 구성 항목이 이 슬러그를 계속 사용하고 있으면 다음 재시작/동기화 때 위젯이 다시 만들어집니다. 영구적으로 삭제하려면 구성 항목을 제거하세요. slug 또는 entity_id 중 하나를 제공하세요.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "slug": {
+          "name": "슬러그",
+          "description": "위젯의 슬러그 식별자입니다. slug 또는 entity_id 중 하나를 제공해야 합니다."
+        },
+        "entity_id": {
+          "name": "구성요소",
+          "description": "위젯에 연결된 HA 구성요소입니다. 구성을 기준으로 일치하는 위젯을 찾습니다. slug 또는 entity_id 중 하나를 제공해야 합니다."
+        }
+      }
+    },
+    "mute": {
+      "name": "음소거",
+      "description": "계정의 모든 기기에서 알림 소스나 활동을 음소거합니다. *를 사용하면 긴급 알림을 제외한 모든 항목을 음소거합니다. 음소거된 알림도 PushWard 앱의 목록에는 표시됩니다. 새 실시간 현황은 시작되지 않고, 실행 중인 실시간 현황은 소리 없이 업데이트됩니다. 같은 target과 applies_to로 다시 음소거하면 이전 음소거를 대체합니다. 통합 키의 '계정'이 '전체 관리'로 설정되어 있어야 합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "target": {
+          "name": "대상",
+          "description": "정확히 일치하는 알림 소스 또는 활동 슬러그이거나, 긴급 알림을 제외한 모든 항목을 뜻하는 *입니다. 소스 하나를 음소거하면 해당 소스의 긴급 알림도 음소거됩니다."
+        },
+        "applies_to": {
+          "name": "적용 대상",
+          "description": "음소거할 항목입니다. 기본값은 둘 다입니다."
+        },
+        "mode": {
+          "name": "모드",
+          "description": "silent(기본값)는 소리, 배너, 화면 켜짐 없이 알림을 전달합니다. off는 푸시를 전혀 보내지 않습니다."
+        },
+        "duration": {
+          "name": "지속 시간",
+          "description": "음소거가 지속되는 시간입니다. 이 필드와 '종료 시각'을 비워 두면 음소거를 해제할 때까지 음소거됩니다."
+        },
+        "until": {
+          "name": "종료 시각",
+          "description": "지속 시간 대신 사용하는, 음소거가 끝나는 시각입니다."
+        },
+        "label": {
+          "name": "레이블",
+          "description": "PushWard 앱에 음소거 대상의 이름으로 표시되며 최대 100자입니다."
+        }
+      }
+    },
+    "unmute": {
+      "name": "음소거 해제",
+      "description": "대상의 음소거를 제거합니다. PushWard 앱에서 설정한 매일 조용한 시간 일정은 유지됩니다. 제거할 항목이 없어도 오류가 발생하지 않습니다. 통합 키의 '계정'이 '전체 관리'로 설정되어 있어야 합니다.",
+      "fields": {
+        "config_entry_id": {
+          "name": "계정",
+          "description": "사용할 PushWard 계정입니다. Home Assistant에 추가된 모든 PushWard 계정을 사용하려면 비워 두세요."
+        },
+        "target": {
+          "name": "대상",
+          "description": "음소거한 대상이거나, 모든 항목을 뜻하는 *입니다."
+        },
+        "applies_to": {
+          "name": "적용 대상",
+          "description": "이 항목에 대한 음소거만 제거합니다. 모두 제거하려면 비워 두세요."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "widget_not_found": {
+      "message": "slug={slug} entity_id={entity_id}와(과) 일치하는 PushWard 위젯이 없습니다."
+    },
+    "widget_entity_ambiguous": {
+      "message": "{entity_id}에 여러 PushWard 위젯이 연결되어 있습니다({slugs}). 대신 슬러그를 지정하여 하나를 삭제하세요."
+    },
+    "thumbhash_failed": {
+      "message": "ThumbHash를 생성할 수 없습니다: {error}"
+    },
+    "e2e_seal_failed": {
+      "message": "알림을 암호화할 수 없습니다: {error}"
+    },
+    "receipt_limit_exceeded": {
+      "message": "PushWard가 이미 이 계정의 확인 요청 알림 25개를 반복하고 있습니다. 하나가 확인되거나 만료될 때까지 기다리거나, pushward.cancel_notifications로 일부를 중지하세요."
+    },
+    "receipts_disabled": {
+      "message": "PushWard에서 확인 요청 알림을 일시적으로 사용할 수 없습니다. 이 알림을 acknowledge 없이 보내거나 나중에 다시 시도하세요."
+    },
+    "e2e_unavailable": {
+      "message": "PushWard는 아직 조직에 종단 간 암호화 알림을 지원하지 않으므로 이 조직의 통합 키로 보낸 암호화된 알림을 거부합니다. '구성'에서 암호화 키를 제거하거나, 당분간 개인 통합 키를 사용하세요."
+    },
+    "e2e_too_large": {
+      "message": "이 암호화된 알림은 다른 필드와 합쳐 4 KB 푸시 한도를 초과합니다. 제목이나 본문, 작업 또는 미디어 및 아이콘 URL을 줄이거나, '푸시'를 꺼서 받은함에만 보관하세요."
+    },
+    "receipt_not_found": {
+      "message": "알림 {notification_id}에는 취소할 항목이 없습니다. acknowledge 없이 보냈거나, 다른 통합 키로 보냈거나, 완료된 지 7일이 넘었습니다."
+    },
+    "config_entry_required": {
+      "message": "PushWard 계정이 두 개 이상 설정되어 있으므로 {service}에는 그중 정확히 하나를 지정하는 config_entry_id가 필요합니다."
+    },
+    "entry_not_loaded": {
+      "message": "로드된 PushWard 계정 중 구성 항목 ID가 {config_entry_id}인 계정이 없습니다."
+    },
+    "external_url_required": {
+      "message": "{path}은(는) Home Assistant 경로이며, 휴대폰은 Home Assistant의 외부 URL에서만 이 경로를 열 수 있습니다. 설정 > 시스템 > 네트워크에서 인터넷 URL을 설정하거나 Home Assistant Cloud에 연결하세요. 또는 전체 URL을 보내세요."
+    },
+    "ha_path_invalid": {
+      "message": "{url}은(는) 유효한 URL이 아닙니다: {error}"
+    },
+    "https_external_url_required": {
+      "message": "{path}은(는) 무음 요청이며 휴대폰은 이를 https로만 보내지만, Home Assistant의 외부 URL은 http입니다. 설정 > 시스템 > 네트워크에서 https 인터넷 URL을 설정하거나 Home Assistant Cloud에 연결하세요. 또는 전체 https URL을 보내세요."
+    },
+    "account_permission_required": {
+      "message": "이 통합 키로는 음소거를 변경할 수 없습니다. PushWard 앱에서 설정 > 통합 키를 열고 이 키를 선택한 다음 '계정'을 '전체 관리'로 설정하세요."
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "PushWard에 연결",
+        "description": "시작하려면 PushWard 통합 키를 입력하세요. PushWard 앱은 App Store({app_store_url}) 또는 Google Play({play_store_url})에서 받을 수 있습니다.",
+        "data": {
+          "integration_key": "통합 키"
+        },
+        "data_description": {
+          "integration_key": "PushWard 앱 > 설정 > 통합 키를 여세요. 기본 키를 붙여넣거나 범위가 'ha-*'인 새 키를 만들 수 있습니다."
+        }
+      },
+      "reconfigure": {
+        "title": "PushWard 재구성",
+        "description": "PushWard 통합 키를 업데이트합니다.",
+        "data": {
+          "integration_key": "통합 키"
+        },
+        "data_description": {
+          "integration_key": "PushWard 앱의 설정 > 통합 키에서 범위가 'ha-*'인 키를 만드세요."
+        }
+      },
+      "reauth_confirm": {
+        "title": "재인증",
+        "description": "PushWard 통합 키가 유효하지 않습니다. 새 키를 입력하세요.",
+        "data": {
+          "integration_key": "통합 키"
+        },
+        "data_description": {
+          "integration_key": "PushWard 앱의 설정 > 통합 키에서 범위가 'ha-*'인 키를 만드세요."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "PushWard 서버에 연결하지 못했습니다.",
+      "invalid_auth": "통합 키가 유효하지 않습니다.",
+      "invalid_url": "URL은 http:// 또는 https:// 스킴을 사용해야 합니다.",
+      "unknown": "예상치 못한 오류가 발생했습니다."
+    },
+    "abort": {
+      "already_configured": "이 PushWard 계정은 이미 구성되어 있습니다.",
+      "reconfigure_successful": "PushWard 구성이 업데이트되었습니다.",
+      "reauth_successful": "재인증에 성공했습니다.",
+      "wrong_account": "이 통합 키는 다른 PushWard 계정의 키입니다. '재구성'을 사용하여 이 항목을 해당 계정으로 옮기거나, 키를 새 PushWard 항목으로 추가하세요."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "종단 간 암호화",
+        "description": "Home Assistant는 이 통합구성요소가 보내는 모든 알림의 제목, 부제목, 본문 및 URL을 이 키로 암호화하며, 같은 키를 가진 기기만 이를 읽을 수 있습니다. PushWard 앱의 설정 > 종단 간 암호화에서 키를 생성하여 여기에 붙여넣으세요. 수준, 사운드, 작업, 미디어 및 메타데이터는 푸시를 전달하는 데 필요하므로 PushWard가 계속 읽을 수 있습니다. 실시간 현황과 위젯은 암호화되지 않습니다. 키가 없거나 PushWard 앱이 1.17 이전 버전인 기기에는 텍스트 대신 자리표시자가 표시됩니다. 조직의 통합 키를 사용하는 경우에는 조직 관리자가 배포하는 키를 대신 사용하세요. 관리자는 앱 외부에서 `pushward e2e generate` 같은 방법으로 키를 생성합니다. 개인 키를 만드는 '키 생성'은 사용하지 않습니다. 구성원은 PushWard 1.18 이상의 설정 > 종단 간 암호화 > 조직 키에서 키를 추가하면 알림을 읽을 수 있습니다.\n\n사용 중인 키 ID: {key_id}",
+        "data": {
+          "e2e_key": "종단 간 암호화 키",
+          "remove_e2e_key": "암호화 키 제거"
+        },
+        "data_description": {
+          "e2e_key": "16진수 64자입니다. 사용 중인 키를 유지하려면 비워 두세요. 앱에서 키 옆에 같은 키 ID가 표시됩니다.",
+          "remove_e2e_key": "알림을 다시 암호화하지 않고 보냅니다. 위에 입력한 키는 무시됩니다."
+        }
+      }
+    },
+    "error": {
+      "invalid_e2e_key": "암호화 키는 16진수 64자입니다.",
+      "e2e_key_is_integration_key": "입력한 키는 통합 키입니다. PushWard 앱의 설정 > 종단 간 암호화에 있는 암호화 키를 붙여넣으세요."
+    }
+  },
+  "config_subentries": {
+    "tracked_entity": {
+      "entry_type": "추적 구성요소",
+      "initiate_flow": {
+        "user": "추적 구성요소 추가"
+      },
+      "step": {
+        "user": {
+          "title": "PushWard에 구성요소 추가",
+          "data": {
+            "entity_id": "구성요소",
+            "template": "템플릿"
+          },
+          "data_description": {
+            "template": "활동 레이아웃 템플릿입니다. 대부분의 구성요소에는 'generic'이 적합합니다."
+          }
+        },
+        "details": {
+          "title": "활동 옵션",
+          "data": {
+            "start_states": "시작 상태",
+            "end_states": "종료 상태",
+            "calendar_lead_minutes": "사전 시작 시간(분)",
+            "calendar_subtitle_before": "일정 시작 전 부제목",
+            "calendar_subtitle_during": "일정 진행 중 부제목",
+            "run_while": "실행 조건",
+            "remaining_time_entity": "남은 시간 구성요소",
+            "remaining_time_attribute": "남은 시간 속성",
+            "total_steps": "전체 단계 수",
+            "current_step_entity": "현재 단계 구성요소",
+            "current_step_attribute": "현재 단계 속성",
+            "severity": "심각도",
+            "severity_label": "심각도 레이블",
+            "min_value": "최솟값",
+            "max_value": "최댓값",
+            "unit": "단위",
+            "target_entity": "목표 구성요소",
+            "target_attribute": "목표 속성",
+            "thresholds": "임계값",
+            "series_entities": "계열 구성요소",
+            "completion_message": "완료 메시지",
+            "warning_threshold": "경고 임계값(초)",
+            "alarm": "알람",
+            "snooze_seconds": "다시 알림 시간(초)",
+            "tiles": "보드 타일",
+            "log_columns": "로그 열"
+          },
+          "data_description": {
+            "start_states": "실시간 현황을 시작하는 구성요소 상태입니다. 목록에서 선택하거나 사용자 지정 값을 입력하세요. `*`를 사용하면 종료 상태가 아닌 모든 상태에서 시작합니다(unavailable과 unknown에서는 시작하지 않음).",
+            "end_states": "실시간 현황을 종료하는 구성요소 상태입니다. 목록에서 선택하거나 사용자 지정 값을 입력하세요.",
+            "calendar_lead_minutes": "캘린더 구성요소는 시작 및 종료 상태를 무시합니다. 활동은 시간이 지정된 다음 일정이 시작되기 전, 여기에 입력한 시간(분)만큼 앞서 열려 시작 시각까지, 이어서 종료 시각까지 카운트다운하고 일정과 함께 종료됩니다. 종일 일정은 건너뜁니다. 0-1440.",
+            "calendar_subtitle_before": "일정 시작까지 카운트다운하는 동안 표시됩니다. 캘린더 이름을 표시하려면 비워 두세요. 예: 곧 시작",
+            "calendar_subtitle_during": "일정이 진행되는 동안 표시됩니다. 캘린더 이름을 표시하려면 비워 두세요. 예: 진행 중",
+            "run_while": "모든 행이 일치하는 동안에만 활동을 유지합니다. 각 행은 구성요소와 쉼표로 구분한 상태 목록입니다(예: device_tracker.me와 home). 행이 하나라도 일치하지 않으면 활동이 종료되고, 모두 다시 일치하면 추적 구성요소가 시작 상태일 때 시작됩니다. 사용할 수 없는 구성요소는 일치하지 않는 것으로 처리됩니다. 최대 5개 행입니다.",
+            "remaining_time_entity": "별도의 구성요소(예: 세탁기의 시간 센서)에서 남은 시간을 읽습니다. 추적 구성요소를 사용하려면 비워 두세요. 타임스탬프(완료 시각) 센서, 단위가 있는 지속 시간 센서, H:MM:SS 문자열 또는 초 단위 숫자를 자동으로 해석합니다.",
+            "remaining_time_attribute": "남은 시간이 있는 속성입니다(소스 구성요소의 속성이며, 소스가 설정되지 않은 경우 추적 구성요소의 속성). 소스 구성요소의 상태를 사용하려면 비워 두세요. 예: remaining",
+            "total_steps": "전체 단계의 수입니다.",
+            "current_step_entity": "별도의 구성요소에서 현재 단계를 읽습니다. 추적 구성요소를 사용하려면 비워 두세요.",
+            "current_step_attribute": "현재 단계가 정수로 저장된 속성입니다(소스 구성요소의 속성이며, 소스가 설정되지 않은 경우 추적 구성요소의 속성).",
+            "severity": "경보의 심각도 수준입니다.",
+            "severity_label": "경보에 표시되는 정보/경고/심각 배지의 텍스트를 바꿉니다. 심각도 이름을 사용하려면 비워 두세요. 최대 40자입니다. Alert 템플릿 전용입니다.",
+            "min_value": "게이지 범위의 최솟값입니다.",
+            "max_value": "게이지 범위의 최댓값입니다.",
+            "unit": "값 옆에 표시되는 단위입니다(예: °C, %, kW). 최대 32자입니다.",
+            "target_entity": "별도의 구성요소에서 목표를 읽습니다. 추적 구성요소를 사용하려면 비워 두세요. 속성을 설정하지 않으면 소스 구성요소의 상태를 사용합니다.",
+            "target_attribute": "목표가 숫자로 저장된 속성입니다(소스 구성요소의 속성이며, 소스가 설정되지 않은 경우 추적 구성요소의 속성). 예를 들어 온도 조절기의 temperature가 있습니다. 값이 있는 동안에는 게이지에 임계값 대신 이 값이 목표로 표시됩니다. 목표를 사용하지 않으려면 두 목표 필드를 모두 비워 두세요.",
+            "thresholds": "게이지에 표시되는 표시선입니다. 각 행은 값, 선택 사항인 색상(색상 이름 또는 hex), 선택 사항인 레이블로 구성됩니다. 최대 4개입니다. 범위 안에 표시선이 하나이면 목표로, 둘 이상이면 영역으로 표시됩니다. 1.34.0(Android는 1.8.0) 이전 앱에서는 표시선 없이 게이지가 표시됩니다.",
+            "series_entities": "별도의 구성요소를 하나의 차트에 이름이 있는 선으로 연결합니다(예: 방마다 PM2.5 센서). 각 행은 레이블, 구성요소, 선택 사항인 속성으로 구성됩니다. 레이블의 기본값은 구성요소의 친숙한 이름이며, 속성을 비워 두면 구성요소의 상태가 차트에 표시됩니다. '계열'과 함께 사용할 수 있으며 선은 모두 합쳐 최대 10개입니다. 쉼표로 구분된 [Label=]entity_id[:attribute] 문자열도 계속 사용할 수 있습니다.",
+            "completion_message": "활동이 종료될 때 표시되는 텍스트입니다. 'Complete'를 사용하려면 비워 두세요. 예: 세탁 완료",
+            "warning_threshold": "카운트다운이 끝나기 전, 서버가 경고 푸시를 보내는 시점(초)입니다. 비활성화하려면 비워 두세요. Countdown 템플릿 전용입니다.",
+            "alarm": "카운트다운이 만료되면 기기에서 알람을 울립니다. iPhone에서는 iOS 26 이상이 필요하며, Android에서는 앱에 '알람 및 리마인더' 권한이 필요합니다. Countdown 템플릿 전용입니다.",
+            "snooze_seconds": "알람의 다시 알림 버튼이 카운트다운을 연장하는 시간(60-3600)입니다. 기본값인 300초(5분)를 사용하려면 비워 두세요. 알람을 켜야 합니다. Countdown 템플릿 전용입니다.",
+            "tiles": "최대 4개의 타일이며 각각 별도의 구성요소를 읽습니다. 레이블, 구성요소와 선택 사항인 속성, 단위, 아이콘, 색상, 탭 URL로 구성됩니다. 쉼표로 구분된 문자열도 계속 사용할 수 있습니다. Board 템플릿 전용입니다.",
+            "log_columns": "각 로그 줄에 추가되는 값입니다(최대 6개). 각 행은 레이블, 구성요소, 속성, 단위로 구성됩니다. 구성요소 없이 속성만 지정하면 이 구성요소의 속성을 읽고, 속성 없이 구성요소만 지정하면 해당 구성요소의 상태를 읽으며, 둘 다 지정하면 해당 구성요소의 속성을 읽습니다. 쉼표로 구분된 [Label=]source[|unit] 문자열도 계속 사용할 수 있습니다. Log 템플릿 전용입니다."
+          },
+          "sections": {
+            "data_sources": {
+              "name": "데이터 소스",
+              "description": "이 활동에 값을 제공하는 다른 구성요소나 속성을 연결합니다.",
+              "data": {
+                "progress_entity": "진행률 구성요소",
+                "progress_attribute": "진행률 속성",
+                "progress_mode": "진행률 모드",
+                "remaining_time_entity": "남은 시간 구성요소",
+                "remaining_time_attribute": "남은 시간 속성",
+                "live_progress": "실시간 진행률 ETA",
+                "value_entity": "값 구성요소",
+                "value_attribute": "값 속성",
+                "fired_at_entity": "발생 시각 구성요소",
+                "fired_at_attribute": "발생 시각 속성",
+                "subtitle_entity": "부제목 구성요소",
+                "subtitle_attribute": "부제목 속성",
+                "subtitle_columns": "부제목 열",
+                "state_text_entity": "상태 텍스트 구성요소",
+                "state_text_attribute": "상태 텍스트 속성",
+                "state_text_format": "상태 텍스트 형식",
+                "state_text_pattern": "상태 텍스트 패턴",
+                "series": "계열",
+                "log_level_attribute": "로그 수준 속성"
+              },
+              "data_description": {
+                "progress_entity": "추적 구성요소 대신 별도의 구성요소에서 진행률을 읽습니다. 추적 구성요소를 사용하려면 비워 두세요. 속성 필드를 설정하면 이 구성요소의 해당 속성을, 설정하지 않으면 상태를 읽습니다.",
+                "progress_attribute": "0~100 사이의 진행률 값이 있는 속성입니다(소스 구성요소의 속성이며, 소스가 설정되지 않은 경우 추적 구성요소의 속성). 예: percentage",
+                "progress_mode": "'직접'은 진행률 소스를 0-100으로 읽습니다. '남은 양'은 0을 향해 줄어드는 값(거리, 남은 항목 수)을 읽으며, 활동이 시작된 이후의 가장 큰 값을 기준으로 막대가 채워집니다.",
+                "remaining_time_entity": "별도의 구성요소(예: 세탁기의 시간 센서)에서 남은 시간을 읽습니다. 추적 구성요소를 사용하려면 비워 두세요. 타임스탬프(완료 시각) 센서, 단위가 있는 지속 시간 센서, H:MM:SS 문자열 또는 초 단위 숫자를 자동으로 해석합니다.",
+                "remaining_time_attribute": "남은 시간이 있는 속성입니다(소스 구성요소의 속성이며, 소스가 설정되지 않은 경우 추적 구성요소의 속성). 소스 구성요소의 상태를 사용하려면 비워 두세요. 예: remaining",
+                "live_progress": "위의 남은 시간 소스를 사용하여 기기에서 진행률 막대를 부드럽게 채우고 완료 시각까지 ETA를 카운트다운합니다. 남은 시간 구성요소 또는 속성이 필요합니다. Steps 템플릿에서는 전체 실행이 아니라 현재 단계를 채웁니다.",
+                "value_entity": "별도의 구성요소에서 게이지 값을 읽습니다. 추적 구성요소를 사용하려면 비워 두세요. 속성을 설정하지 않으면 소스 구성요소의 상태를 사용합니다.",
+                "value_attribute": "현재 게이지 값이 숫자로 저장된 속성입니다(소스 구성요소의 속성이며, 소스가 설정되지 않은 경우 추적 구성요소의 속성). 구성요소의 상태를 사용하려면 비워 두세요.",
+                "fired_at_entity": "별도의 구성요소에서 경보의 발생 시각을 읽습니다. 추적 구성요소를 사용하려면 비워 두세요. Unix 타임스탬프 또는 ISO 타임스탬프 센서를 사용할 수 있습니다. Alert 템플릿 전용입니다.",
+                "fired_at_attribute": "경보가 발생한 시각의 Unix 타임스탬프가 있는 속성입니다(소스 구성요소의 속성이며, 소스가 설정되지 않은 경우 추적 구성요소의 속성). Alert 템플릿 전용입니다.",
+                "subtitle_entity": "별도의 구성요소(예: 프로그램/모드 센서)에서 부제목을 표시합니다. 추적 구성요소를 사용하려면 비워 두세요. 속성을 설정하지 않으면 소스 구성요소의 상태를 사용합니다.",
+                "subtitle_attribute": "부제목으로 표시할 속성입니다(소스 구성요소의 속성이며, 소스가 설정되지 않은 경우 추적 구성요소의 속성). 소스 구성요소의 상태를 사용하려면 비워 두세요. 소스가 설정되지 않은 경우에는 친숙한 이름을 사용합니다.",
+                "subtitle_columns": "최대 6개의 값으로 부제목을 만듭니다. 각 행은 '로그 열'과 같이 레이블, 구성요소, 속성, 단위로 구성됩니다. 레이블이 없는 행은 값만 표시합니다. 값을 하나라도 읽을 수 있으면 부제목 소스를 대체합니다.",
+                "state_text_entity": "상태 레이블 대신 별도의 구성요소의 값을 표시합니다. 속성을 설정하지 않으면 해당 구성요소의 상태를 사용합니다. 구성요소를 사용할 수 없는 동안에는 상태 레이블이 표시됩니다.",
+                "state_text_attribute": "상태 레이블 대신 표시할 속성입니다(상태 텍스트 구성요소의 속성이며, 설정되지 않은 경우 추적 구성요소의 속성).",
+                "state_text_format": "자동: 구성요소의 숫자는 표시 정밀도와 단위에 맞춰 표시하고, 그 외의 값은 그대로 표시합니다. 미터: 850 m 또는 3.2 km. 초와 분: 45 s, 15 min, 1 h 5 min.",
+                "state_text_pattern": "값 앞뒤에 넣는 텍스트로, 선택 사항입니다. 값이 들어갈 자리에 중괄호로 묶은 단어 value를 입력하세요. 최대 64자입니다.",
+                "series": "구성요소 속성을 이름이 있는 계열에 매핑합니다. 속성마다 한 행씩, 속성 이름과 계열 레이블을 입력하세요. 구성요소의 상태를 단일 계열로 사용하려면 비워 두세요. 이전 형식인 attribute=Label 문자열도 계속 사용할 수 있습니다.",
+                "log_level_attribute": "각 로그 줄의 수준(info/warn/error)을 제공하는 속성입니다. 수준 태그를 표시하지 않으려면 비워 두세요. Log 템플릿 전용입니다."
+              }
+            },
+            "steps_options": {
+              "name": "단계",
+              "data": {
+                "steps_editor": "단계"
+              },
+              "data_description": {
+                "steps_editor": "단계마다 한 행씩 순서대로 입력합니다. 각 행에는 선택 사항인 레이블, 행 높이(1-10), 상대적 너비(양수), 색상(색상 이름 또는 hex, 비워 두면 강조 색상 유지)을 설정합니다. 행을 추가하지 않거나 정확히 total_steps개만큼 추가하세요. Steps 템플릿 전용입니다."
+              }
+            },
+            "media_options": {
+              "name": "플레이어",
+              "data": {
+                "media_controls": "재생 제어 버튼",
+                "media_favorite_script": "즐겨찾기 스크립트"
+              },
+              "data_description": {
+                "media_controls": "플레이어가 지원하는 범위에서 카드에 이전/재생·일시정지/다음/중지/볼륨 버튼을 표시합니다. 버튼을 누르면 로그인 정보 대신 자체 시크릿이 포함된 링크를 통해 Home Assistant를 호출하므로, 알림을 가지고 있는 사람은 누구나 해당 플레이어를 제어할 수 있습니다. 표시 전용 카드로 사용하려면 끄세요. Media 템플릿 전용입니다.",
+                "media_favorite_script": "하트 버튼이 실행하는 스크립트입니다(미디어 플레이어에는 자체 즐겨찾기 기능이 없음). 버튼을 숨기려면 비워 두세요. Media 템플릿 전용입니다."
+              }
+            },
+            "image_options": {
+              "name": "이미지",
+              "data": {
+                "image_url": "이미지 URL",
+                "image_shape": "이미지 모양",
+                "image_thumbhash": "이미지 ThumbHash"
+              },
+              "data_description": {
+                "image_url": "아이콘 옆에 표시되는 사진의 https URL입니다. 휴대폰이 직접 다운로드하므로 공용 인터넷에서 접근할 수 있어야 합니다. LAN 주소는 로드되지 않지만 ThumbHash는 표시됩니다.",
+                "image_shape": "사진의 프레임 형태입니다. poster는 세로로 긴 비율을 유지하고, square는 기본값이며, circle은 원형으로 자릅니다.",
+                "image_thumbhash": "URL을 가져올 수 없을 때 표시되는 흐릿한 인라인 미리보기이며, LAN에 있는 이미지에는 이 미리보기만 표시됩니다. URL에서 자동으로 계산하려면 비워 두거나, 'ThumbHash 생성' 작업을 사용하여 Home Assistant가 읽을 수 있는 이미지로 만드세요."
+              }
+            },
+            "timeline_options": {
+              "name": "타임라인",
+              "data": {
+                "units": "계열별 단위",
+                "primary_series": "기본 계열",
+                "scale": "스케일",
+                "decimals": "소수점 자릿수",
+                "smoothing": "부드러운 선",
+                "thresholds": "임계값",
+                "history_period": "과거 기록 기간"
+              },
+              "data_description": {
+                "units": "계열별 단위 레이블입니다. 계열마다 한 행씩, 계열 레이블과 단위를 입력하세요(예: 온도와 °C). Timeline 템플릿 전용입니다. 이전 형식인 SeriesLabel=unit 문자열도 계속 사용할 수 있습니다.",
+                "primary_series": "대표 값으로 표시되고 컴팩트 보기의 최고/최저 범위에 사용되는 계열의 레이블입니다. 추적 구성요소 자체의 계열(또는 구성된 첫 번째 계열)을 사용하려면 비워 두세요.",
+                "scale": "스파크라인 차트의 Y축 스케일 모드입니다.",
+                "decimals": "값에 표시되는 소수점 자릿수(0~10)입니다.",
+                "smoothing": "스파크라인이 더 부드럽게 보이도록 데이터 포인트 사이의 곡선 보간을 활성화합니다.",
+                "thresholds": "스파크라인에 표시되는 가로 기준선입니다. 각 행은 값, 선택 사항인 색상(색상 이름 또는 hex), 선택 사항인 레이블로 구성됩니다. 최대 5개입니다. 쉼표로 구분된 value:color:label 문자열도 계속 사용할 수 있습니다.",
+                "history_period": "활동이 시작될 때 스파크라인을 미리 채울 과거 데이터의 기간(분)입니다. 상태가 숫자인 구성요소(일반 센서, 값 구성요소, 상태를 사용하는 계열 구성요소)는 Home Assistant의 레코더에서 과거 데이터를 가져옵니다. Home Assistant가 2024.8부터 대부분의 속성을 기록하지 않으므로, 속성 기반 계열은 통합구성요소가 실행되는 동안 수집한 샘플로만 채워집니다. 기록 없이 시작하려면 0으로 설정하세요."
+              }
+            },
+            "display_options": {
+              "name": "외관",
+              "data": {
+                "slug": "활동 슬러그",
+                "activity_name": "활동 이름",
+                "icon": "아이콘",
+                "icon_attribute": "아이콘 속성",
+                "icon_map": "상태별 아이콘",
+                "icon_map_entity": "아이콘 상태 구성요소",
+                "priority": "우선순위(0-10)",
+                "sound": "사운드",
+                "update_interval": "최소 업데이트 간격(초)",
+                "state_labels": "상태 레이블",
+                "compact_label": "Dynamic Island 레이블",
+                "compact_trailing_label": "Dynamic Island 오른쪽 레이블",
+                "compact_trailing_icon": "Dynamic Island 오른쪽 아이콘"
+              },
+              "data_description": {
+                "slug": "이 활동의 고유 식별자입니다. 구성요소 ID에서 자동으로 생성하려면 비워 두세요. 예: ha-living-room-lamp",
+                "activity_name": "휴대폰의 활동에 표시되는 이름입니다. 기본값은 구성요소의 친숙한 이름입니다.",
+                "icon": "기본 아이콘 대신 사용할 아이콘입니다. 구성요소의 고유 아이콘(예: mdi:thermometer)을 사용하려면 비워 두세요. SF Symbols도 지원됩니다(예: lamp.desk.fill).",
+                "icon_attribute": "동적 아이콘에 사용할 구성요소 속성입니다. 설정하면 고정 아이콘과 구성요소 아이콘보다 우선합니다.",
+                "icon_map": "상태마다 한 행씩, 표시할 아이콘을 지정합니다. 현재 상태와 일치하는 행은 다른 모든 아이콘 설정보다 우선합니다. MDI 아이콘과 SF Symbols를 모두 사용할 수 있습니다.",
+                "icon_map_entity": "아이콘 행을 추적 구성요소의 상태 대신 이 구성요소의 상태와 비교합니다(예: 이동 방향 센서).",
+                "priority": "기기 한도에 도달하면 우선순위가 높은 활동이 더 오래 유지됩니다(0 = 가장 낮음, 10 = 가장 높음).",
+                "sound": "이 구성요소가 업데이트될 때마다 재생되는 사운드입니다. 재정의하지 않으려면 비워 두세요.",
+                "update_interval": "업데이트 사이의 최소 시간(초)입니다. 빠른 상태 변경은 제한됩니다.",
+                "state_labels": "상태에 표시할 사용자 지정 텍스트입니다. 상태마다 한 행씩, 상태 값과 표시할 레이블을 입력하세요. 예: heating과 가열 중. 이전 형식인 state=Label, state2=Label 2 문자열도 계속 사용할 수 있습니다.",
+                "compact_label": "컴팩트 보기에서 템플릿의 기본 내용을 대신하는 최대 4자의 텍스트입니다. iPhone에서는 Dynamic Island의 왼쪽 영역에 아이콘, 단계 링 또는 타임라인의 최고/최저 표시 대신 나타납니다(최소 보기에서는 무시됨). Android 16 QPR2 이상에서는 상태 표시줄 칩의 텍스트입니다. 템플릿의 기본 내용을 유지하려면 비워 두세요.",
+                "compact_trailing_label": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 단계 카운터나 타이머 등 해당 템플릿의 기본 내용 대신 표시되는 최대 4자의 텍스트입니다. 오른쪽 아이콘과 함께 설정하면 레이블이 우선합니다. 최소 보기에서는 무시됩니다. 템플릿의 기본 내용을 유지하려면 비워 두세요. PushWard 1.19.1 이상이 필요합니다.",
+                "compact_trailing_icon": "Dynamic Island 컴팩트 보기의 오른쪽 영역에 해당 템플릿의 기본 내용 대신 표시되는 아이콘이며, 강조 색상으로 표시됩니다. MDI 아이콘(예: mdi:airplane-takeoff)과 SF Symbols(예: airplane.departure)를 모두 사용할 수 있습니다. Dynamic Island 오른쪽 레이블이 설정되어 있으면 무시됩니다. 템플릿의 기본 내용을 유지하려면 비워 두세요. PushWard 1.19.1 이상이 필요합니다."
+              }
+            },
+            "colors": {
+              "name": "색상",
+              "data": {
+                "accent_color": "강조 색상",
+                "accent_color_attribute": "강조 색상 속성",
+                "accent_from_progress": "진행률에 따른 강조 색상",
+                "background_color": "배경 색상",
+                "background_color_attribute": "배경 색상 속성",
+                "text_color": "텍스트 색상",
+                "text_color_attribute": "텍스트 색상 속성"
+              },
+              "data_description": {
+                "accent_color": "실시간 현황의 강조 색상입니다. 기본 파란색을 사용하려면 비워 두세요.",
+                "accent_color_attribute": "동적 강조 색상에 사용할 구성요소 속성입니다. 고정 색상보다 우선합니다. RGB, HS, XY, 켈빈, 색상 이름 및 hex를 지원합니다.",
+                "accent_from_progress": "진행률에 따라 강조 색상을 표시합니다. 0에서는 빨간색, 중간에서는 노란색, 가득 차면 초록색입니다. 강조 색상 설정보다 우선하며, 완료 화면은 초록색으로 유지됩니다.",
+                "background_color": "실시간 현황의 배경 색상입니다. 기본값을 사용하려면 비워 두세요.",
+                "background_color_attribute": "동적 배경 색상에 사용할 구성요소 속성입니다. 고정 색상보다 우선합니다. RGB, HS, XY, 켈빈, 색상 이름 및 hex를 지원합니다.",
+                "text_color": "실시간 현황의 텍스트 색상입니다. 기본값을 사용하려면 비워 두세요.",
+                "text_color_attribute": "동적 텍스트 색상에 사용할 구성요소 속성입니다. 고정 색상보다 우선합니다."
+              }
+            },
+            "tap_actions": {
+              "name": "탭 동작",
+              "data": {
+                "tap_action_url": "탭 동작 URL",
+                "tap_action_foreground": "탭 동작 URL 열기",
+                "url": "기본 버튼 URL",
+                "url_foreground": "기본 버튼 URL 열기",
+                "url_title": "기본 버튼 제목",
+                "secondary_url": "보조 버튼 URL",
+                "secondary_url_foreground": "보조 버튼 URL 열기",
+                "secondary_url_title": "보조 버튼 제목"
+              },
+              "data_description": {
+                "tap_action_url": "실시간 현황의 배경을 탭할 때 열리는 URL로, 선택 사항입니다. http(s)(Safari에서 열림) 또는 homeassistant://navigate/lovelace/0 같은 사용자 지정 스킴(해당 앱에서 열림)을 지원합니다.",
+                "tap_action_foreground": "켜기: 탭하면 URL이 열립니다. 끄기: 무음 webhook(http(s) 전용)으로, 잠금 화면을 벗어나지 않고 백그라운드에서 POST를 보냅니다.",
+                "url": "기본 버튼 URL입니다. Steps 및 Alert 템플릿 전용입니다. http(s) 또는 사용자 지정 스킴을 지원합니다.",
+                "url_foreground": "켜기: 탭하면 URL이 열립니다. 끄기: 무음 webhook(http(s) 전용)입니다.",
+                "url_title": "기본 버튼 레이블입니다(최대 64자).",
+                "secondary_url": "보조 버튼 URL입니다. Steps 및 Alert 템플릿 전용입니다.",
+                "secondary_url_foreground": "켜기: 탭하면 URL이 열립니다. 끄기: 무음 webhook(http(s) 전용)입니다.",
+                "secondary_url_title": "보조 버튼 레이블입니다(최대 64자)."
+              }
+            },
+            "advanced": {
+              "name": "고급",
+              "data": {
+                "remove_on_end": "종료 시 바로 제거",
+                "ended_ttl": "종료 후 자동 삭제(초)",
+                "stale_ttl": "비활성 후 자동 종료(초)",
+                "dismissal_ttl": "잠금 화면에서 자동 제거(초)"
+              },
+              "data_description": {
+                "remove_on_end": "완료 화면을 건너뛰고 활동이 종료되는 즉시 잠금 화면에서 제거합니다. 자동 제거 시간보다 우선합니다.",
+                "ended_ttl": "활동이 종료된 후 서버가 자동으로 삭제하기까지의 시간(초)입니다. 종료된 카드가 iPhone 잠금 화면에서 사라지는 시점도 이 값으로 제어됩니다(iOS에서는 이 값과 관계없이 최대 4시간). 무기한 보관하려면 비워 두세요. 예: 300",
+                "stale_ttl": "서버가 활동을 자동으로 종료하기까지의 비활성 시간(초)입니다. 비활성화하려면 비워 두세요. 예: 1800",
+                "dismissal_ttl": "종료된 활동이 제거되기 전까지 잠금 화면에 남아 있는 시간(초)입니다. 0이면 종료 즉시 제거합니다. 예: 60"
+              }
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "구성요소 구성 편집",
+          "data": {
+            "entity_id": "구성요소",
+            "template": "템플릿"
+          },
+          "data_description": {
+            "template": "활동 레이아웃 템플릿입니다. 대부분의 구성요소에는 'generic'이 적합합니다."
+          }
+        }
+      },
+      "error": {
+        "invalid_url": "URL에는 유효한 스킴이 포함되어야 합니다. http(s):// 또는 homeassistant:// 같은 사용자 지정 앱 스킴을 사용하세요.",
+        "silent_requires_http": "무음 webhook(foreground 꺼짐)에는 http:// 또는 https:// URL이 필요합니다.",
+        "invalid_gauge_range": "최솟값은 최댓값보다 작아야 합니다.",
+        "tiles_required": "Board 템플릿에는 타일이 하나 이상 필요합니다.",
+        "too_many_series": "Timeline은 총 10개까지의 계열을 지원합니다(계열 속성과 계열 구성요소 합계).",
+        "step_length_mismatch": "단계 행 높이, 너비 비율, 색상은 각각 단계마다 정확히 하나의 항목이 있어야 합니다(전체 단계 수와 일치).",
+        "invalid_step_rows": "단계 행 높이는 단계마다 하나씩 정수로 입력해야 합니다(예: 1, 2, 3).",
+        "invalid_step_weights": "단계 너비 비율은 단계마다 하나씩 양수로 입력해야 합니다(예: 1, 2.5, 1).",
+        "invalid_step_colors": "단계 색상은 색상 이름 또는 #ff0000 같은 hex여야 합니다. 강조 색상을 유지하려면 해당 자리를 비워 두세요.",
+        "invalid_step_labels": "단계 레이블은 최대 32자입니다.",
+        "invalid_tile": "각 타일은 label=entity_id 형식이어야 합니다(예: CPU=sensor.cpu_temp).",
+        "too_many_tiles": "Board는 최대 4개의 타일을 지원합니다.",
+        "invalid_series_entity": "각 계열 구성요소는 entity_id를 참조해야 합니다(예: Bedroom=sensor.bedroom_pm25).",
+        "invalid_log_column": "각 열에는 소스가 필요합니다. 속성, entity_id 또는 entity_id:attribute를 입력하세요.",
+        "too_many_log_columns": "열은 최대 6개까지 허용됩니다.",
+        "invalid_threshold": "각 임계값은 숫자로 시작해야 합니다(예: 25:red:Hot).",
+        "too_many_thresholds": "Timeline은 최대 5개의 임계값을 지원합니다.",
+        "too_many_gauge_thresholds": "Gauge는 최대 4개의 임계값을 지원합니다.",
+        "invalid_number": "유효한 숫자를 입력하세요.",
+        "unknown_primary_series": "기본 계열은 구성된 계열 레이블 중 하나와 일치해야 합니다.",
+        "invalid_image_url": "이미지 URL은 호스트가 있고 사용자 이름이나 암호가 없는 https 주소여야 합니다.",
+        "invalid_image_shape": "이미지 모양은 poster, square 또는 circle이어야 합니다.",
+        "invalid_image_thumbhash": "이미지 ThumbHash는 패딩이 포함된 표준 알파벳 base64여야 하며 최대 64자입니다. 'ThumbHash 생성' 작업을 사용하여 만드세요.",
+        "invalid_favorite_script": "즐겨찾기 버튼은 스크립트 구성요소(script.something)를 가리켜야 합니다.",
+        "invalid_run_while": "각 조건에는 entity_id와 하나 이상의 상태가 필요합니다(예: device_tracker.me와 home).",
+        "too_many_run_while": "조건은 최대 5개까지 지원됩니다.",
+        "invalid_calendar_lead_minutes": "사전 시작 시간은 0에서 1440 사이의 정수(분)여야 합니다.",
+        "invalid_calendar_subtitle": "캘린더 부제목은 최대 64자입니다.",
+        "invalid_icon_map": "각 아이콘은 최대 128자입니다.",
+        "invalid_state_text_pattern": "패턴은 최대 64자입니다."
+      },
+      "abort": {
+        "already_configured": "이 구성요소는 이미 추적 중입니다.",
+        "reconfigure_successful": "구성요소의 구성이 업데이트되었습니다."
+      }
+    },
+    "tracked_widget": {
+      "entry_type": "추적 위젯",
+      "initiate_flow": {
+        "user": "추적 위젯 추가"
+      },
+      "step": {
+        "user": {
+          "title": "PushWard에 위젯 추가",
+          "data": {
+            "entity_id": "구성요소",
+            "widget_template": "템플릿",
+            "slug": "위젯 슬러그"
+          },
+          "data_description": {
+            "widget_template": "위젯 레이아웃입니다. `value`는 단일 숫자, `progress`는 막대, `gauge`는 범위 안의 값, `status`는 심각도 배지, `stat_list`는 최대 6개의 행, `trend`는 스파크라인, `countdown`은 날짜, `battery`는 기기 링, `schedule`은 시간별 타임라인, `flow`는 들어오고 나가는 흐름, `heatmap`은 일별 값의 캘린더 격자에 사용합니다.",
+            "slug": "이 위젯의 고유 식별자입니다. 구성요소 ID에서 자동으로 생성하려면 비워 두세요."
+          }
+        },
+        "reconfigure": {
+          "title": "위젯 편집",
+          "data": {
+            "entity_id": "구성요소",
+            "widget_template": "템플릿",
+            "slug": "위젯 슬러그"
+          },
+          "data_description": {
+            "widget_template": "위젯 레이아웃입니다.",
+            "slug": "이 위젯의 고유 식별자입니다."
+          }
+        },
+        "details": {
+          "title": "위젯 옵션",
+          "data": {
+            "widget_name": "위젯 이름",
+            "value_attribute": "값 속성",
+            "unit": "단위",
+            "value_scale": "값 스케일",
+            "min_value": "최솟값",
+            "max_value": "최댓값",
+            "severity": "심각도",
+            "status_checks": "점검 항목",
+            "stat_rows": "통계 행",
+            "history_period": "추세 기록(분)",
+            "start_date_attribute": "시작 일시 속성",
+            "end_date_attribute": "종료 일시 속성",
+            "expired_text": "만료 텍스트",
+            "battery_devices": "기기",
+            "schedule_attributes": "기간 속성",
+            "schedule_start_key": "기간 시작 키",
+            "schedule_value_key": "기간 값 키",
+            "schedule_low_max": "낮음 구간 최댓값",
+            "schedule_high_min": "높음 구간 최솟값",
+            "flow_nodes": "플로우 노드",
+            "heatmap_weeks": "주",
+            "heatmap_aggregate": "일별 값"
+          },
+          "data_description": {
+            "widget_name": "휴대폰의 위젯 선택기에 표시되는 이름입니다. 기본값은 구성요소의 친숙한 이름입니다.",
+            "value_attribute": "값이 있는 구성요소 속성입니다. 구성요소의 기본 상태를 사용하려면 비워 두세요.",
+            "unit": "값 옆에 표시되는 단위입니다. 최대 32자입니다.",
+            "value_scale": "진행률 값을 읽는 방식입니다. '자동'은 단위가 %이거나 1보다 큰 값을 백분율로, 그 외의 값은 0.0-1.0 비율로 처리합니다. 직접 지정하려면 '백분율' 또는 '비율'을 선택하세요. 진행률 템플릿 전용입니다.",
+            "min_value": "게이지 범위의 최솟값입니다.",
+            "max_value": "게이지 범위의 최댓값입니다.",
+            "severity": "상태 심각도입니다(info, warning, critical, success).",
+            "status_checks": "최대 20개의 행이며 각각 표시 하나를 나타냅니다. 구성요소와 선택 사항인 레이블(없으면 구성요소의 이름, 최대 32자)로 구성됩니다. 바이너리 센서는 켜져 있으면 경고(문제, 안전, 연기, 가스, 일산화탄소, 수분, 탬퍼 센서는 심각), 꺼져 있으면 정상입니다. 연결 센서는 반대로 켜져 있으면 정상, 꺼져 있으면 경고입니다. 여닫이는 닫혀 있을 때, 잠금장치는 잠겨 있을 때 정상이며(걸림은 심각), 그 외에는 경고입니다. 사용할 수 없는 구성요소는 경고이고, 그 밖의 구성요소는 정보입니다. 레이블이나 심각도를 직접 지정하지 않으면 위젯에 개수와 가장 심각한 점검 항목이 표시됩니다. 1.34.0(Android는 1.8.0) 이전 앱에서는 이 내용만 표시됩니다.",
+            "stat_rows": "최대 6개의 행이며 각각 별도의 구성요소를 연결합니다. 레이블, 구성요소와 선택 사항인 속성, 단위로 구성됩니다. 쉼표로 구분된 문자열도 계속 사용할 수 있습니다. 행 밀도는 '스타일'에서 설정하거나 PushWard 앱에서 위젯별로 설정하세요. 행의 진행률 구성요소(0-100 백분율 또는 0.0-1.0 비율)는 행 아래에 막대로 표시됩니다.",
+            "history_period": "위젯이 시작될 때 레코더에서 스파크라인을 미리 채울 과거 데이터의 기간입니다. 0이면 미리 채우지 않으며, 구성요소가 변경됨에 따라 차트가 채워집니다.",
+            "start_date_attribute": "기간의 시작이 있는 구성요소 속성입니다. 선택 사항이며, 진행률 템플릿에서는 푸시 사이에도 기기에서 막대가 진행되도록 합니다.",
+            "end_date_attribute": "기간의 끝이 있는 구성요소 속성입니다. 구성요소 자체의 상태, 타이머의 finishes_at 또는 캘린더의 end_time을 사용하려면 비워 두세요.",
+            "expired_text": "종료 일시가 지나면 카운트업하는 대신 표시됩니다. 최대 64자입니다.",
+            "battery_devices": "최대 8개의 링이며 각각 별도의 구성요소를 연결합니다. 이름, 구성요소와 선택 사항인 잔량 속성, 충전 구성요소, 아이콘, 색상으로 구성됩니다.",
+            "schedule_attributes": "기간 목록이 있는 속성을 쉼표로 구분하여 입력합니다. 순서대로 읽습니다. Nordpool은 raw_today, raw_tomorrow를 제공합니다.",
+            "schedule_start_key": "해당 목록에서 각 기간의 시작 타임스탬프가 있는 키입니다.",
+            "schedule_value_key": "해당 목록에서 각 기간의 값이 있는 키입니다.",
+            "schedule_low_max": "이 값 이하는 낮음 구간에 속합니다. 전송된 범위에서 앱이 구간을 자동으로 정하게 하려면 두 임계값을 모두 비워 두세요.",
+            "schedule_high_min": "이 값 이상은 높음 구간에 속합니다. 낮음 구간 최댓값보다 커야 합니다.",
+            "flow_nodes": "노드마다 한 행씩 입력합니다. 슬롯에 따라 표시 위치가 결정됩니다. 입력은 최대 3개이고, 출력, 저장, 교환은 각각 하나입니다. 흐름량은 구성요소에서 읽으며 부호는 직접 정한 규칙을 따릅니다.",
+            "heatmap_weeks": "격자에 표시할 주 수입니다(1-22). 각 칸은 하루를 나타내며 오늘이 마지막입니다.",
+            "heatmap_aggregate": "하루의 값으로 사용할 레코더 통계입니다. 계속 증가하는 합계(에너지, 걸음 수)에는 일별 변화량을, 측정값에는 일별 평균, 최댓값 또는 최솟값을 사용합니다. 구성요소에 합계(sum) 통계가 있으면 기본값은 변화량입니다."
+          },
+          "sections": {
+            "look": {
+              "name": "스타일",
+              "data": {
+                "widget_style": "스타일",
+                "widget_style_small": "소형 스타일",
+                "widget_style_medium": "중형 스타일",
+                "widget_style_large": "대형 스타일",
+                "widget_style_lock_screen": "잠금 화면 스타일",
+                "widget_density": "행 밀도",
+                "widget_density_small": "소형 행 밀도",
+                "widget_density_medium": "중형 행 밀도",
+                "widget_density_large": "대형 행 밀도",
+                "widget_density_lock_screen": "잠금 화면 행 밀도",
+                "widget_segments": "세그먼트"
+              },
+              "data_description": {
+                "widget_style": "모든 크기에서 위젯이 표시되는 모양입니다. 표준, 볼드 또는 클래식을 선택하세요. PushWard 앱에서 선택한 모양을 사용하려면 '설정 안 함'으로 두세요. 여기서 설정한 스타일은 앱에서 선택한 것보다 우선하며, 앱에는 잠긴 것으로 표시됩니다.",
+                "widget_style_small": "소형 홈 화면 위젯의 스타일입니다. '설정 안 함'이면 위의 '스타일'을 사용합니다.",
+                "widget_style_medium": "중형 홈 화면 위젯의 스타일입니다. '설정 안 함'이면 위의 '스타일'을 사용합니다.",
+                "widget_style_large": "대형 홈 화면 위젯의 스타일입니다. '설정 안 함'이면 위의 '스타일'을 사용합니다.",
+                "widget_style_lock_screen": "iPhone 잠금 화면 위젯의 스타일입니다. '설정 안 함'이면 위의 '스타일'을 사용합니다. Android에는 잠금 화면 위젯이 없습니다.",
+                "widget_density": "모든 크기에서 행 간격을 정하는 방식입니다. '컴팩트'는 두 열로 배치하여 최대 6개의 행을 표시하고, '넓게'는 한 열에 더 큰 행을 표시하며, '자동'은 크기에 맞게 조정합니다. PushWard 앱에서 선택한 행 밀도를 사용하려면 '설정 안 함'으로 두세요.",
+                "widget_density_small": "소형 홈 화면 위젯의 행 밀도입니다. '설정 안 함'이면 위의 '행 밀도'를 사용합니다.",
+                "widget_density_medium": "중형 홈 화면 위젯의 행 밀도입니다. '설정 안 함'이면 위의 '행 밀도'를 사용합니다.",
+                "widget_density_large": "대형 홈 화면 위젯의 행 밀도입니다. '설정 안 함'이면 위의 '행 밀도'를 사용합니다.",
+                "widget_density_lock_screen": "iPhone 잠금 화면 위젯의 행 밀도입니다. '설정 안 함'이면 위의 '행 밀도'를 사용합니다.",
+                "widget_segments": "막대(진행률) 또는 링(Gauge)을 2~10개의 같은 크기로 나눕니다. 기본 모양을 사용하려면 비워 두세요. 1.34.0(Android는 1.8.0) 이전 앱에서는 무시됩니다."
+              }
+            },
+            "display_options": {
+              "name": "외관",
+              "data": {
+                "label": "레이블",
+                "label_attribute": "레이블 속성",
+                "subtitle_attribute": "부제목 속성",
+                "icon": "아이콘",
+                "icon_attribute": "아이콘 속성",
+                "subtitle_timer_entity": "타이머 구성요소",
+                "subtitle_timer_attribute": "타이머 속성",
+                "subtitle_timer_style": "타이머 스타일",
+                "battery_sort": "기기 순서"
+              },
+              "data_description": {
+                "label": "위젯에 표시되는 고정 레이블입니다. 구성요소에서 가져오려면 비워 두세요.",
+                "label_attribute": "레이블로 사용할 구성요소 속성입니다. 고정 레이블보다 우선합니다.",
+                "subtitle_attribute": "위젯 부제목으로 표시되는 구성요소 속성입니다.",
+                "icon": "고정 아이콘입니다. SF Symbols와 MDI 이름을 지원합니다.",
+                "icon_attribute": "동적 아이콘에 사용할 구성요소 속성입니다. 고정 아이콘보다 우선합니다.",
+                "subtitle_timer_entity": "부제목을 이 구성요소의 날짜를 기준으로 한 실시간 카운트다운 또는 카운트업으로 표시합니다. 위젯 자체의 구성요소를 읽으려면 비워 두세요.",
+                "subtitle_timer_attribute": "날짜가 있는 속성입니다. 구성요소의 상태를 사용하려면 비워 두세요.",
+                "subtitle_timer_style": "'타이머'는 01:23:45처럼 초 단위로 움직이고, '상대'는 2분처럼 큰 단위로 표시합니다.",
+                "battery_sort": "기기를 보내는 순서입니다. 소형 위젯은 처음 2개, 중형 위젯은 처음 4개를 표시하므로 배터리가 적은 순으로 정렬하면 주의가 필요한 기기가 계속 표시됩니다. 위에 있는 행의 순서를 유지하려면 비워 두세요."
+              }
+            },
+            "colors": {
+              "name": "색상",
+              "data": {
+                "accent_color": "강조 색상",
+                "accent_color_attribute": "강조 색상 속성",
+                "background_color": "배경 색상",
+                "text_color": "텍스트 색상"
+              },
+              "data_description": {
+                "accent_color": "위젯의 강조 색상입니다. 기본값을 사용하려면 비워 두세요.",
+                "accent_color_attribute": "동적 강조 색상에 사용할 구성요소 속성입니다.",
+                "background_color": "배경 색상으로, 선택 사항입니다.",
+                "text_color": "텍스트 색상으로, 선택 사항입니다."
+              }
+            },
+            "tap_actions": {
+              "name": "탭 동작",
+              "data": {
+                "tap_action_url": "탭 동작 URL",
+                "tap_action_foreground": "탭 동작 URL 열기",
+                "url": "기본 버튼 URL",
+                "url_foreground": "기본 버튼 URL 열기",
+                "url_title": "기본 버튼 제목",
+                "secondary_url": "보조 버튼 URL",
+                "secondary_url_foreground": "보조 버튼 URL 열기",
+                "secondary_url_title": "보조 버튼 제목"
+              },
+              "data_description": {
+                "tap_action_url": "위젯을 탭할 때 열리는 URL로, 선택 사항입니다. http(s)(Safari에서 열림) 또는 homeassistant://navigate/lovelace/0 같은 사용자 지정 스킴을 지원합니다.",
+                "tap_action_foreground": "켜기: 탭하면 URL이 열립니다. 끄기: 무음 webhook(http(s) 전용)으로, 백그라운드에서 POST를 보냅니다.",
+                "url": "기본 버튼 URL입니다. 홈 화면 위젯에만 표시됩니다. 잠금 화면, 스탠바이, Apple Watch 위젯에는 버튼을 넣을 공간이 없어 대신 탭 동작을 사용합니다. http(s) 또는 사용자 지정 스킴을 지원합니다.",
+                "url_foreground": "켜기: 탭하면 URL이 열립니다. 끄기: 무음 webhook(http(s) 전용)입니다.",
+                "url_title": "기본 버튼 레이블입니다(최대 64자).",
+                "secondary_url": "보조 버튼 URL입니다. 중형 및 대형 위젯에만 표시되며, 소형 위젯에는 기본 버튼만 들어갈 공간이 있습니다.",
+                "secondary_url_foreground": "켜기: 탭하면 URL이 열립니다. 끄기: 무음 webhook(http(s) 전용)입니다.",
+                "secondary_url_title": "보조 버튼 레이블입니다(최대 64자)."
+              }
+            },
+            "refresh": {
+              "name": "새로 고침",
+              "data": {
+                "widget_trigger_mode": "트리거 모드",
+                "widget_poll_interval": "폴링 간격(초)",
+                "widget_stale_after": "오래됨 기준(초)"
+              },
+              "data_description": {
+                "widget_trigger_mode": "업데이트가 트리거되는 방식입니다. `event`는 상태 변경에 반응하고, `poll`은 일정한 간격으로 다시 평가합니다.",
+                "widget_poll_interval": "폴링 간격(10~3600초)입니다. 트리거 모드가 `poll`일 때만 사용됩니다.",
+                "widget_stale_after": "마지막 업데이트 후 앱이 위젯을 오래된 것으로 표시하기까지의 시간(초)입니다. 오래된 것으로 표시하지 않으려면 비워 두세요. 최신 상태를 유지하기 위해 이 간격의 절반마다 하트비트가 다시 전송되며, 하트비트마다 위젯 업데이트 한도를 하나씩 사용하므로 3600 이상이 적절합니다."
+              }
+            }
+          }
+        }
+      },
+      "error": {
+        "invalid_url": "URL에는 유효한 스킴이 포함되어야 합니다. http(s):// 또는 homeassistant:// 같은 사용자 지정 앱 스킴을 사용하세요.",
+        "silent_requires_http": "무음 webhook(foreground 꺼짐)에는 http:// 또는 https:// URL이 필요합니다.",
+        "invalid_gauge_range": "최솟값은 최댓값보다 작아야 합니다.",
+        "stat_rows_required": "stat_list 템플릿에는 통계 행이 하나 이상 필요합니다.",
+        "invalid_stat_row": "각 행은 label=entity_id 형식이어야 합니다(예: Users=sensor.user_count).",
+        "too_many_stat_rows": "통계 목록은 최대 6개의 행을 지원합니다.",
+        "invalid_number": "유효한 숫자를 입력하세요.",
+        "invalid_battery_device": "각 기기 행에는 구성요소가 필요합니다. 이름은 최대 32자, 아이콘은 최대 128자이며, 색상은 색상 이름 또는 hex여야 합니다.",
+        "too_many_battery_devices": "배터리 위젯은 최대 8개의 기기를 지원합니다.",
+        "battery_devices_required": "배터리 템플릿에는 기기가 하나 이상 필요합니다.",
+        "invalid_flow_node": "각 플로우 행에는 슬롯과 구성요소가 필요합니다. 이름은 최대 32자, 아이콘은 최대 128자이며, 색상은 색상 이름 또는 hex여야 합니다.",
+        "too_many_flow_inputs": "플로우 위젯은 최대 3개의 입력을 지원합니다.",
+        "duplicate_flow_slot": "출력, 저장, 교환 노드는 각각 하나만 사용할 수 있습니다. 나머지에는 입력을 사용하세요.",
+        "flow_nodes_required": "플로우 템플릿에는 노드가 하나 이상 필요합니다.",
+        "invalid_schedule_thresholds": "낮음 구간 최댓값은 높음 구간 최솟값보다 작아야 합니다.",
+        "heatmap_no_statistics": "이 구성요소에는 레코더 통계가 없어 히트맵의 날짜를 채울 데이터가 없습니다. 상태 클래스가 있는 센서를 선택하세요.",
+        "heatmap_aggregate_unsupported": "이 구성요소의 통계에는 해당 일별 값이 없습니다. 일별 변화량에는 누적 합계(sum 통계)가 필요하고, 평균, 최댓값, 최솟값에는 측정값이 필요합니다.",
+        "invalid_status_check": "각 점검 항목 행에는 구성요소가 필요합니다. 레이블은 최대 32자입니다.",
+        "too_many_status_checks": "상태 위젯은 최대 20개의 점검 항목을 지원합니다.",
+        "invalid_segments": "세그먼트는 2에서 10 사이의 정수여야 합니다."
+      },
+      "abort": {
+        "already_configured": "이 슬러그를 사용하는 위젯이 이미 있습니다.",
+        "reconfigure_successful": "위젯 구성이 업데이트되었습니다."
+      }
+    },
+    "tracked_todo": {
+      "entry_type": "추적 할 일 목록",
+      "initiate_flow": {
+        "user": "추적 할 일 목록 추가"
+      },
+      "step": {
+        "user": {
+          "title": "PushWard에 할 일 목록 추가",
+          "description": "PushWard는 Home Assistant가 오프라인이어도 각 미리 알림을 지정된 시각에 보냅니다. 항목을 완료하거나 삭제하면 미리 알림이 취소되고, 항목을 편집하면 미리 알림이 교체됩니다.",
+          "data": {
+            "entity_id": "할 일 목록",
+            "offset_minutes": "기한 전 미리 알림",
+            "all_day_time": "날짜만 있는 항목의 시각",
+            "notification_level": "알림 수준",
+            "done_button": "완료 버튼",
+            "retract_when_done": "완료 시 미리 알림 회수",
+            "max_scheduled": "동시에 예약할 최대 미리 알림 수"
+          },
+          "data_description": {
+            "entity_id": "이 목록에서 기한이 있는 모든 미완료 항목에 PushWard 미리 알림이 설정됩니다.",
+            "offset_minutes": "기한 시각보다 여기에 입력한 시간(분)만큼 먼저 미리 알림을 보냅니다(0이면 기한 시각에 보냄).",
+            "all_day_time": "기한 날짜는 있지만 시각이 없는 항목은 해당 날짜의 이 시각에 미리 알림을 보냅니다.",
+            "notification_level": "미리 알림이 방해하는 방식입니다. '조용함'은 소리 없이 도착하고, '시간에 민감'은 집중 모드를 통과합니다.",
+            "done_button": "미리 알림에 완료 버튼을 추가합니다. 버튼을 탭하면 Home Assistant에서 해당 항목이 완료됩니다.",
+            "retract_when_done": "Home Assistant에서 항목이 완료되거나 제거되면 이미 전달된 미리 알림을 기기에서 제거합니다. Apple Watch에는 그대로 남으며, iPhone, iPad 또는 Mac의 1.20 이전 PushWard에도 그대로 남습니다.",
+            "max_scheduled": "기한이 가장 빠른 항목만 예약되며, 예약된 항목이 전송되면 나머지가 이어서 예약됩니다. 계정에는 모든 항목을 합쳐 대기 중인 예약 알림을 최대 25개까지 보관할 수 있습니다."
+          }
+        },
+        "reconfigure": {
+          "title": "할 일 목록 편집",
+          "data": {
+            "entity_id": "할 일 목록",
+            "offset_minutes": "기한 전 미리 알림",
+            "all_day_time": "날짜만 있는 항목의 시각",
+            "notification_level": "알림 수준",
+            "done_button": "완료 버튼",
+            "retract_when_done": "완료 시 미리 알림 회수",
+            "max_scheduled": "동시에 예약할 최대 미리 알림 수"
+          },
+          "data_description": {
+            "entity_id": "이 목록에서 기한이 있는 모든 미완료 항목에 PushWard 미리 알림이 설정됩니다.",
+            "offset_minutes": "기한 시각보다 여기에 입력한 시간(분)만큼 먼저 미리 알림을 보냅니다(0이면 기한 시각에 보냄).",
+            "all_day_time": "기한 날짜는 있지만 시각이 없는 항목은 해당 날짜의 이 시각에 미리 알림을 보냅니다.",
+            "notification_level": "미리 알림이 방해하는 방식입니다. '조용함'은 소리 없이 도착하고, '시간에 민감'은 집중 모드를 통과합니다.",
+            "done_button": "미리 알림에 완료 버튼을 추가합니다. 버튼을 탭하면 Home Assistant에서 해당 항목이 완료됩니다.",
+            "retract_when_done": "Home Assistant에서 항목이 완료되거나 제거되면 이미 전달된 미리 알림을 기기에서 제거합니다. Apple Watch에는 그대로 남으며, iPhone, iPad 또는 Mac의 1.20 이전 PushWard에도 그대로 남습니다.",
+            "max_scheduled": "기한이 가장 빠른 항목만 예약되며, 예약된 항목이 전송되면 나머지가 이어서 예약됩니다. 계정에는 모든 항목을 합쳐 대기 중인 예약 알림을 최대 25개까지 보관할 수 있습니다."
+          }
+        }
+      },
+      "abort": {
+        "already_configured": "이 할 일 목록은 이미 추적 중입니다.",
+        "reconfigure_successful": "할 일 목록 설정이 업데이트되었습니다."
+      }
+    }
+  },
+  "issues": {
+    "deprecated_update_activity": {
+      "title": "PushWard update_activity 작업은 지원이 중단될 예정입니다",
+      "description": "`pushward.update_activity` 작업은 지원이 중단될 예정입니다. 자동화에서 `pushward.update_activity_countdown` 또는 `pushward.update_activity_gauge` 같은 템플릿별 작업을 대신 사용하도록 변경하세요. 이전 작업은 현재는 계속 작동하지만 향후 릴리스에서 제거됩니다."
+    },
+    "usage_limit_notifications": {
+      "title": "{account} 알림 한도 도달",
+      "description": "PushWard 계정이 현재 기간의 알림 {limit}개 중 {used}개를 사용했으므로, 한도가 초기화될 때까지({resets_at}) 새 알림이 거부됩니다. 한도를 늘리려면 PushWard 앱에서 구독을 업그레이드하세요."
+    },
+    "usage_limit_live_activity": {
+      "title": "{account} 실시간 현황 업데이트 한도 도달",
+      "description": "PushWard 계정이 현재 기간의 실시간 현황 업데이트 {limit}개 중 {used}개를 사용했으므로, 한도가 초기화될 때까지({resets_at}) 새 업데이트가 거부됩니다. 한도를 늘리려면 PushWard 앱에서 구독을 업그레이드하세요."
+    },
+    "usage_limit_widgets": {
+      "title": "{account} 위젯 업데이트 한도 도달",
+      "description": "PushWard 계정이 현재 기간의 위젯 업데이트 {limit}개 중 {used}개를 사용했으므로, 한도가 초기화될 때까지({resets_at}) 새 업데이트가 거부됩니다. 한도를 늘리려면 PushWard 앱에서 구독을 업그레이드하세요."
+    },
+    "usage_limit_emails": {
+      "title": "{account} 이메일 한도 도달",
+      "description": "PushWard 계정이 현재 기간의 이메일 {limit}개 중 {used}개를 사용했으므로, 한도가 초기화될 때까지({resets_at}) 새 이메일이 거부됩니다. 한도를 늘리려면 PushWard 앱에서 구독을 업그레이드하세요."
+    },
+    "todo_e2e_unavailable": {
+      "title": "{account} 할 일 미리 알림이 전송되지 않음",
+      "description": "PushWard는 아직 조직에 종단 간 암호화 알림을 지원하지 않으므로, 암호화 키가 설정되어 있는 동안 이 조직의 통합 키로 보내는 모든 할 일 미리 알림을 거부합니다. '구성'에서 암호화 키를 제거하거나, 당분간 개인 통합 키로 통합구성요소를 재구성하세요."
+    }
+  },
+  "selector": {
+    "activity_template": {
+      "options": {
+        "generic": "일반",
+        "countdown": "카운트다운",
+        "alert": "경보",
+        "steps": "단계",
+        "gauge": "게이지",
+        "timeline": "타임라인",
+        "board": "보드",
+        "log": "로그",
+        "media": "미디어"
+      }
+    },
+    "severity": {
+      "options": {
+        "critical": "심각",
+        "warning": "경고",
+        "info": "정보"
+      }
+    },
+    "timeline_scale": {
+      "options": {
+        "linear": "선형",
+        "logarithmic": "로그"
+      }
+    },
+    "sound": {
+      "options": {
+        "default": "기본값",
+        "chime": "차임",
+        "alert": "경보",
+        "success": "성공",
+        "warning": "경고",
+        "bell": "벨",
+        "ding": "딩",
+        "buzz": "버즈",
+        "notification": "알림"
+      }
+    },
+    "widget_template": {
+      "options": {
+        "value": "값",
+        "progress": "진행률",
+        "gauge": "게이지",
+        "status": "상태",
+        "stat_list": "통계 목록",
+        "trend": "추세",
+        "countdown": "카운트다운",
+        "battery": "배터리",
+        "schedule": "일정",
+        "flow": "플로우",
+        "heatmap": "히트맵"
+      }
+    },
+    "value_scale": {
+      "options": {
+        "auto": "자동",
+        "fraction": "비율",
+        "percent": "백분율"
+      }
+    },
+    "widget_severity": {
+      "options": {
+        "info": "정보",
+        "warning": "경고",
+        "critical": "심각",
+        "success": "성공"
+      }
+    },
+    "status_headline": {
+      "options": {
+        "all_ok": "{total}개 모두 정상",
+        "attention": "{total}개 중 {count}개 주의 필요"
+      }
+    },
+    "gauge_target": {
+      "options": {
+        "target": "목표"
+      }
+    },
+    "widget_trigger_mode": {
+      "options": {
+        "event": "변경 시",
+        "poll": "폴링"
+      }
+    },
+    "named_color": {
+      "options": {
+        "red": "빨간색",
+        "orange": "주황색",
+        "yellow": "노란색",
+        "green": "초록색",
+        "blue": "파란색",
+        "purple": "보라색",
+        "pink": "분홍색",
+        "indigo": "남색",
+        "teal": "청록색",
+        "cyan": "시안",
+        "mint": "민트",
+        "brown": "갈색"
+      }
+    },
+    "timer_style": {
+      "options": {
+        "timer": "타이머",
+        "relative": "상대"
+      }
+    },
+    "flow_slot": {
+      "options": {
+        "input": "입력",
+        "output": "출력",
+        "storage": "저장",
+        "exchange": "교환"
+      }
+    },
+    "image_shape": {
+      "options": {
+        "poster": "포스터",
+        "square": "정사각형",
+        "circle": "원형"
+      }
+    },
+    "state_text_format": {
+      "options": {
+        "auto": "자동",
+        "distance_m": "미터",
+        "duration_s": "초",
+        "duration_min": "분"
+      }
+    },
+    "progress_mode": {
+      "options": {
+        "direct": "직접(0-100)",
+        "remaining": "남은 양(0까지 감소)"
+      }
+    },
+    "battery_sort": {
+      "options": {
+        "level_asc": "배터리 적은 순",
+        "level_desc": "배터리 많은 순"
+      }
+    },
+    "heatmap_aggregate": {
+      "options": {
+        "change": "일별 변화량",
+        "mean": "일별 평균",
+        "max": "일별 최댓값",
+        "min": "일별 최솟값"
+      }
+    },
+    "todo_notification_level": {
+      "options": {
+        "passive": "조용함",
+        "active": "활성",
+        "time-sensitive": "시간에 민감"
+      }
+    },
+    "todo_reminder_action": {
+      "options": {
+        "done": "완료"
+      }
+    },
+    "widget_style": {
+      "options": {
+        "app": "설정 안 함",
+        "standard": "표준",
+        "bold": "볼드",
+        "classic": "클래식"
+      }
+    },
+    "widget_density": {
+      "options": {
+        "app": "설정 안 함",
+        "auto": "자동",
+        "compact": "컴팩트",
+        "comfortable": "넓게"
+      }
+    },
+    "panel": {
+      "options": {
+        "tab_tracked": "추적 중",
+        "tab_playground": "플레이그라운드",
+        "account": "계정",
+        "send": "휴대폰으로 보내기",
+        "end": "휴대폰에서 종료",
+        "sent": "휴대폰으로 보냈습니다.",
+        "ended": "휴대폰에서 종료했습니다.",
+        "open_playground": "플레이그라운드에서 열기",
+        "delete_confirm": "{name}을(를) 삭제할까요?",
+        "preview": "미리보기",
+        "preview_invalid": "유효한 값을 입력하면 미리보기가 표시됩니다:",
+        "preview_failed": "미리보기를 로드할 수 없습니다: {error}",
+        "unavailable": "구성요소를 사용할 수 없어 미리 볼 내용이 없습니다.",
+        "embed_unavailable": "미리보기 컴포넌트가 로드되지 않았습니다. 통합구성요소를 다시 설치하면 복구될 수 있습니다.",
+        "form_unavailable": "편집기에는 Home Assistant 양식 컴포넌트가 필요하지만 이 페이지에서 로드되지 않았습니다. 통합구성요소 페이지에서 같은 설정을 열 수 있습니다.",
+        "open_integration": "PushWard 통합구성요소 열기",
+        "no_entries": "아직 설정된 PushWard 계정이 없습니다.",
+        "no_subentries": "아직 추적 중인 항목이 없습니다. 위의 버튼을 사용하여 구성요소, 위젯 또는 할 일 목록을 추가하세요.",
+        "not_loaded": "현재 {name} 계정이 로드되지 않아 해당 항목이 숨겨져 있습니다."
+      }
+    }
+  }
+}

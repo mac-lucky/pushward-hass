@@ -1717,7 +1717,7 @@ CI also runs HACS validation and hassfest. UI strings live in `translations/<lan
 
 ## Translations
 
-The integration ships UI translations for **23 languages in addition to English** (24 locale files total). **All non-English translations are LLM-generated and have not been reviewed by native speakers**, so they may contain awkward phrasing or errors. To report or fix one, [open an issue](https://github.com/mac-lucky/pushward-hass/issues) or edit the relevant `custom_components/pushward/translations/<lang>.json` (see [`custom_components/pushward/translations/README.md`](custom_components/pushward/translations/README.md)). To force English regardless of your HA language, switch your HA user profile language to English (**Settings > user profile > Language**).
+The integration ships UI translations for **25 languages in addition to English** (26 locale files total). **All non-English translations are LLM-generated and have not been reviewed by native speakers**, so they may contain awkward phrasing or errors. To report or fix one, [open an issue](https://github.com/mac-lucky/pushward-hass/issues) or edit the relevant `custom_components/pushward/translations/<lang>.json` (see [`custom_components/pushward/translations/README.md`](custom_components/pushward/translations/README.md)). To force English regardless of your HA language, switch your HA user profile language to English (**Settings > user profile > Language**).
 
 ## Development
 

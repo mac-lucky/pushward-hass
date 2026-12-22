@@ -206,9 +206,9 @@ def test_every_locale_carries_every_en_key() -> None:
 def test_severity_label_prose_matches_the_constant() -> None:
     """Every locale's severity_label help text must quote the real cap.
 
-    The number lives in 25 files: the constant, plus one hand-translated
+    The number lives in 27 files: the constant, plus one hand-translated
     sentence per locale. Nothing generates them and HA's data_description JSON
-    has no interpolation, so a server-side cap change is a 25-file manual edit.
+    has no interpolation, so a server-side cap change is a 27-file manual edit.
     The first attempt at exactly that already left a stale comment behind, and a
     missed locale silently tells a German user the limit is 32 when it is 40.
 

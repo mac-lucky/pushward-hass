@@ -1,0 +1,3228 @@
+{
+  "entity": {
+    "sensor": {
+      "notifications_used": {
+        "name": "已使用的通知數"
+      },
+      "live_activity_updates_used": {
+        "name": "已使用的即時動態更新數"
+      },
+      "widget_updates_used": {
+        "name": "已使用的小工具更新數"
+      },
+      "emails_used": {
+        "name": "已使用的郵件數"
+      },
+      "subscription_tier": {
+        "name": "訂閱等級",
+        "state": {
+          "free": "免費",
+          "premium": "高級版"
+        }
+      }
+    },
+    "notify": {
+      "push_notification": {
+        "name": "推播通知"
+      }
+    },
+    "switch": {
+      "pause_notifications": {
+        "name": "暫停通知"
+      }
+    }
+  },
+  "services": {
+    "update_activity": {
+      "name": "更新活動（已棄用）",
+      "description": "更新 PushWard 即時動態的狀態與內容。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "活動的代稱（slug）識別碼。"
+        },
+        "state": {
+          "name": "狀態",
+          "description": "想要的活動狀態。"
+        },
+        "template": {
+          "name": "範本",
+          "description": "活動的版面配置範本。"
+        },
+        "progress": {
+          "name": "進度",
+          "description": "介於 0.0 與 1.0 之間的進度值。"
+        },
+        "state_text": {
+          "name": "狀態文字",
+          "description": "作為活動狀態顯示的文字。"
+        },
+        "icon": {
+          "name": "圖示",
+          "description": "SF Symbol 或 MDI 圖示名稱（例如 arrow.down.circle.fill、mdi:download）。"
+        },
+        "subtitle": {
+          "name": "副標題",
+          "description": "顯示在活動上的副標題文字。"
+        },
+        "compact_label": {
+          "name": "動態島標籤",
+          "description": "最多 4 個字元，在精簡檢視中取代範本的預設內容。在 iPhone 上顯示於動態島左側，取代圖示、步驟環或 timeline 的最高/最低值堆疊（最小化顯示時會忽略）；在 Android 16 QPR2 以上版本則是狀態列方塊的文字。"
+        },
+        "compact_trailing_label": {
+          "name": "動態島右側標籤",
+          "description": "最多 4 個字元，顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，例如步驟計數或計時器。若同時設定右側圖示，以此標籤為準。最小化顯示時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "compact_trailing_icon": {
+          "name": "動態島右側圖示",
+          "description": "SF Symbol 或 MDI 圖示（例如 airplane.departure、mdi:airplane-takeoff），顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，並套用強調色。已設定動態島右側標籤時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "accent_color": {
+          "name": "強調色",
+          "description": "活動的強調色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "remaining_time": {
+          "name": "剩餘時間",
+          "description": "剩餘時間（秒）。"
+        },
+        "url": {
+          "name": "URL",
+          "description": "以可點選按鈕顯示的主要 URL。可使用 http(s) 或自訂通訊協定，例如 homeassistant://。"
+        },
+        "secondary_url": {
+          "name": "次要 URL",
+          "description": "以第二個可點選按鈕顯示的次要 URL。"
+        },
+        "end_date": {
+          "name": "結束日期",
+          "description": "Unix 時間戳記。Countdown：倒數計時的結束時間。即時進度（generic 與 steps）：進度條完成動畫的時間。"
+        },
+        "total_steps": {
+          "name": "總步驟數",
+          "description": "步驟總數。"
+        },
+        "current_step": {
+          "name": "目前步驟",
+          "description": "目前步驟的編號。"
+        },
+        "severity": {
+          "name": "嚴重程度",
+          "description": "警報的嚴重程度等級。"
+        },
+        "severity_label": {
+          "name": "嚴重程度標籤",
+          "description": "覆蓋「資訊」/「警告」/「嚴重」的徽章文字。僅適用於 alert 範本。"
+        },
+        "value": {
+          "name": "值",
+          "description": "Gauge：數值。Timeline：帶標籤的值物件（例如 Temp=22.5）。"
+        },
+        "min_value": {
+          "name": "最小值",
+          "description": "儀表的最小值。"
+        },
+        "max_value": {
+          "name": "最大值",
+          "description": "儀表的最大值。"
+        },
+        "unit": {
+          "name": "單位",
+          "description": "值的顯示單位（例如 °C、%）。"
+        },
+        "completion_message": {
+          "name": "完成訊息",
+          "description": "活動結束時顯示的訊息。"
+        },
+        "scale": {
+          "name": "刻度",
+          "description": "Y 軸的刻度模式（線性或對數）。僅適用於 timeline 範本。"
+        },
+        "decimals": {
+          "name": "小數位數",
+          "description": "值顯示的小數位數（0-10）。僅適用於 timeline 範本。"
+        },
+        "smoothing": {
+          "name": "平滑線條",
+          "description": "在資料點之間啟用曲線內插。僅適用於 timeline 範本。"
+        },
+        "thresholds": {
+          "name": "閾值",
+          "description": "迷你折線圖上的水平參考線。僅適用於 timeline 範本。"
+        },
+        "sound": {
+          "name": "音效",
+          "description": "此次更新在裝置上播放的通知音效。"
+        },
+        "priority": {
+          "name": "覆蓋優先順序",
+          "description": "單次更新的優先順序（0-10）。僅針對此次推播覆蓋活動所設定的優先順序。"
+        },
+        "background_color": {
+          "name": "背景顏色",
+          "description": "即時動態的背景顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "text_color": {
+          "name": "文字顏色",
+          "description": "即時動態的文字顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "warning_threshold": {
+          "name": "警告閾值",
+          "description": "倒數計時在 end_date 之前幾秒進入警告狀態。僅適用於 countdown 範本。"
+        },
+        "alarm": {
+          "name": "鬧鐘",
+          "description": "倒數計時結束時在裝置上響起鬧鐘。僅適用於 countdown 範本。iPhone 需要 iOS 26 以上版本；Android 上的 App 需要「鬧鐘與提醒」權限。"
+        },
+        "snooze_seconds": {
+          "name": "稍後提醒秒數",
+          "description": "鬧鐘的「稍後提醒」按鈕會將倒數計時延長多久（60-3600）。預設為 300（5 分鐘）。需要啟用鬧鐘（僅適用於 countdown 範本）。"
+        },
+        "step_labels": {
+          "name": "步驟標籤",
+          "description": "依序排列的步驟標籤清單。長度必須等於 total_steps。僅適用於 steps 範本。"
+        },
+        "step_rows": {
+          "name": "步驟列高",
+          "description": "依序排列的各步驟列高清單（1-10）。長度必須等於 total_steps。僅適用於 steps 範本。"
+        },
+        "step_weights": {
+          "name": "步驟權重",
+          "description": "依序排列的各步驟相對寬度清單，全部須為正數。長度必須等於 total_steps。僅適用於 steps 範本。"
+        },
+        "step_colors": {
+          "name": "步驟顏色",
+          "description": "依序排列的各步驟顏色清單，可用顏色名稱或十六進位。空白項目會使用強調色。長度必須等於 total_steps。僅適用於 steps 範本。"
+        },
+        "live_progress": {
+          "name": "即時進度",
+          "description": "在兩次更新之間，讓進度條朝「結束日期」動態前進。適用於 generic 與 steps 範本；steps 還需要「開始日期」。"
+        },
+        "fired_at": {
+          "name": "觸發時間",
+          "description": "警報觸發時的 Unix 時間戳記。僅適用於 alert 範本。"
+        },
+        "units": {
+          "name": "單位對應表",
+          "description": "各資料系列的單位標籤。鍵必須與值字典的鍵相符。僅適用於 timeline 範本。"
+        },
+        "duration": {
+          "name": "持續時間",
+          "description": "設定後就不必再管的「結束日期」替代方式：秒數（>=1）或像「1h30m」的持續時間字串。伺服器會以現在為基準重新設定開始/結束時間。請傳送「持續時間」或「結束日期」其中之一；若兩者都設定，以「持續時間」為準。"
+        },
+        "start_date": {
+          "name": "開始日期",
+          "description": "Unix 時間戳記。Countdown：倒數計時的開始時間；伺服器預設為現在。Steps 即時進度：目前步驟的開始時間。"
+        },
+        "history": {
+          "name": "歷史資料（初始值）",
+          "description": "迷你折線圖的初始資料：一個物件，將資料系列名稱對應到 (timestamp, value) 清單。僅用於初始資料，第一次更新後即由伺服器接手。"
+        },
+        "tap_action": {
+          "name": "點選動作",
+          "description": "點選整個活動時的目標，為一個物件：url（必填）、選填的 foreground，若為 http(s) url 還可透過 method/headers/body 設定靜默 webhook。"
+        },
+        "url_action": {
+          "name": "主要按鈕",
+          "description": "可點選的主要按鈕，為一個物件：url（必填）、選填的 title、icon、foreground，以及用於靜默 webhook 的 http(s) method/headers/body。"
+        },
+        "secondary_url_action": {
+          "name": "次要按鈕",
+          "description": "可點選的次要按鈕，物件結構與「主要按鈕」相同。"
+        },
+        "ended_ttl": {
+          "name": "結束後保留時間",
+          "description": "活動結束後保留的秒數。"
+        },
+        "stale_ttl": {
+          "name": "過期時間",
+          "description": "經過多少秒後將活動視為過期。"
+        },
+        "dismissal_ttl": {
+          "name": "移除前停留時間",
+          "description": "已結束的活動在移除前停留於鎖定畫面的秒數。0 表示結束時立即移除。"
+        },
+        "image_url": {
+          "name": "圖片 URL",
+          "description": "顯示在圖示旁的圖片 https URL。手機會直接下載，因此必須能從公開的網際網路存取；區域網路位址無法載入，但其 ThumbHash 仍會顯示。"
+        },
+        "image_shape": {
+          "name": "圖片形狀",
+          "description": "圖片的裁切方式：poster（海報）保留直式裁切，square（正方形）為預設值，circle（圓形）裁切成圓形。"
+        },
+        "image_thumbhash": {
+          "name": "圖片 ThumbHash",
+          "description": "無法取得 URL 時所繪製的內嵌模糊預覽，也是區域網路上的圖片唯一能顯示的形式。留空則會自動從 URL 計算，或使用「產生 ThumbHash」動作，從 Home Assistant 可讀取的任何圖片建立。"
+        }
+      },
+      "sections": {
+        "countdown_options": {
+          "name": "Countdown 選項",
+          "description": "僅用於 countdown 範本。"
+        },
+        "steps_options": {
+          "name": "Steps 選項",
+          "description": "僅用於 steps 範本。"
+        },
+        "image_options": {
+          "name": "圖片",
+          "description": "顯示在圖示旁的選填圖片。僅適用於 generic 與 steps 範本。"
+        },
+        "alert_options": {
+          "name": "Alert 選項",
+          "description": "僅用於 alert 範本。"
+        },
+        "gauge_timeline_options": {
+          "name": "Gauge 與 Timeline 選項",
+          "description": "僅用於 gauge 與 timeline 範本。"
+        },
+        "action_buttons": {
+          "name": "動作按鈕",
+          "description": "活動的可點選 URL，以及功能更豐富的按鈕/點選動作。"
+        },
+        "display_options": {
+          "name": "顯示、顏色與音效",
+          "description": "選填的樣式與單次更新覆蓋設定。適用於任何範本。"
+        }
+      }
+    },
+    "update_activity_generic": {
+      "name": "更新活動（Generic）",
+      "description": "更新 PushWard 即時動態的狀態與內容。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "活動的代稱（slug）識別碼。"
+        },
+        "state": {
+          "name": "狀態",
+          "description": "想要的活動狀態。"
+        },
+        "state_text": {
+          "name": "狀態文字",
+          "description": "作為活動狀態顯示的文字。"
+        },
+        "subtitle": {
+          "name": "副標題",
+          "description": "顯示在活動上的副標題文字。"
+        },
+        "compact_label": {
+          "name": "動態島標籤",
+          "description": "最多 4 個字元，在精簡檢視中取代範本的預設內容。在 iPhone 上顯示於動態島左側，取代圖示、步驟環或 timeline 的最高/最低值堆疊（最小化顯示時會忽略）；在 Android 16 QPR2 以上版本則是狀態列方塊的文字。"
+        },
+        "compact_trailing_label": {
+          "name": "動態島右側標籤",
+          "description": "最多 4 個字元，顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，例如步驟計數或計時器。若同時設定右側圖示，以此標籤為準。最小化顯示時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "compact_trailing_icon": {
+          "name": "動態島右側圖示",
+          "description": "SF Symbol 或 MDI 圖示（例如 airplane.departure、mdi:airplane-takeoff），顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，並套用強調色。已設定動態島右側標籤時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "icon": {
+          "name": "圖示",
+          "description": "SF Symbol 或 MDI 圖示名稱（例如 arrow.down.circle.fill、mdi:download）。"
+        },
+        "progress": {
+          "name": "進度",
+          "description": "介於 0.0 與 1.0 之間的進度值。"
+        },
+        "live_progress": {
+          "name": "即時進度",
+          "description": "在兩次更新之間，讓進度條朝「結束日期」動態前進。"
+        },
+        "start_date": {
+          "name": "開始日期",
+          "description": "動畫區間開始時的 Unix 時間戳記。"
+        },
+        "end_date": {
+          "name": "結束日期",
+          "description": "進度條動態前進所朝向的 Unix 時間戳記。開啟「即時進度」時必須為未來時間。"
+        },
+        "completion_message": {
+          "name": "完成訊息",
+          "description": "活動結束時顯示的訊息。"
+        },
+        "accent_color": {
+          "name": "強調色",
+          "description": "活動的強調色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "background_color": {
+          "name": "背景顏色",
+          "description": "即時動態的背景顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "text_color": {
+          "name": "文字顏色",
+          "description": "即時動態的文字顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "remaining_time": {
+          "name": "剩餘時間",
+          "description": "剩餘時間（秒）。"
+        },
+        "sound": {
+          "name": "音效",
+          "description": "此次更新在裝置上播放的通知音效。"
+        },
+        "priority": {
+          "name": "覆蓋優先順序",
+          "description": "單次更新的優先順序（0-10）。僅針對此次推播覆蓋活動所設定的優先順序。"
+        },
+        "url": {
+          "name": "URL",
+          "description": "以可點選按鈕顯示的主要 URL。可使用 http(s) 或自訂通訊協定，例如 homeassistant://。"
+        },
+        "secondary_url": {
+          "name": "次要 URL",
+          "description": "以第二個可點選按鈕顯示的次要 URL。"
+        },
+        "tap_action": {
+          "name": "點選動作",
+          "description": "點選整個活動時的目標，為一個物件：url（必填）、選填的 foreground，若為 http(s) url 還可透過 method/headers/body 設定靜默 webhook。"
+        },
+        "url_action": {
+          "name": "主要按鈕",
+          "description": "可點選的主要按鈕，為一個物件：url（必填）、選填的 title、icon、foreground，以及用於靜默 webhook 的 http(s) method/headers/body。"
+        },
+        "secondary_url_action": {
+          "name": "次要按鈕",
+          "description": "可點選的次要按鈕，物件結構與「主要按鈕」相同。"
+        },
+        "ended_ttl": {
+          "name": "結束後保留時間",
+          "description": "活動結束後保留的秒數。"
+        },
+        "stale_ttl": {
+          "name": "過期時間",
+          "description": "經過多少秒後將活動視為過期。"
+        },
+        "dismissal_ttl": {
+          "name": "移除前停留時間",
+          "description": "已結束的活動在移除前停留於鎖定畫面的秒數。0 表示結束時立即移除。"
+        },
+        "image_url": {
+          "name": "圖片 URL",
+          "description": "顯示在圖示旁的圖片 https URL。手機會直接下載，因此必須能從公開的網際網路存取；區域網路位址無法載入，但其 ThumbHash 仍會顯示。"
+        },
+        "image_shape": {
+          "name": "圖片形狀",
+          "description": "圖片的裁切方式：poster（海報）保留直式裁切，square（正方形）為預設值，circle（圓形）裁切成圓形。"
+        },
+        "image_thumbhash": {
+          "name": "圖片 ThumbHash",
+          "description": "無法取得 URL 時所繪製的內嵌模糊預覽，也是區域網路上的圖片唯一能顯示的形式。留空則會自動從 URL 計算，或使用「產生 ThumbHash」動作，從 Home Assistant 可讀取的任何圖片建立。"
+        }
+      },
+      "sections": {
+        "labels": {
+          "name": "標籤與圖示",
+          "description": "選填的文字標籤與圖示。適用於任何範本。"
+        },
+        "action_buttons": {
+          "name": "動作按鈕",
+          "description": "活動的可點選 URL，以及功能更豐富的按鈕/點選動作。"
+        },
+        "display_options": {
+          "name": "顯示、顏色與音效",
+          "description": "選填的樣式與單次更新覆蓋設定。適用於任何範本。"
+        },
+        "image_options": {
+          "name": "圖片",
+          "description": "顯示在圖示旁的選填圖片。僅適用於 generic 與 steps 範本。"
+        }
+      }
+    },
+    "update_activity_countdown": {
+      "name": "更新活動（Countdown）",
+      "description": "更新 PushWard 即時動態的狀態與內容。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "活動的代稱（slug）識別碼。"
+        },
+        "state": {
+          "name": "狀態",
+          "description": "想要的活動狀態。"
+        },
+        "end_date": {
+          "name": "結束日期",
+          "description": "倒數計時結束日期的 Unix 時間戳記。"
+        },
+        "completion_message": {
+          "name": "完成訊息",
+          "description": "活動結束時顯示的訊息。"
+        },
+        "state_text": {
+          "name": "狀態文字",
+          "description": "作為活動狀態顯示的文字。"
+        },
+        "subtitle": {
+          "name": "副標題",
+          "description": "顯示在活動上的副標題文字。"
+        },
+        "compact_label": {
+          "name": "動態島標籤",
+          "description": "最多 4 個字元，在精簡檢視中取代範本的預設內容。在 iPhone 上顯示於動態島左側，取代圖示、步驟環或 timeline 的最高/最低值堆疊（最小化顯示時會忽略）；在 Android 16 QPR2 以上版本則是狀態列方塊的文字。"
+        },
+        "compact_trailing_label": {
+          "name": "動態島右側標籤",
+          "description": "最多 4 個字元，顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，例如步驟計數或計時器。若同時設定右側圖示，以此標籤為準。最小化顯示時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "compact_trailing_icon": {
+          "name": "動態島右側圖示",
+          "description": "SF Symbol 或 MDI 圖示（例如 airplane.departure、mdi:airplane-takeoff），顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，並套用強調色。已設定動態島右側標籤時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "icon": {
+          "name": "圖示",
+          "description": "SF Symbol 或 MDI 圖示名稱（例如 arrow.down.circle.fill、mdi:download）。"
+        },
+        "progress": {
+          "name": "進度",
+          "description": "介於 0.0 與 1.0 之間的進度值。"
+        },
+        "warning_threshold": {
+          "name": "警告閾值",
+          "description": "倒數計時在 end_date 之前幾秒進入警告狀態。僅適用於 countdown 範本。"
+        },
+        "alarm": {
+          "name": "鬧鐘",
+          "description": "倒數計時結束時在裝置上響起鬧鐘。僅適用於 countdown 範本。iPhone 需要 iOS 26 以上版本；Android 上的 App 需要「鬧鐘與提醒」權限。"
+        },
+        "snooze_seconds": {
+          "name": "稍後提醒秒數",
+          "description": "鬧鐘的「稍後提醒」按鈕會將倒數計時延長多久（60-3600）。預設為 300（5 分鐘）。需要啟用鬧鐘（僅適用於 countdown 範本）。"
+        },
+        "direction": {
+          "name": "計時方式",
+          "description": "down（預設）倒數計時至結束日期。up 從開始日期正數計時（預設為現在，可為過去的時間），且不接受結束日期、持續時間、警告閾值、鬧鐘、稍後提醒秒數或完成訊息。"
+        },
+        "goal": {
+          "name": "目標",
+          "description": "正數計時器的目標：秒數或像「2h」的持續時間字串。刻度尺會朝目標填滿，之後時鐘會轉為橘色表示超時。僅適用於 up 計時方式。相同代稱的下一次執行會沿用此目標；在 YAML 中使用 goal: null 可將其移除。"
+        },
+        "show_ruler": {
+          "name": "顯示刻度尺",
+          "description": "顯示進度刻度尺。預設為開啟。"
+        },
+        "paused": {
+          "name": "已暫停",
+          "description": "開啟會凍結時鐘，關閉則繼續計時。傳送與目前相同的狀態不會有任何變更。"
+        },
+        "accent_color": {
+          "name": "強調色",
+          "description": "活動的強調色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "background_color": {
+          "name": "背景顏色",
+          "description": "即時動態的背景顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "text_color": {
+          "name": "文字顏色",
+          "description": "即時動態的文字顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "remaining_time": {
+          "name": "剩餘時間",
+          "description": "剩餘時間（秒）。"
+        },
+        "sound": {
+          "name": "音效",
+          "description": "此次更新在裝置上播放的通知音效。"
+        },
+        "priority": {
+          "name": "覆蓋優先順序",
+          "description": "單次更新的優先順序（0-10）。僅針對此次推播覆蓋活動所設定的優先順序。"
+        },
+        "duration": {
+          "name": "持續時間",
+          "description": "設定後就不必再管的「結束日期」替代方式：秒數（>=1）或像「1h30m」的持續時間字串。伺服器會以現在為基準重新設定開始/結束時間。請傳送「持續時間」或「結束日期」其中之一；若兩者都設定，以「持續時間」為準。"
+        },
+        "start_date": {
+          "name": "開始日期",
+          "description": "倒數計時開始時的 Unix 時間戳記（作為已用/剩餘時間進度條的基準）。伺服器預設為現在。"
+        },
+        "url": {
+          "name": "URL",
+          "description": "以可點選按鈕顯示的主要 URL。可使用 http(s) 或自訂通訊協定，例如 homeassistant://。"
+        },
+        "secondary_url": {
+          "name": "次要 URL",
+          "description": "以第二個可點選按鈕顯示的次要 URL。"
+        },
+        "tap_action": {
+          "name": "點選動作",
+          "description": "點選整個活動時的目標，為一個物件：url（必填）、選填的 foreground，若為 http(s) url 還可透過 method/headers/body 設定靜默 webhook。"
+        },
+        "url_action": {
+          "name": "主要按鈕",
+          "description": "可點選的主要按鈕，為一個物件：url（必填）、選填的 title、icon、foreground，以及用於靜默 webhook 的 http(s) method/headers/body。"
+        },
+        "secondary_url_action": {
+          "name": "次要按鈕",
+          "description": "可點選的次要按鈕，物件結構與「主要按鈕」相同。"
+        },
+        "ended_ttl": {
+          "name": "結束後保留時間",
+          "description": "活動結束後保留的秒數。"
+        },
+        "stale_ttl": {
+          "name": "過期時間",
+          "description": "經過多少秒後將活動視為過期。"
+        },
+        "dismissal_ttl": {
+          "name": "移除前停留時間",
+          "description": "已結束的活動在移除前停留於鎖定畫面的秒數。0 表示結束時立即移除。"
+        }
+      },
+      "sections": {
+        "labels": {
+          "name": "標籤與圖示",
+          "description": "選填的文字標籤與圖示。適用於任何範本。"
+        },
+        "countdown_options": {
+          "name": "Countdown 選項",
+          "description": "僅用於 countdown 範本。"
+        },
+        "action_buttons": {
+          "name": "動作按鈕",
+          "description": "活動的可點選 URL，以及功能更豐富的按鈕/點選動作。"
+        },
+        "display_options": {
+          "name": "顯示、顏色與音效",
+          "description": "選填的樣式與單次更新覆蓋設定。適用於任何範本。"
+        }
+      }
+    },
+    "update_activity_steps": {
+      "name": "更新活動（Steps）",
+      "description": "更新 PushWard 即時動態的狀態與內容。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "活動的代稱（slug）識別碼。"
+        },
+        "state": {
+          "name": "狀態",
+          "description": "想要的活動狀態。"
+        },
+        "total_steps": {
+          "name": "總步驟數",
+          "description": "步驟總數。"
+        },
+        "current_step": {
+          "name": "目前步驟",
+          "description": "目前步驟的編號。"
+        },
+        "state_text": {
+          "name": "狀態文字",
+          "description": "作為活動狀態顯示的文字。"
+        },
+        "subtitle": {
+          "name": "副標題",
+          "description": "顯示在活動上的副標題文字。"
+        },
+        "compact_label": {
+          "name": "動態島標籤",
+          "description": "最多 4 個字元，在精簡檢視中取代範本的預設內容。在 iPhone 上顯示於動態島左側，取代圖示、步驟環或 timeline 的最高/最低值堆疊（最小化顯示時會忽略）；在 Android 16 QPR2 以上版本則是狀態列方塊的文字。"
+        },
+        "compact_trailing_label": {
+          "name": "動態島右側標籤",
+          "description": "最多 4 個字元，顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，例如步驟計數或計時器。若同時設定右側圖示，以此標籤為準。最小化顯示時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "compact_trailing_icon": {
+          "name": "動態島右側圖示",
+          "description": "SF Symbol 或 MDI 圖示（例如 airplane.departure、mdi:airplane-takeoff），顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，並套用強調色。已設定動態島右側標籤時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "icon": {
+          "name": "圖示",
+          "description": "SF Symbol 或 MDI 圖示名稱（例如 arrow.down.circle.fill、mdi:download）。"
+        },
+        "progress": {
+          "name": "進度",
+          "description": "介於 0.0 與 1.0 之間的進度值。"
+        },
+        "step_labels": {
+          "name": "步驟標籤",
+          "description": "依序排列的步驟標籤清單。長度必須等於 total_steps。僅適用於 steps 範本。"
+        },
+        "step_rows": {
+          "name": "步驟列高",
+          "description": "依序排列的各步驟列高清單（1-10）。長度必須等於 total_steps。僅適用於 steps 範本。"
+        },
+        "step_weights": {
+          "name": "步驟權重",
+          "description": "依序排列的各步驟相對寬度清單，全部須為正數。長度必須等於 total_steps。僅適用於 steps 範本。"
+        },
+        "step_colors": {
+          "name": "步驟顏色",
+          "description": "依序排列的各步驟顏色清單，可用顏色名稱或十六進位。空白項目會使用強調色。長度必須等於 total_steps。僅適用於 steps 範本。"
+        },
+        "live_progress": {
+          "name": "即時進度",
+          "description": "在兩次更新之間，讓目前步驟的區段朝「結束日期」動態前進。需要「開始日期」與「結束日期」。"
+        },
+        "start_date": {
+          "name": "開始日期",
+          "description": "目前步驟開始時的 Unix 時間戳記。作為動態進度條的基準；必須早於「結束日期」。"
+        },
+        "end_date": {
+          "name": "結束日期",
+          "description": "動態進度條填滿所朝向的 Unix 時間戳記。必須為未來時間。"
+        },
+        "url": {
+          "name": "URL",
+          "description": "以可點選按鈕顯示的主要 URL。可使用 http(s) 或自訂通訊協定，例如 homeassistant://。"
+        },
+        "secondary_url": {
+          "name": "次要 URL",
+          "description": "以第二個可點選按鈕顯示的次要 URL。"
+        },
+        "completion_message": {
+          "name": "完成訊息",
+          "description": "活動結束時顯示的訊息。"
+        },
+        "accent_color": {
+          "name": "強調色",
+          "description": "活動的強調色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "background_color": {
+          "name": "背景顏色",
+          "description": "即時動態的背景顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "text_color": {
+          "name": "文字顏色",
+          "description": "即時動態的文字顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "remaining_time": {
+          "name": "剩餘時間",
+          "description": "剩餘時間（秒）。"
+        },
+        "sound": {
+          "name": "音效",
+          "description": "此次更新在裝置上播放的通知音效。"
+        },
+        "priority": {
+          "name": "覆蓋優先順序",
+          "description": "單次更新的優先順序（0-10）。僅針對此次推播覆蓋活動所設定的優先順序。"
+        },
+        "tap_action": {
+          "name": "點選動作",
+          "description": "點選整個活動時的目標，為一個物件：url（必填）、選填的 foreground，若為 http(s) url 還可透過 method/headers/body 設定靜默 webhook。"
+        },
+        "url_action": {
+          "name": "主要按鈕",
+          "description": "可點選的主要按鈕，為一個物件：url（必填）、選填的 title、icon、foreground，以及用於靜默 webhook 的 http(s) method/headers/body。"
+        },
+        "secondary_url_action": {
+          "name": "次要按鈕",
+          "description": "可點選的次要按鈕，物件結構與「主要按鈕」相同。"
+        },
+        "ended_ttl": {
+          "name": "結束後保留時間",
+          "description": "活動結束後保留的秒數。"
+        },
+        "stale_ttl": {
+          "name": "過期時間",
+          "description": "經過多少秒後將活動視為過期。"
+        },
+        "dismissal_ttl": {
+          "name": "移除前停留時間",
+          "description": "已結束的活動在移除前停留於鎖定畫面的秒數。0 表示結束時立即移除。"
+        },
+        "duration": {
+          "name": "持續時間",
+          "description": "設定後就不必再管的「結束日期」替代方式：秒數（>=1）或像「1h30m」的持續時間字串。伺服器會以現在為基準重新設定開始/結束時間。請傳送「持續時間」或「結束日期」其中之一；若兩者都設定，以「持續時間」為準。"
+        },
+        "image_url": {
+          "name": "圖片 URL",
+          "description": "顯示在圖示旁的圖片 https URL。手機會直接下載，因此必須能從公開的網際網路存取；區域網路位址無法載入，但其 ThumbHash 仍會顯示。"
+        },
+        "image_shape": {
+          "name": "圖片形狀",
+          "description": "圖片的裁切方式：poster（海報）保留直式裁切，square（正方形）為預設值，circle（圓形）裁切成圓形。"
+        },
+        "image_thumbhash": {
+          "name": "圖片 ThumbHash",
+          "description": "無法取得 URL 時所繪製的內嵌模糊預覽，也是區域網路上的圖片唯一能顯示的形式。留空則會自動從 URL 計算，或使用「產生 ThumbHash」動作，從 Home Assistant 可讀取的任何圖片建立。"
+        }
+      },
+      "sections": {
+        "labels": {
+          "name": "標籤與圖示",
+          "description": "選填的文字標籤與圖示。適用於任何範本。"
+        },
+        "steps_options": {
+          "name": "Steps 選項",
+          "description": "僅用於 steps 範本。"
+        },
+        "image_options": {
+          "name": "圖片",
+          "description": "顯示在圖示旁的選填圖片。僅適用於 generic 與 steps 範本。"
+        },
+        "action_buttons": {
+          "name": "動作按鈕",
+          "description": "活動的可點選 URL，以及功能更豐富的按鈕/點選動作。"
+        },
+        "display_options": {
+          "name": "顯示、顏色與音效",
+          "description": "選填的樣式與單次更新覆蓋設定。適用於任何範本。"
+        }
+      }
+    },
+    "update_activity_alert": {
+      "name": "更新活動（Alert）",
+      "description": "更新 PushWard 即時動態的狀態與內容。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "活動的代稱（slug）識別碼。"
+        },
+        "state": {
+          "name": "狀態",
+          "description": "想要的活動狀態。"
+        },
+        "severity": {
+          "name": "嚴重程度",
+          "description": "警報的嚴重程度等級。"
+        },
+        "severity_label": {
+          "name": "嚴重程度標籤",
+          "description": "覆蓋「資訊」/「警告」/「嚴重」的徽章文字。僅適用於 alert 範本。"
+        },
+        "state_text": {
+          "name": "狀態文字",
+          "description": "作為活動狀態顯示的文字。"
+        },
+        "subtitle": {
+          "name": "副標題",
+          "description": "顯示在活動上的副標題文字。"
+        },
+        "compact_label": {
+          "name": "動態島標籤",
+          "description": "最多 4 個字元，在精簡檢視中取代範本的預設內容。在 iPhone 上顯示於動態島左側，取代圖示、步驟環或 timeline 的最高/最低值堆疊（最小化顯示時會忽略）；在 Android 16 QPR2 以上版本則是狀態列方塊的文字。"
+        },
+        "compact_trailing_label": {
+          "name": "動態島右側標籤",
+          "description": "最多 4 個字元，顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，例如步驟計數或計時器。若同時設定右側圖示，以此標籤為準。最小化顯示時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "compact_trailing_icon": {
+          "name": "動態島右側圖示",
+          "description": "SF Symbol 或 MDI 圖示（例如 airplane.departure、mdi:airplane-takeoff），顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，並套用強調色。已設定動態島右側標籤時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "icon": {
+          "name": "圖示",
+          "description": "SF Symbol 或 MDI 圖示名稱（例如 arrow.down.circle.fill、mdi:download）。"
+        },
+        "progress": {
+          "name": "進度",
+          "description": "介於 0.0 與 1.0 之間的進度值。"
+        },
+        "fired_at": {
+          "name": "觸發時間",
+          "description": "警報觸發時的 Unix 時間戳記。僅適用於 alert 範本。"
+        },
+        "url": {
+          "name": "URL",
+          "description": "以可點選按鈕顯示的主要 URL。可使用 http(s) 或自訂通訊協定，例如 homeassistant://。"
+        },
+        "secondary_url": {
+          "name": "次要 URL",
+          "description": "以第二個可點選按鈕顯示的次要 URL。"
+        },
+        "completion_message": {
+          "name": "完成訊息",
+          "description": "活動結束時顯示的訊息。"
+        },
+        "accent_color": {
+          "name": "強調色",
+          "description": "活動的強調色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "background_color": {
+          "name": "背景顏色",
+          "description": "即時動態的背景顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "text_color": {
+          "name": "文字顏色",
+          "description": "即時動態的文字顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "remaining_time": {
+          "name": "剩餘時間",
+          "description": "剩餘時間（秒）。"
+        },
+        "sound": {
+          "name": "音效",
+          "description": "此次更新在裝置上播放的通知音效。"
+        },
+        "priority": {
+          "name": "覆蓋優先順序",
+          "description": "單次更新的優先順序（0-10）。僅針對此次推播覆蓋活動所設定的優先順序。"
+        },
+        "tap_action": {
+          "name": "點選動作",
+          "description": "點選整個活動時的目標，為一個物件：url（必填）、選填的 foreground，若為 http(s) url 還可透過 method/headers/body 設定靜默 webhook。"
+        },
+        "url_action": {
+          "name": "主要按鈕",
+          "description": "可點選的主要按鈕，為一個物件：url（必填）、選填的 title、icon、foreground，以及用於靜默 webhook 的 http(s) method/headers/body。"
+        },
+        "secondary_url_action": {
+          "name": "次要按鈕",
+          "description": "可點選的次要按鈕，物件結構與「主要按鈕」相同。"
+        },
+        "ended_ttl": {
+          "name": "結束後保留時間",
+          "description": "活動結束後保留的秒數。"
+        },
+        "stale_ttl": {
+          "name": "過期時間",
+          "description": "經過多少秒後將活動視為過期。"
+        },
+        "dismissal_ttl": {
+          "name": "移除前停留時間",
+          "description": "已結束的活動在移除前停留於鎖定畫面的秒數。0 表示結束時立即移除。"
+        }
+      },
+      "sections": {
+        "labels": {
+          "name": "標籤與圖示",
+          "description": "選填的文字標籤與圖示。適用於任何範本。"
+        },
+        "alert_options": {
+          "name": "Alert 選項",
+          "description": "僅用於 alert 範本。"
+        },
+        "action_buttons": {
+          "name": "動作按鈕",
+          "description": "活動的可點選 URL，以及功能更豐富的按鈕/點選動作。"
+        },
+        "display_options": {
+          "name": "顯示、顏色與音效",
+          "description": "選填的樣式與單次更新覆蓋設定。適用於任何範本。"
+        }
+      }
+    },
+    "update_activity_gauge": {
+      "name": "更新活動（Gauge）",
+      "description": "更新 PushWard 即時動態的狀態與內容。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "活動的代稱（slug）識別碼。"
+        },
+        "state": {
+          "name": "狀態",
+          "description": "想要的活動狀態。"
+        },
+        "value": {
+          "name": "值",
+          "description": "Gauge：數值。Timeline：帶標籤的值物件（例如 Temp=22.5）。"
+        },
+        "min_value": {
+          "name": "最小值",
+          "description": "儀表的最小值。"
+        },
+        "max_value": {
+          "name": "最大值",
+          "description": "儀表的最大值。"
+        },
+        "unit": {
+          "name": "單位",
+          "description": "值的顯示單位（例如 °C、%）。"
+        },
+        "thresholds": {
+          "name": "閾值",
+          "description": "儀表上最多 4 個標記，每個都是物件：value（必填）、選填的 color 與 label（最多 12 個字元）。範圍內若只有一個閾值，會在值旁顯示為目標；兩個以上則顯示為區間標記。"
+        },
+        "state_text": {
+          "name": "狀態文字",
+          "description": "作為活動狀態顯示的文字。"
+        },
+        "subtitle": {
+          "name": "副標題",
+          "description": "顯示在活動上的副標題文字。"
+        },
+        "compact_label": {
+          "name": "動態島標籤",
+          "description": "最多 4 個字元，在精簡檢視中取代範本的預設內容。在 iPhone 上顯示於動態島左側，取代圖示、步驟環或 timeline 的最高/最低值堆疊（最小化顯示時會忽略）；在 Android 16 QPR2 以上版本則是狀態列方塊的文字。"
+        },
+        "compact_trailing_label": {
+          "name": "動態島右側標籤",
+          "description": "最多 4 個字元，顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，例如步驟計數或計時器。若同時設定右側圖示，以此標籤為準。最小化顯示時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "compact_trailing_icon": {
+          "name": "動態島右側圖示",
+          "description": "SF Symbol 或 MDI 圖示（例如 airplane.departure、mdi:airplane-takeoff），顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，並套用強調色。已設定動態島右側標籤時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "icon": {
+          "name": "圖示",
+          "description": "SF Symbol 或 MDI 圖示名稱（例如 arrow.down.circle.fill、mdi:download）。"
+        },
+        "progress": {
+          "name": "進度",
+          "description": "介於 0.0 與 1.0 之間的進度值。"
+        },
+        "completion_message": {
+          "name": "完成訊息",
+          "description": "活動結束時顯示的訊息。"
+        },
+        "accent_color": {
+          "name": "強調色",
+          "description": "活動的強調色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "background_color": {
+          "name": "背景顏色",
+          "description": "即時動態的背景顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "text_color": {
+          "name": "文字顏色",
+          "description": "即時動態的文字顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "remaining_time": {
+          "name": "剩餘時間",
+          "description": "剩餘時間（秒）。"
+        },
+        "sound": {
+          "name": "音效",
+          "description": "此次更新在裝置上播放的通知音效。"
+        },
+        "priority": {
+          "name": "覆蓋優先順序",
+          "description": "單次更新的優先順序（0-10）。僅針對此次推播覆蓋活動所設定的優先順序。"
+        },
+        "url": {
+          "name": "URL",
+          "description": "以可點選按鈕顯示的主要 URL。可使用 http(s) 或自訂通訊協定，例如 homeassistant://。"
+        },
+        "secondary_url": {
+          "name": "次要 URL",
+          "description": "以第二個可點選按鈕顯示的次要 URL。"
+        },
+        "tap_action": {
+          "name": "點選動作",
+          "description": "點選整個活動時的目標，為一個物件：url（必填）、選填的 foreground，若為 http(s) url 還可透過 method/headers/body 設定靜默 webhook。"
+        },
+        "url_action": {
+          "name": "主要按鈕",
+          "description": "可點選的主要按鈕，為一個物件：url（必填）、選填的 title、icon、foreground，以及用於靜默 webhook 的 http(s) method/headers/body。"
+        },
+        "secondary_url_action": {
+          "name": "次要按鈕",
+          "description": "可點選的次要按鈕，物件結構與「主要按鈕」相同。"
+        },
+        "ended_ttl": {
+          "name": "結束後保留時間",
+          "description": "活動結束後保留的秒數。"
+        },
+        "stale_ttl": {
+          "name": "過期時間",
+          "description": "經過多少秒後將活動視為過期。"
+        },
+        "dismissal_ttl": {
+          "name": "移除前停留時間",
+          "description": "已結束的活動在移除前停留於鎖定畫面的秒數。0 表示結束時立即移除。"
+        }
+      },
+      "sections": {
+        "labels": {
+          "name": "標籤與圖示",
+          "description": "選填的文字標籤與圖示。適用於任何範本。"
+        },
+        "action_buttons": {
+          "name": "動作按鈕",
+          "description": "活動的可點選 URL，以及功能更豐富的按鈕/點選動作。"
+        },
+        "display_options": {
+          "name": "顯示、顏色與音效",
+          "description": "選填的樣式與單次更新覆蓋設定。適用於任何範本。"
+        }
+      }
+    },
+    "update_activity_timeline": {
+      "name": "更新活動（Timeline）",
+      "description": "更新 PushWard 即時動態的狀態與內容。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "活動的代稱（slug）識別碼。"
+        },
+        "state": {
+          "name": "狀態",
+          "description": "想要的活動狀態。"
+        },
+        "value": {
+          "name": "值",
+          "description": "Gauge：數值。Timeline：帶標籤的值物件（例如 Temp=22.5）。"
+        },
+        "unit": {
+          "name": "單位",
+          "description": "值的顯示單位（例如 °C、%）。"
+        },
+        "state_text": {
+          "name": "狀態文字",
+          "description": "作為活動狀態顯示的文字。"
+        },
+        "subtitle": {
+          "name": "副標題",
+          "description": "顯示在活動上的副標題文字。"
+        },
+        "compact_label": {
+          "name": "動態島標籤",
+          "description": "最多 4 個字元，在精簡檢視中取代範本的預設內容。在 iPhone 上顯示於動態島左側，取代圖示、步驟環或 timeline 的最高/最低值堆疊（最小化顯示時會忽略）；在 Android 16 QPR2 以上版本則是狀態列方塊的文字。"
+        },
+        "compact_trailing_label": {
+          "name": "動態島右側標籤",
+          "description": "最多 4 個字元，顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，例如步驟計數或計時器。若同時設定右側圖示，以此標籤為準。最小化顯示時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "compact_trailing_icon": {
+          "name": "動態島右側圖示",
+          "description": "SF Symbol 或 MDI 圖示（例如 airplane.departure、mdi:airplane-takeoff），顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，並套用強調色。已設定動態島右側標籤時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "icon": {
+          "name": "圖示",
+          "description": "SF Symbol 或 MDI 圖示名稱（例如 arrow.down.circle.fill、mdi:download）。"
+        },
+        "progress": {
+          "name": "進度",
+          "description": "介於 0.0 與 1.0 之間的進度值。"
+        },
+        "units": {
+          "name": "單位對應表",
+          "description": "各資料系列的單位標籤。鍵必須與值字典的鍵相符。僅適用於 timeline 範本。"
+        },
+        "primary_series": {
+          "name": "主資料系列",
+          "description": "作為主要數值顯示，並用於精簡檢視最高/最低範圍的資料系列標籤。留空則沿用自動選取的資料系列。最多 32 個字元。僅適用於 timeline 範本。"
+        },
+        "scale": {
+          "name": "刻度",
+          "description": "Y 軸的刻度模式（線性或對數）。僅適用於 timeline 範本。"
+        },
+        "decimals": {
+          "name": "小數位數",
+          "description": "值顯示的小數位數（0-10）。僅適用於 timeline 範本。"
+        },
+        "smoothing": {
+          "name": "平滑線條",
+          "description": "在資料點之間啟用曲線內插。僅適用於 timeline 範本。"
+        },
+        "thresholds": {
+          "name": "閾值",
+          "description": "迷你折線圖上的水平參考線。僅適用於 timeline 範本。"
+        },
+        "completion_message": {
+          "name": "完成訊息",
+          "description": "活動結束時顯示的訊息。"
+        },
+        "accent_color": {
+          "name": "強調色",
+          "description": "活動的強調色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "background_color": {
+          "name": "背景顏色",
+          "description": "即時動態的背景顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "text_color": {
+          "name": "文字顏色",
+          "description": "即時動態的文字顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "remaining_time": {
+          "name": "剩餘時間",
+          "description": "剩餘時間（秒）。"
+        },
+        "sound": {
+          "name": "音效",
+          "description": "此次更新在裝置上播放的通知音效。"
+        },
+        "priority": {
+          "name": "覆蓋優先順序",
+          "description": "單次更新的優先順序（0-10）。僅針對此次推播覆蓋活動所設定的優先順序。"
+        },
+        "history": {
+          "name": "歷史資料（初始值）",
+          "description": "迷你折線圖的初始資料：一個物件，將資料系列名稱對應到 (timestamp, value) 清單。僅用於初始資料，第一次更新後即由伺服器接手。"
+        },
+        "url": {
+          "name": "URL",
+          "description": "以可點選按鈕顯示的主要 URL。可使用 http(s) 或自訂通訊協定，例如 homeassistant://。"
+        },
+        "secondary_url": {
+          "name": "次要 URL",
+          "description": "以第二個可點選按鈕顯示的次要 URL。"
+        },
+        "tap_action": {
+          "name": "點選動作",
+          "description": "點選整個活動時的目標，為一個物件：url（必填）、選填的 foreground，若為 http(s) url 還可透過 method/headers/body 設定靜默 webhook。"
+        },
+        "url_action": {
+          "name": "主要按鈕",
+          "description": "可點選的主要按鈕，為一個物件：url（必填）、選填的 title、icon、foreground，以及用於靜默 webhook 的 http(s) method/headers/body。"
+        },
+        "secondary_url_action": {
+          "name": "次要按鈕",
+          "description": "可點選的次要按鈕，物件結構與「主要按鈕」相同。"
+        },
+        "ended_ttl": {
+          "name": "結束後保留時間",
+          "description": "活動結束後保留的秒數。"
+        },
+        "stale_ttl": {
+          "name": "過期時間",
+          "description": "經過多少秒後將活動視為過期。"
+        },
+        "dismissal_ttl": {
+          "name": "移除前停留時間",
+          "description": "已結束的活動在移除前停留於鎖定畫面的秒數。0 表示結束時立即移除。"
+        }
+      },
+      "sections": {
+        "labels": {
+          "name": "標籤與圖示",
+          "description": "選填的文字標籤與圖示。適用於任何範本。"
+        },
+        "gauge_timeline_options": {
+          "name": "Gauge 與 Timeline 選項",
+          "description": "僅用於 gauge 與 timeline 範本。"
+        },
+        "action_buttons": {
+          "name": "動作按鈕",
+          "description": "活動的可點選 URL，以及功能更豐富的按鈕/點選動作。"
+        },
+        "display_options": {
+          "name": "顯示、顏色與音效",
+          "description": "選填的樣式與單次更新覆蓋設定。適用於任何範本。"
+        }
+      }
+    },
+    "update_activity_board": {
+      "name": "更新活動（Board）",
+      "description": "更新 PushWard board 即時動態（1-4 個磁磚）。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "活動的代稱（slug）識別碼。"
+        },
+        "state": {
+          "name": "狀態",
+          "description": "想要的活動狀態。"
+        },
+        "tiles": {
+          "name": "磁磚",
+          "description": "1-4 個磁磚的清單。每個磁磚：label（必填，≤32）、value（必填字串，≤16），以及選填的 unit（≤8）、icon（SF Symbol 或 mdi:）、color（顏色名稱或十六進位）、trend（up/down/flat）、url_action 物件。"
+        },
+        "state_text": {
+          "name": "狀態文字",
+          "description": "作為活動狀態顯示的文字。"
+        },
+        "subtitle": {
+          "name": "副標題",
+          "description": "顯示在活動上的副標題文字。"
+        },
+        "compact_label": {
+          "name": "動態島標籤",
+          "description": "最多 4 個字元，在精簡檢視中取代範本的預設內容。在 iPhone 上顯示於動態島左側，取代圖示、步驟環或 timeline 的最高/最低值堆疊（最小化顯示時會忽略）；在 Android 16 QPR2 以上版本則是狀態列方塊的文字。"
+        },
+        "compact_trailing_label": {
+          "name": "動態島右側標籤",
+          "description": "最多 4 個字元，顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，例如步驟計數或計時器。若同時設定右側圖示，以此標籤為準。最小化顯示時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "compact_trailing_icon": {
+          "name": "動態島右側圖示",
+          "description": "SF Symbol 或 MDI 圖示（例如 airplane.departure、mdi:airplane-takeoff），顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，並套用強調色。已設定動態島右側標籤時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "icon": {
+          "name": "圖示",
+          "description": "SF Symbol 或 MDI 圖示名稱（例如 square.grid.2x2.fill、mdi:view-dashboard）。"
+        },
+        "completion_message": {
+          "name": "完成訊息",
+          "description": "活動結束時顯示的訊息。"
+        },
+        "accent_color": {
+          "name": "強調色",
+          "description": "活動的強調色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "background_color": {
+          "name": "背景顏色",
+          "description": "即時動態的背景顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "text_color": {
+          "name": "文字顏色",
+          "description": "即時動態的文字顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "tap_action": {
+          "name": "點選動作",
+          "description": "點選整個活動時的目標，為一個物件：url（必填）、選填的 foreground，若為 http(s) url 還可透過 method/headers/body 設定靜默 webhook。（個別磁磚的點選請設定在各磁磚的 url_action。）"
+        },
+        "sound": {
+          "name": "音效",
+          "description": "此次更新在裝置上播放的通知音效。"
+        },
+        "priority": {
+          "name": "覆蓋優先順序",
+          "description": "單次更新的優先順序（0-10）。僅針對此次推播覆蓋活動所設定的優先順序。"
+        },
+        "ended_ttl": {
+          "name": "結束後保留時間",
+          "description": "活動結束後保留的秒數。"
+        },
+        "stale_ttl": {
+          "name": "過期時間",
+          "description": "經過多少秒後將活動視為過期。"
+        },
+        "dismissal_ttl": {
+          "name": "移除前停留時間",
+          "description": "已結束的活動在移除前停留於鎖定畫面的秒數。0 表示結束時立即移除。"
+        }
+      }
+    },
+    "update_activity_log": {
+      "name": "更新活動（Log）",
+      "description": "更新 PushWard log 即時動態（1-20 行，最新的在前）。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "活動的代稱（slug）識別碼。"
+        },
+        "state": {
+          "name": "狀態",
+          "description": "想要的活動狀態。"
+        },
+        "lines": {
+          "name": "日誌行",
+          "description": "1-20 行日誌的清單，最新的在前。每行：text（必填，≤512），以及選填的 at（Unix 時間戳記）與 level（info/warn/error）。"
+        },
+        "state_text": {
+          "name": "狀態文字",
+          "description": "作為活動狀態顯示的文字。"
+        },
+        "subtitle": {
+          "name": "副標題",
+          "description": "顯示在活動上的副標題文字。"
+        },
+        "compact_label": {
+          "name": "動態島標籤",
+          "description": "最多 4 個字元，在精簡檢視中取代範本的預設內容。在 iPhone 上顯示於動態島左側，取代圖示、步驟環或 timeline 的最高/最低值堆疊（最小化顯示時會忽略）；在 Android 16 QPR2 以上版本則是狀態列方塊的文字。"
+        },
+        "compact_trailing_label": {
+          "name": "動態島右側標籤",
+          "description": "最多 4 個字元，顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，例如步驟計數或計時器。若同時設定右側圖示，以此標籤為準。最小化顯示時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "compact_trailing_icon": {
+          "name": "動態島右側圖示",
+          "description": "SF Symbol 或 MDI 圖示（例如 airplane.departure、mdi:airplane-takeoff），顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，並套用強調色。已設定動態島右側標籤時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "icon": {
+          "name": "圖示",
+          "description": "SF Symbol 或 MDI 圖示名稱（例如 list.bullet.rectangle、mdi:format-list-bulleted）。"
+        },
+        "completion_message": {
+          "name": "完成訊息",
+          "description": "活動結束時顯示的訊息。"
+        },
+        "accent_color": {
+          "name": "強調色",
+          "description": "活動的強調色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "background_color": {
+          "name": "背景顏色",
+          "description": "即時動態的背景顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "text_color": {
+          "name": "文字顏色",
+          "description": "即時動態的文字顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "tap_action": {
+          "name": "點選動作",
+          "description": "點選整個活動時的目標，為一個物件：url（必填）、選填的 foreground，若為 http(s) url 還可透過 method/headers/body 設定靜默 webhook。"
+        },
+        "sound": {
+          "name": "音效",
+          "description": "此次更新在裝置上播放的通知音效。"
+        },
+        "priority": {
+          "name": "覆蓋優先順序",
+          "description": "單次更新的優先順序（0-10）。僅針對此次推播覆蓋活動所設定的優先順序。"
+        },
+        "ended_ttl": {
+          "name": "結束後保留時間",
+          "description": "活動結束後保留的秒數。"
+        },
+        "stale_ttl": {
+          "name": "過期時間",
+          "description": "經過多少秒後將活動視為過期。"
+        },
+        "dismissal_ttl": {
+          "name": "移除前停留時間",
+          "description": "已結束的活動在移除前停留於鎖定畫面的秒數。0 表示結束時立即移除。"
+        }
+      }
+    },
+    "update_activity_media": {
+      "name": "更新活動（Media）",
+      "description": "更新 PushWard media 即時動態：遠端播放器卡片，包含封面圖片、即時走動的播放進度條，以及會呼叫您自己的 webhook 的播放控制按鈕。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "活動的代稱（slug）識別碼。"
+        },
+        "state": {
+          "name": "狀態",
+          "description": "想要的活動狀態。"
+        },
+        "media_title": {
+          "name": "媒體標題",
+          "description": "以播放器卡片大字行顯示的曲目、單集或頻道（最多 128 個字元）。活動名稱為來源裝置。"
+        },
+        "subtitle": {
+          "name": "副標題",
+          "description": "顯示在媒體標題下方的藝人、節目或頻道。"
+        },
+        "compact_label": {
+          "name": "動態島標籤",
+          "description": "最多 4 個字元，在精簡檢視中取代範本的預設內容。在 iPhone 上顯示於動態島左側，取代圖示、步驟環或 timeline 的最高/最低值堆疊（最小化顯示時會忽略）；在 Android 16 QPR2 以上版本則是狀態列方塊的文字。"
+        },
+        "compact_trailing_label": {
+          "name": "動態島右側標籤",
+          "description": "最多 4 個字元，顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，例如步驟計數或計時器。若同時設定右側圖示，以此標籤為準。最小化顯示時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "compact_trailing_icon": {
+          "name": "動態島右側圖示",
+          "description": "SF Symbol 或 MDI 圖示（例如 airplane.departure、mdi:airplane-takeoff），顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，並套用強調色。已設定動態島右側標籤時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "playback_state": {
+          "name": "播放狀態",
+          "description": "playing、paused、stopped 或 buffering。播放進度條僅在 playing 時走動。"
+        },
+        "position_seconds": {
+          "name": "播放位置",
+          "description": "取樣當下的播放位置（秒）。"
+        },
+        "duration_seconds": {
+          "name": "持續時間",
+          "description": "總長度（秒，最多 604800）。直播串流請勿填寫：不會繪製進度條，但已播放時間仍會繼續計時。"
+        },
+        "position_at": {
+          "name": "播放位置取樣時間",
+          "description": "播放位置取樣時的 Unix 時間戳記（秒）。預設為現在，且不得為未來時間。"
+        },
+        "volume": {
+          "name": "音量",
+          "description": "介於 0.0 與 1.0 之間的音量，以細條顯示在音量按鈕之間。"
+        },
+        "favorite": {
+          "name": "最愛",
+          "description": "將愛心按鈕填滿。"
+        },
+        "controls": {
+          "name": "控制按鈕",
+          "description": "播放控制按鈕，為一個以位置為鍵的物件：previous、play_pause、play、pause、next、stop、favorite、volume_down、volume_up，以及 extra（最多 3 個自訂按鈕的清單，每個都須有圖示）。每個位置包含 url、title、icon、method、headers、body，完全沒有 foreground 鍵：http(s) URL 一律為靜默 webhook（預設為 POST），自訂通訊協定的 URL 則會開啟該 App。"
+        },
+        "image_url": {
+          "name": "圖片 URL",
+          "description": "顯示在圖示旁的圖片 https URL。手機會直接下載，因此必須能從公開的網際網路存取；區域網路位址無法載入，但其 ThumbHash 仍會顯示。"
+        },
+        "image_shape": {
+          "name": "圖片形狀",
+          "description": "圖片的裁切方式：poster（海報）保留直式裁切，square（正方形）為預設值，circle（圓形）裁切成圓形。"
+        },
+        "image_thumbhash": {
+          "name": "圖片 ThumbHash",
+          "description": "無法取得 URL 時所繪製的內嵌模糊預覽，也是區域網路上的圖片唯一能顯示的形式。留空則會自動從 URL 計算，或使用「產生 ThumbHash」動作，從 Home Assistant 可讀取的任何圖片建立。"
+        },
+        "state_text": {
+          "name": "狀態文字",
+          "description": "作為活動狀態顯示的文字。"
+        },
+        "icon": {
+          "name": "圖示",
+          "description": "SF Symbol 或 MDI 圖示名稱（例如 music.note、mdi:music）。"
+        },
+        "completion_message": {
+          "name": "完成訊息",
+          "description": "活動結束時顯示的訊息。"
+        },
+        "accent_color": {
+          "name": "強調色",
+          "description": "活動的強調色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "background_color": {
+          "name": "背景顏色",
+          "description": "即時動態的背景顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "text_color": {
+          "name": "文字顏色",
+          "description": "即時動態的文字顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "tap_action": {
+          "name": "點選動作",
+          "description": "點選整個活動時的目標，為一個物件：url（必填）、選填的 foreground，若為 http(s) url 還可透過 method/headers/body 設定靜默 webhook。"
+        },
+        "sound": {
+          "name": "音效",
+          "description": "此次更新在裝置上播放的通知音效。"
+        },
+        "priority": {
+          "name": "覆蓋優先順序",
+          "description": "單次更新的優先順序（0-10）。僅針對此次推播覆蓋活動所設定的優先順序。"
+        },
+        "ended_ttl": {
+          "name": "結束後保留時間",
+          "description": "活動結束後保留的秒數。"
+        },
+        "stale_ttl": {
+          "name": "過期時間",
+          "description": "經過多少秒後將活動視為過期。"
+        },
+        "dismissal_ttl": {
+          "name": "移除前停留時間",
+          "description": "已結束的活動在移除前停留於鎖定畫面的秒數。0 表示結束時立即移除。"
+        }
+      }
+    },
+    "update_activity_approval": {
+      "name": "更新活動（Approval）",
+      "description": "更新 PushWard approval 即時動態：附有 2-4 個回答按鈕的問題卡片，按鈕會呼叫您自己的 webhook，或由伺服器記錄點選的選項。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "活動的代稱（slug）識別碼。"
+        },
+        "state": {
+          "name": "狀態",
+          "description": "想要的活動狀態。"
+        },
+        "options": {
+          "name": "選項",
+          "description": "2-4 個回答按鈕的清單。每個按鈕：id（必填，最多 64 個字元，代稱格式）、title（必填，最多 24 個字元），以及選填的 style（primary/secondary/destructive）、icon（有 3 個以上按鈕時必填）、url、method、headers、body。http(s) url 一律為靜默 webhook（預設為 POST）；沒有 url 的選項由伺服器記錄：第一次點選會寫入唯讀的 answer 欄位並結束活動。重新傳送 options 會開始新的一輪。"
+        },
+        "source": {
+          "name": "來源",
+          "description": "顯示在卡片標頭的來源徽章（最多 24 個字元）。"
+        },
+        "details": {
+          "name": "詳細資訊",
+          "description": "最多 2 列背景資訊，為物件清單：label（必填，最多 24 個字元）與 value（必填，最多 64 個字元）。"
+        },
+        "on_expire": {
+          "name": "過期時",
+          "description": "若超過「結束日期」仍無人回答，伺服器記錄為答案（by: expired）的選項 id；設為 none 則不記錄任何選項。這不會取消期限：無論哪種情況，活動都會在「結束日期」過期並結束。需要「結束日期」。"
+        },
+        "end_date": {
+          "name": "結束日期",
+          "description": "問題過期時的 Unix 時間戳記（秒）。若屆時仍無人回答，無論是否設定「過期時」，活動都會過期並結束。此動作可以變更它，但無法移除。使用「過期時」時必填。"
+        },
+        "state_text": {
+          "name": "狀態文字",
+          "description": "作為活動狀態顯示的文字。這就是卡片所提出的問題。"
+        },
+        "subtitle": {
+          "name": "副標題",
+          "description": "顯示在活動上的副標題文字。"
+        },
+        "compact_label": {
+          "name": "動態島標籤",
+          "description": "最多 4 個字元，在精簡檢視中取代範本的預設內容。在 iPhone 上顯示於動態島左側，取代圖示、步驟環或 timeline 的最高/最低值堆疊（最小化顯示時會忽略）；在 Android 16 QPR2 以上版本則是狀態列方塊的文字。"
+        },
+        "compact_trailing_label": {
+          "name": "動態島右側標籤",
+          "description": "最多 4 個字元，顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，例如步驟計數或計時器。若同時設定右側圖示，以此標籤為準。最小化顯示時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "compact_trailing_icon": {
+          "name": "動態島右側圖示",
+          "description": "SF Symbol 或 MDI 圖示（例如 airplane.departure、mdi:airplane-takeoff），顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，並套用強調色。已設定動態島右側標籤時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "icon": {
+          "name": "圖示",
+          "description": "SF Symbol 或 MDI 圖示名稱（例如 questionmark.circle.fill、mdi:help-circle）。"
+        },
+        "completion_message": {
+          "name": "完成訊息",
+          "description": "活動結束時顯示的訊息。"
+        },
+        "accent_color": {
+          "name": "強調色",
+          "description": "活動的強調色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "background_color": {
+          "name": "背景顏色",
+          "description": "即時動態的背景顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "text_color": {
+          "name": "文字顏色",
+          "description": "即時動態的文字顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "tap_action": {
+          "name": "點選動作",
+          "description": "點選整個活動時的目標，為一個物件：url（必填）、選填的 foreground，若為 http(s) url 還可透過 method/headers/body 設定靜默 webhook。"
+        },
+        "sound": {
+          "name": "音效",
+          "description": "此次更新在裝置上播放的通知音效。"
+        },
+        "priority": {
+          "name": "覆蓋優先順序",
+          "description": "單次更新的優先順序（0-10）。僅針對此次推播覆蓋活動所設定的優先順序。"
+        },
+        "ended_ttl": {
+          "name": "結束後保留時間",
+          "description": "活動結束後保留的秒數。"
+        },
+        "stale_ttl": {
+          "name": "過期時間",
+          "description": "經過多少秒後將活動視為過期。"
+        },
+        "dismissal_ttl": {
+          "name": "移除前停留時間",
+          "description": "已結束的活動在移除前停留於鎖定畫面的秒數。0 表示結束時立即移除。"
+        }
+      }
+    },
+    "update_activity_checklist": {
+      "name": "更新活動（Checklist）",
+      "description": "更新 PushWard checklist 即時動態：最多 8 個項目，可在鎖定畫面、手錶或通知中勾選。Home Assistant 不會得知這些勾選；此動作只會傳送清單。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "活動的代稱（slug）識別碼。"
+        },
+        "state": {
+          "name": "狀態",
+          "description": "想要的活動狀態。"
+        },
+        "items": {
+          "name": "項目",
+          "description": "1-8 個項目的清單。每個項目：id（必填，1-16 個英文字母、數字、- 或 _，不得重複）、label（必填，最多 40 個字元），以及選填的 checked（true/false）。此清單會取代已儲存的清單。省略 checked 可保留伺服器已為該 id 記錄的勾選狀態。清單結束後（所有項目皆已勾選），以狀態 ongoing 傳送會讓清單重新開始，且所有未帶 checked 的項目都從未勾選開始。在手機上的勾選不會回報給 Home Assistant。"
+        },
+        "auto_end": {
+          "name": "自動結束",
+          "description": "開啟時，所有項目勾選後幾秒即結束活動；關閉時，全部勾選的清單會保持開啟，直到您使用「結束活動」將其結束。預設為開啟；省略則保留已設定的值。"
+        },
+        "subtitle": {
+          "name": "副標題",
+          "description": "顯示在活動上的副標題文字。"
+        },
+        "compact_label": {
+          "name": "動態島標籤",
+          "description": "最多 4 個字元，在精簡檢視中取代範本的預設內容。在 iPhone 上顯示於動態島左側，取代圖示、步驟環或 timeline 的最高/最低值堆疊（最小化顯示時會忽略）；在 Android 16 QPR2 以上版本則是狀態列方塊的文字。"
+        },
+        "compact_trailing_label": {
+          "name": "動態島右側標籤",
+          "description": "最多 4 個字元，顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，例如步驟計數或計時器。若同時設定右側圖示，以此標籤為準。最小化顯示時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "compact_trailing_icon": {
+          "name": "動態島右側圖示",
+          "description": "SF Symbol 或 MDI 圖示（例如 airplane.departure、mdi:airplane-takeoff），顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，並套用強調色。已設定動態島右側標籤時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "icon": {
+          "name": "圖示",
+          "description": "SF Symbol 或 MDI 圖示名稱（例如 checklist、mdi:format-list-checks）。"
+        },
+        "completion_message": {
+          "name": "完成訊息",
+          "description": "活動結束時顯示的訊息。"
+        },
+        "accent_color": {
+          "name": "強調色",
+          "description": "活動的強調色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "background_color": {
+          "name": "背景顏色",
+          "description": "即時動態的背景顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "text_color": {
+          "name": "文字顏色",
+          "description": "即時動態的文字顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "tap_action": {
+          "name": "點選動作",
+          "description": "點選整個活動時的目標，為一個物件：url（必填）、選填的 foreground，若為 http(s) url 還可透過 method/headers/body 設定靜默 webhook。"
+        },
+        "sound": {
+          "name": "音效",
+          "description": "此次更新在裝置上播放的通知音效。"
+        },
+        "priority": {
+          "name": "覆蓋優先順序",
+          "description": "單次更新的優先順序（0-10）。僅針對此次推播覆蓋活動所設定的優先順序。"
+        },
+        "ended_ttl": {
+          "name": "結束後保留時間",
+          "description": "活動結束後保留的秒數。"
+        },
+        "stale_ttl": {
+          "name": "過期時間",
+          "description": "經過多少秒後將活動視為過期。"
+        },
+        "dismissal_ttl": {
+          "name": "移除前停留時間",
+          "description": "已結束的活動在移除前停留於鎖定畫面的秒數。0 表示結束時立即移除。"
+        }
+      }
+    },
+    "update_activity_code": {
+      "name": "更新活動（Code）",
+      "description": "更新 PushWard code 即時動態：一行代碼，可在取件櫃、櫃檯或登入提示時出示，並可附上選填的 QR 碼與期限。到了結束日期，伺服器會自行結束活動。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "活動的代稱（slug）識別碼。"
+        },
+        "state": {
+          "name": "狀態",
+          "description": "想要的活動狀態。"
+        },
+        "code": {
+          "name": "代碼",
+          "description": "代碼，完全依照傳送的內容顯示為一行，包含空格與連字號。1-16 個字元，不可換行。在 YAML 中請加上引號：若未加引號，012345 會被讀取為八進位數字並以 5349 傳送。"
+        },
+        "qr": {
+          "name": "QR 碼",
+          "description": "選填的文字，手機會在鎖定畫面上將其繪製成代碼旁的 QR 碼，最多 84 個位元組。Android 會在 App 中顯示。後續對相同代稱的呼叫會沿用此內容；在 YAML 中使用 qr: null 可將其移除。"
+        },
+        "end_date": {
+          "name": "結束日期",
+          "description": "代碼有效期限的 Unix 時間戳記（秒）。卡片會倒數至該時間，時間一過伺服器就會結束活動。後續對相同代稱的呼叫會沿用此時間；在 YAML 中使用 end_date: null 可將其移除。"
+        },
+        "sensitive": {
+          "name": "敏感內容",
+          "description": "開啟後，鎖定畫面、動態島、手錶、Android 鎖定畫面（鎖定時整張卡片都會隱藏）與所有提示都不會顯示代碼；PushWard App 與 Mac 則會顯示。省略時會保留已設定的值，但重新建立的卡片一開始不會隱藏：私密代碼請在每次呼叫時都設定。"
+        },
+        "subtitle": {
+          "name": "副標題",
+          "description": "顯示在活動上的副標題文字。"
+        },
+        "compact_label": {
+          "name": "動態島標籤",
+          "description": "最多 4 個字元，在精簡檢視中取代範本的預設內容。在 iPhone 上顯示於動態島左側，取代圖示、步驟環或 timeline 的最高/最低值堆疊（最小化顯示時會忽略）；在 Android 16 QPR2 以上版本則是狀態列方塊的文字。"
+        },
+        "compact_trailing_label": {
+          "name": "動態島右側標籤",
+          "description": "最多 4 個字元，顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，例如步驟計數或計時器。若同時設定右側圖示，以此標籤為準。最小化顯示時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "compact_trailing_icon": {
+          "name": "動態島右側圖示",
+          "description": "SF Symbol 或 MDI 圖示（例如 airplane.departure、mdi:airplane-takeoff），顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，並套用強調色。已設定動態島右側標籤時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "icon": {
+          "name": "圖示",
+          "description": "SF Symbol 或 MDI 圖示名稱（例如 arrow.down.circle.fill、mdi:download）。"
+        },
+        "completion_message": {
+          "name": "完成訊息",
+          "description": "活動結束時顯示的訊息。"
+        },
+        "accent_color": {
+          "name": "強調色",
+          "description": "活動的強調色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "background_color": {
+          "name": "背景顏色",
+          "description": "即時動態的背景顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "text_color": {
+          "name": "文字顏色",
+          "description": "即時動態的文字顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "tap_action": {
+          "name": "點選動作",
+          "description": "點選整個活動時的目標，為一個物件：url（必填）、選填的 foreground，若為 http(s) url 還可透過 method/headers/body 設定靜默 webhook。"
+        },
+        "sound": {
+          "name": "音效",
+          "description": "此次更新在裝置上播放的通知音效。"
+        },
+        "priority": {
+          "name": "覆蓋優先順序",
+          "description": "單次更新的優先順序（0-10）。僅針對此次推播覆蓋活動所設定的優先順序。"
+        },
+        "ended_ttl": {
+          "name": "結束後保留時間",
+          "description": "活動結束後保留的秒數。"
+        },
+        "stale_ttl": {
+          "name": "過期時間",
+          "description": "經過多少秒後將活動視為過期。"
+        },
+        "dismissal_ttl": {
+          "name": "移除前停留時間",
+          "description": "已結束的活動在移除前停留於鎖定畫面的秒數。0 表示結束時立即移除。"
+        }
+      }
+    },
+    "update_activity_queue": {
+      "name": "更新活動（Queue）",
+      "description": "更新 PushWard queue 即時動態：最多 8 列，每列各有狀態、進度與簡短的值，例如同時進行的下載或同時運轉的家電。所有列完成後幾秒，伺服器就會結束活動。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "活動的代稱（slug）識別碼。"
+        },
+        "state": {
+          "name": "狀態",
+          "description": "想要的活動狀態。"
+        },
+        "rows": {
+          "name": "列",
+          "description": "1-8 列的清單。每列：label（必填，最多 40 個字元）、選填的 status（active、pending、done 或 failed；省略時為 active）、progress（0-1）與 value（最多 16 個字元）。此清單會取代已儲存的清單。"
+        },
+        "row_progress": {
+          "name": "列進度",
+          "description": "鎖定畫面繪製各列進度的方式：bar 顯示在每列下方（預設），ring 顯示在旁邊，可多容納一列。"
+        },
+        "order": {
+          "name": "列順序",
+          "description": "sender（預設）保留您傳送的順序；status 將失敗的列排在最前面，接著是 active、pending 與 done。"
+        },
+        "auto_end": {
+          "name": "自動結束",
+          "description": "開啟時，所有列完成後幾秒即結束活動（失敗的列永遠不算完成）；關閉時，已完成的佇列會保持開啟，直到您使用「結束活動」將其結束。預設為開啟；省略則保留已設定的值。"
+        },
+        "subtitle": {
+          "name": "副標題",
+          "description": "顯示在活動上的副標題文字。"
+        },
+        "compact_label": {
+          "name": "動態島標籤",
+          "description": "最多 4 個字元，在精簡檢視中取代範本的預設內容。在 iPhone 上顯示於動態島左側，取代圖示、步驟環或 timeline 的最高/最低值堆疊（最小化顯示時會忽略）；在 Android 16 QPR2 以上版本則是狀態列方塊的文字。"
+        },
+        "compact_trailing_label": {
+          "name": "動態島右側標籤",
+          "description": "最多 4 個字元，顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，例如步驟計數或計時器。若同時設定右側圖示，以此標籤為準。最小化顯示時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "compact_trailing_icon": {
+          "name": "動態島右側圖示",
+          "description": "SF Symbol 或 MDI 圖示（例如 airplane.departure、mdi:airplane-takeoff），顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，並套用強調色。已設定動態島右側標籤時會忽略。需要 PushWard 1.19.1 以上版本。"
+        },
+        "icon": {
+          "name": "圖示",
+          "description": "SF Symbol 或 MDI 圖示名稱（例如 arrow.down.circle.fill、mdi:download）。"
+        },
+        "completion_message": {
+          "name": "完成訊息",
+          "description": "活動結束時顯示的訊息。"
+        },
+        "accent_color": {
+          "name": "強調色",
+          "description": "活動的強調色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "background_color": {
+          "name": "背景顏色",
+          "description": "即時動態的背景顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "text_color": {
+          "name": "文字顏色",
+          "description": "即時動態的文字顏色。十六進位（#RRGGBB）或顏色名稱。"
+        },
+        "tap_action": {
+          "name": "點選動作",
+          "description": "點選整個活動時的目標，為一個物件：url（必填）、選填的 foreground，若為 http(s) url 還可透過 method/headers/body 設定靜默 webhook。"
+        },
+        "url_action": {
+          "name": "主要按鈕",
+          "description": "可點選的主要按鈕，為一個物件：url（必填）、選填的 title、icon、foreground，以及用於靜默 webhook 的 http(s) method/headers/body。"
+        },
+        "secondary_url_action": {
+          "name": "次要按鈕",
+          "description": "可點選的次要按鈕，物件結構與「主要按鈕」相同。"
+        },
+        "sound": {
+          "name": "音效",
+          "description": "此次更新在裝置上播放的通知音效。"
+        },
+        "priority": {
+          "name": "覆蓋優先順序",
+          "description": "單次更新的優先順序（0-10）。僅針對此次推播覆蓋活動所設定的優先順序。"
+        },
+        "ended_ttl": {
+          "name": "結束後保留時間",
+          "description": "活動結束後保留的秒數。"
+        },
+        "stale_ttl": {
+          "name": "過期時間",
+          "description": "經過多少秒後將活動視為過期。"
+        },
+        "dismissal_ttl": {
+          "name": "移除前停留時間",
+          "description": "已結束的活動在移除前停留於鎖定畫面的秒數。0 表示結束時立即移除。"
+        }
+      }
+    },
+    "create_activity": {
+      "name": "建立活動",
+      "description": "建立新的 PushWard 即時動態。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "唯一的活動代稱（slug）識別碼。"
+        },
+        "name": {
+          "name": "名稱",
+          "description": "活動的顯示名稱。"
+        },
+        "priority": {
+          "name": "優先順序",
+          "description": "活動的優先順序（0 = 最低，10 = 最高）。"
+        },
+        "ended_ttl": {
+          "name": "結束後保留時間",
+          "description": "活動結束後保留的秒數。"
+        },
+        "stale_ttl": {
+          "name": "過期時間",
+          "description": "經過多少秒後將活動視為過期。"
+        },
+        "dismissal_ttl": {
+          "name": "移除前停留時間",
+          "description": "已結束的活動在移除前停留於鎖定畫面的秒數。0 表示結束時立即移除。"
+        }
+      }
+    },
+    "generate_thumbhash": {
+      "name": "產生 ThumbHash",
+      "description": "計算圖片的內嵌模糊預覽並回傳，可直接貼到活動或實體的圖片設定中。",
+      "fields": {
+        "image_url": {
+          "name": "圖片 URL",
+          "description": "圖片的 http 或 https URL。只要 Home Assistant 能連線即可，包括手機無法存取的區域網路攝影機。"
+        },
+        "image_path": {
+          "name": "圖片路徑",
+          "description": "用來取代 URL 的本機圖片檔案路徑。該目錄必須在 configuration.yaml 的 allowlist_external_dirs 中列為允許。"
+        }
+      }
+    },
+    "end_activity": {
+      "name": "結束活動",
+      "description": "結束 PushWard 即時動態。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "要結束的活動代稱（slug）識別碼。"
+        },
+        "completion_message": {
+          "name": "完成訊息",
+          "description": "活動結束時顯示的選填訊息。"
+        }
+      }
+    },
+    "delete_activity": {
+      "name": "刪除活動",
+      "description": "刪除 PushWard 即時動態。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "要刪除的活動代稱（slug）識別碼。"
+        }
+      }
+    },
+    "pause_timer": {
+      "name": "暫停計時器",
+      "description": "暫停 countdown（計時器）即時動態，或將「已暫停」關閉以繼續計時。已結束的計時器會忽略此動作；因活動數量上限而從手機移除的計時器則會遭到拒絕。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "countdown 活動的代稱。"
+        },
+        "paused": {
+          "name": "已暫停",
+          "description": "開啟會暫停時鐘，關閉則繼續計時。預設為開啟。"
+        }
+      }
+    },
+    "widget_refresh": {
+      "name": "重新整理小工具",
+      "description": "強制重新整理追蹤的 PushWard 小工具。會略過記憶體中的差異快取，因此即使值沒有變更，也會重新繪製小工具並傳送到您的裝置。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "小工具的代稱（slug）識別碼。必須提供 slug 或 entity_id 其中之一。"
+        },
+        "entity_id": {
+          "name": "實體",
+          "description": "綁定至小工具的 HA 實體。必須提供 slug 或 entity_id 其中之一。"
+        }
+      }
+    },
+    "send_notification": {
+      "name": "發送通知",
+      "description": "透過 PushWard 傳送推播通知。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號；若已加入多個帳號，使用回應變數時必填。"
+        },
+        "title": {
+          "name": "標題",
+          "description": "通知標題。"
+        },
+        "body": {
+          "name": "正文",
+          "description": "通知的正文文字。"
+        },
+        "subtitle": {
+          "name": "副標題",
+          "description": "顯示在標題下方的選填副標題。"
+        },
+        "level": {
+          "name": "等級",
+          "description": "打斷等級。控制通知的送達方式。在 Android 上，critical 需要在 PushWard App 中授予「零打擾」存取權限。"
+        },
+        "volume": {
+          "name": "音量",
+          "description": "緊急提示的音量（0.0-1.0）。僅在等級為 critical 時使用。在 Android 上會忽略。"
+        },
+        "thread_id": {
+          "name": "討論串 ID",
+          "description": "在裝置上將通知分組在一起。"
+        },
+        "collapse_id": {
+          "name": "收合 ID",
+          "description": "去除重複用的鍵。會取代具有相同鍵的前一則通知。"
+        },
+        "source": {
+          "name": "來源",
+          "description": "用於在 PushWard 收件匣中分組的來源識別碼。"
+        },
+        "source_display_name": {
+          "name": "來源顯示名稱",
+          "description": "顯示在 PushWard 收件匣中、易於閱讀的來源名稱。"
+        },
+        "activity_slug": {
+          "name": "活動代稱",
+          "description": "將此通知連結到現有的即時動態。"
+        },
+        "push": {
+          "name": "推播",
+          "description": "以推播提示傳送到所有裝置。設為 false 時，通知只會儲存在收件匣中。"
+        },
+        "url": {
+          "name": "URL",
+          "description": "點選通知時要開啟的 URL。像 /lovelace/kitchen 這樣的路徑會以 Home Assistant 的外部 URL 開啟。"
+        },
+        "open_url_on_tap": {
+          "name": "點選時開啟 URL",
+          "description": "若連結在該裝置上不需詢問即可開啟（屬於 PushWard App 中「信任的網站」，或「開啟連結前確認」已關閉），點選通知會開啟 URL 而非通知本身。其他連結會先開啟通知。需要 URL。較舊的 App 版本會照舊開啟通知。"
+        },
+        "media": {
+          "name": "媒體",
+          "description": "媒體附件，為包含 `url`（HTTPS）與 `type`（image、video 或 audio）的物件。Android 在通知欄中只會顯示圖片。"
+        },
+        "icon_url": {
+          "name": "圖示 URL",
+          "description": "個別通知自訂圖示的 HTTPS URL。"
+        },
+        "metadata": {
+          "name": "詮釋資料",
+          "description": "附加到通知的額外詮釋資料鍵值組。"
+        },
+        "actions": {
+          "name": "動作",
+          "description": "動作按鈕清單。每個動作都是物件，包含 id、title、選填的 url、foreground、destructive、authentication_required 與 icon。若 url 為路徑，例如 /lovelace/kitchen，會以 Home Assistant 的外部 URL 開啟。Android 在通知欄中顯示前 3 個按鈕，在 App 中則顯示全部。若為 http(s) url，還可透過 method（GET/POST/PUT/PATCH/DELETE/HEAD）、headers 與 body 傳送靜默 webhook。省略 url（及 foreground）時，PushWard 會自行記錄點選；可用 get_notification_answer 讀取，或以 pushward_notification_action 事件觸發。在靜默動作上設定 text_input: true，可提示輸入文字回覆（選填 text_input_placeholder 與 text_input_button_title）：沒有 url 時由 PushWard 記錄回覆，有 http(s) url 時則以含有 text 欄位的 JSON 傳送到您的 webhook。若要改為嵌入 body，請使用 {{input}} 預留位置，並在自動化中以 Jinja raw 區塊包住 body，以免 Home Assistant 在送出動作前就將其轉譯掉。"
+        },
+        "send_at": {
+          "name": "傳送時間",
+          "description": "稍後再傳送通知，而非立即傳送，最遠可排定在 365 天後。PushWard 會保留通知並在此時間傳送，且在傳送時計入您的通知配額。未附 UTC 時差的時間會以 Home Assistant 的時區解讀。與「重複」搭配使用時，此時間為系列的起點。要求回應即可取得供 cancel_scheduled_notification 使用的 id。"
+        },
+        "recurrence": {
+          "name": "重複",
+          "description": "依排程重複傳送通知，為一個物件：cron（5 個欄位：分 時 日 月 星期，或 @hourly/@daily/@weekly/@monthly/@yearly）、選填的 timezone（預設為 Home Assistant 的時區），以及用來結束重複的選填 until（日期與時間）或 count（傳送 1-1000 次）。兩次傳送至少須間隔 15 分鐘。整個系列共用同一個 id；cancel_scheduled_notification 可將其停止。"
+        },
+        "acknowledge": {
+          "name": "確認",
+          "description": "重複傳送推播，直到有人確認為止：true 表示使用預設值，或使用包含下列任一項的物件：repeat_seconds（30-3600，預設 60）、expire_seconds（60-10800，預設 3600）與 action_title（按鈕標籤，預設 Acknowledge）。點選任何沒有 url 的動作即視為確認；若沒有這類動作，PushWard 會加上 Acknowledge 按鈕。需要開啟推播，且等級不得為 passive。同時最多可重複 25 則；超過後，立即傳送的通知只會送出一次而不重複。要求回應即可取得回條；cancel_notifications 可停止重複。"
+        },
+        "tags": {
+          "name": "標籤",
+          "description": "最多 10 個標籤，每個為 1-64 個可列印的 ASCII 字元且不含空格，用於透過 cancel_notifications 將需確認的通知整組停止。需要「確認」。"
+        },
+        "callback_url": {
+          "name": "回呼 URL",
+          "description": "公開的 https URL，通知經確認或過期後，PushWard 會以 POST 將回條傳送至此，並以衍生自整合金鑰的密鑰簽署。本機位址會遭到拒絕，因此 Home Assistant webhook 需要使用其 Home Assistant Cloud 或其他公開 URL。需要「確認」。"
+        },
+        "snooze": {
+          "name": "稍後提醒",
+          "description": "最多 3 個稍後提醒按鈕，每個按鈕的分鐘數須各不相同，介於 1 到 1440。點選其中一個會隱藏通知，並在該時間過後於同一裝置上再次顯示。不能與「確認」同時使用，且與動作合計最多 10 個按鈕。"
+        }
+      }
+    },
+    "cancel_scheduled_notification": {
+      "name": "取消排程通知",
+      "description": "取消以 send_notification 的 send_at 或「重複」排入佇列的通知。取消重複通知會停止整個系列，即使正在傳送也一樣。已取消的通知會在 PushWard App 中顯示為已取消，保留 24 小時。已不存在的 id 會忽略。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。若 Home Assistant 已加入多個 PushWard 帳號則必填。"
+        },
+        "scheduled_notification_id": {
+          "name": "排程通知 ID",
+          "description": "send_notification 回傳的 scheduled_notification_id。"
+        }
+      }
+    },
+    "list_scheduled_notifications": {
+      "name": "列出排程通知",
+      "description": "回傳您的排程通知：待傳送的通知（預設）由最早到最晚排列，其他狀態則由最新到最舊排列。重複通知會附上其 recurrence、已傳送次數（occurrence）與上次傳送時間（last_sent_at）。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。若 Home Assistant 已加入多個 PushWard 帳號則必填。"
+        },
+        "status": {
+          "name": "狀態",
+          "description": "要回傳哪些通知。scheduled（預設）列出仍在等待的通知；sent 與 failed 保留 7 天，canceled 保留 24 小時。"
+        }
+      }
+    },
+    "get_notification_answer": {
+      "name": "取得通知回答",
+      "description": "等待通知的回答（該通知須以沒有 url 的動作傳送），並回傳點選了哪個動作（action_id）、輸入的回覆（text，若有）與回答時間（answered_at）。若逾時前無人回答，answered 為 false。回答會保留 30 天，因此之後以 timeout 0 呼叫即可直接讀取而無須等待。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。若 Home Assistant 已加入多個 PushWard 帳號則必填。"
+        },
+        "notification_id": {
+          "name": "通知 ID",
+          "description": "send_notification 回傳的 notification_id，或已傳送排程通知的 notification_id。"
+        },
+        "timeout": {
+          "name": "逾時",
+          "description": "等待回答的時間（秒，最長 24 小時）。0 表示不等待，直接讀取目前的回答。"
+        }
+      }
+    },
+    "cancel_notifications": {
+      "name": "取消需確認的通知",
+      "description": "停止重複傳送需確認的通知，可停止以某個標籤傳送的所有進行中通知，或以 notification_id 停止單則通知。僅限以此整合的金鑰傳送的通知，且不會傳送其回呼。選填的回應包含某個標籤已取消的數量（canceled），或某個 notification_id 的回條。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則在已加入 Home Assistant 的所有 PushWard 帳號上取消某個標籤；若已加入多個帳號，使用 notification_id 時必填。"
+        },
+        "tag": {
+          "name": "標籤",
+          "description": "取消以此標籤傳送的所有進行中的需確認通知。"
+        },
+        "notification_id": {
+          "name": "通知 ID",
+          "description": "以 send_notification 回傳的 notification_id 取消單則需確認的通知。"
+        }
+      }
+    },
+    "clear_notification": {
+      "name": "清除通知",
+      "description": "收回以某個 collapse_id 傳送的通知。每部裝置都會將其從畫面移除，並在 PushWard App 中標為已讀；帳號或組織中具有該 collapse_id 的需確認通知會停止重複，無論是由哪個整合金鑰傳送（若組織金鑰僅限特定群組或標籤，則只包含該金鑰傳送的通知）。會盡力執行但不保證成功，如同 Companion App 的 clear_notification。選填的回應包含已傳送到的裝置數量（devices）。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則在已加入 Home Assistant 的所有 PushWard 帳號上清除。"
+        },
+        "collapse_id": {
+          "name": "收合 ID",
+          "description": "傳送通知時使用的 collapse_id，最多 64 個字元。"
+        }
+      }
+    },
+    "send_email": {
+      "name": "傳送郵件",
+      "description": "透過 PushWard 傳送交易型郵件。請提供純文字正文、HTML 正文或兩者皆提供。整合金鑰需要具備「emails」權限。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。若 Home Assistant 已加入多個 PushWard 帳號則必填。"
+        },
+        "to": {
+          "name": "收件人",
+          "description": "收件人的電子郵件地址。必須是您已在 PushWard App 中新增並確認的地址；未驗證的地址會遭到拒絕。"
+        },
+        "subject": {
+          "name": "主題",
+          "description": "郵件的主題行。"
+        },
+        "body": {
+          "name": "正文",
+          "description": "純文字郵件正文。請提供此項、HTML 正文或兩者皆提供。"
+        },
+        "html_body": {
+          "name": "HTML 正文",
+          "description": "HTML 郵件正文。請提供此項、純文字正文或兩者皆提供。"
+        }
+      }
+    },
+    "delete_widget": {
+      "name": "刪除小工具",
+      "description": "從伺服器刪除 PushWard 小工具。若仍有追蹤小工具的設定條目使用此代稱，小工具會在下次重新啟動/同步時重新建立；若要永久刪除，請移除該設定條目。請提供 slug 或 entity_id 其中之一。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "slug": {
+          "name": "代稱",
+          "description": "小工具的代稱（slug）識別碼。必須提供 slug 或 entity_id 其中之一。"
+        },
+        "entity_id": {
+          "name": "實體",
+          "description": "綁定至小工具的 HA 實體。會依設定對應到相符的小工具。必須提供 slug 或 entity_id 其中之一。"
+        }
+      }
+    },
+    "mute": {
+      "name": "靜音",
+      "description": "在帳號的所有裝置上，將某個通知來源或活動靜音，或使用 * 將緊急提示以外的所有項目靜音。已靜音的通知仍會進入 PushWard App 的清單；不會啟動新的即時動態，執行中的即時動態則會無聲更新。再次對相同的目標與 applies_to 靜音，會取代先前的靜音設定。整合金鑰需要將「帳號」設為「完整管理」。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "target": {
+          "name": "目標",
+          "description": "通知來源或活動代稱，須完全相符，或使用 * 代表緊急提示以外的所有項目。對單一來源靜音時，其緊急提示也會靜音。"
+        },
+        "applies_to": {
+          "name": "適用範圍",
+          "description": "要靜音的項目。預設為兩者皆靜音。"
+        },
+        "mode": {
+          "name": "模式",
+          "description": "silent（預設）會送達通知，但沒有音效、橫幅，也不會喚醒螢幕；off 則完全不傳送推播。"
+        },
+        "duration": {
+          "name": "持續時間",
+          "description": "靜音持續多久。此項與「截止時間」皆留空，則會靜音到您取消靜音為止。"
+        },
+        "until": {
+          "name": "截止時間",
+          "description": "靜音結束的時間，用來取代持續時間。"
+        },
+        "label": {
+          "name": "標籤",
+          "description": "PushWard App 顯示的目標名稱，最多 100 個字元。"
+        }
+      }
+    },
+    "unmute": {
+      "name": "取消靜音",
+      "description": "移除目標的靜音設定。在 PushWard App 中設定的每日安靜時段排程會保留。沒有可移除的項目不算錯誤。整合金鑰需要將「帳號」設為「完整管理」。",
+      "fields": {
+        "config_entry_id": {
+          "name": "帳號",
+          "description": "要使用的 PushWard 帳號。留空則使用已加入 Home Assistant 的所有 PushWard 帳號。"
+        },
+        "target": {
+          "name": "目標",
+          "description": "已靜音的目標，或使用 * 代表全部。"
+        },
+        "applies_to": {
+          "name": "適用範圍",
+          "description": "僅移除針對此項目的靜音。留空則全部移除。"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "widget_not_found": {
+      "message": "沒有符合 slug={slug} entity_id={entity_id} 的 PushWard 小工具。"
+    },
+    "widget_entity_ambiguous": {
+      "message": "有多個 PushWard 小工具綁定至 {entity_id}（{slugs}）。請改用代稱刪除其中一個。"
+    },
+    "thumbhash_failed": {
+      "message": "無法產生 ThumbHash：{error}"
+    },
+    "e2e_seal_failed": {
+      "message": "無法加密通知：{error}"
+    },
+    "receipt_limit_exceeded": {
+      "message": "PushWard 已在為此帳號重複傳送 25 則需確認的通知。請等待其中一則經確認或過期，或使用 pushward.cancel_notifications 停止其中幾則。"
+    },
+    "receipts_disabled": {
+      "message": "PushWard 目前暫時無法使用需確認的通知。請不使用 acknowledge 傳送此通知，或稍後再試。"
+    },
+    "e2e_unavailable": {
+      "message": "PushWard 尚未為組織啟用端對端加密通知，因此會拒絕來自此組織整合金鑰的加密通知。請在「設定」下移除加密金鑰，或暫時改用個人整合金鑰。"
+    },
+    "e2e_too_large": {
+      "message": "此加密通知連同其他欄位已超過 4 KB 的推播上限。請縮短標題或正文、動作，或媒體與圖示 URL，或關閉「推播」以僅保留在收件匣中。"
+    },
+    "receipt_not_found": {
+      "message": "通知 {notification_id} 沒有可取消的內容：傳送時未使用 acknowledge、是以其他整合金鑰傳送，或已在超過 7 天前結束。"
+    },
+    "config_entry_required": {
+      "message": "已設定多個 PushWard 帳號，因此 {service} 需要以 config_entry_id 指定其中一個。"
+    },
+    "entry_not_loaded": {
+      "message": "沒有已載入的 PushWard 帳號具有設定條目 ID {config_entry_id}。"
+    },
+    "external_url_required": {
+      "message": "{path} 是 Home Assistant 路徑，手機只能以 Home Assistant 的外部 URL 開啟。請在「設定」>「系統」>「網路」下設定網際網路 URL，或連接 Home Assistant Cloud，或改為傳送完整的 URL。"
+    },
+    "ha_path_invalid": {
+      "message": "{url} 不是有效的 URL：{error}"
+    },
+    "https_external_url_required": {
+      "message": "{path} 是靜默請求，手機只會透過 https 傳送，而 Home Assistant 的外部 URL 為 http。請在「設定」>「系統」>「網路」下設定 https 網際網路 URL，或連接 Home Assistant Cloud，或改為傳送完整的 https URL。"
+    },
+    "account_permission_required": {
+      "message": "此整合金鑰無法變更靜音設定。請在 PushWard App 中開啟「設定」>「整合金鑰」，選擇此金鑰並將「帳號」設為「完整管理」。"
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "連線至 PushWard",
+        "description": "輸入您的 PushWard 整合金鑰即可開始使用。請從 App Store（{app_store_url}）或 Google Play（{play_store_url}）取得 PushWard App。",
+        "data": {
+          "integration_key": "整合金鑰"
+        },
+        "data_description": {
+          "integration_key": "開啟 PushWard App >「設定」>「整合金鑰」。您可以貼上預設金鑰，或建立範圍為「ha-*」的新金鑰。"
+        }
+      },
+      "reconfigure": {
+        "title": "重新設定 PushWard",
+        "description": "更新您的 PushWard 整合金鑰。",
+        "data": {
+          "integration_key": "整合金鑰"
+        },
+        "data_description": {
+          "integration_key": "請在 PushWard App 的「設定」>「整合金鑰」中建立範圍為「ha-*」的金鑰。"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新認證",
+        "description": "PushWard 整合金鑰無效。請提供新的金鑰。",
+        "data": {
+          "integration_key": "整合金鑰"
+        },
+        "data_description": {
+          "integration_key": "請在 PushWard App 的「設定」>「整合金鑰」中建立範圍為「ha-*」的金鑰。"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "無法連線至 PushWard 伺服器。",
+      "invalid_auth": "整合金鑰無效。",
+      "invalid_url": "URL 必須使用 http:// 或 https:// 通訊協定。",
+      "unknown": "發生未預期的錯誤。"
+    },
+    "abort": {
+      "already_configured": "此 PushWard 帳號已設定完成。",
+      "reconfigure_successful": "PushWard 設定已更新。",
+      "reauth_successful": "重新認證成功。",
+      "wrong_account": "此整合金鑰屬於另一個 PushWard 帳號。請使用「重新設定」將此條目移至該帳號，或將該金鑰新增為新的 PushWard 條目。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "端對端加密",
+        "description": "Home Assistant 會加密此整合以此金鑰傳送的每則通知的標題、副標題、正文與 URL，只有持有相同金鑰的裝置才能讀取。請在 PushWard App 的「設定」>「端對端加密」中建立金鑰，並貼到此處。等級、音效、動作、媒體與詮釋資料仍可由 PushWard 讀取，因為送達推播需要這些資訊；即時動態與小工具不會加密。沒有金鑰的裝置，或 PushWard App 版本低於 1.17 的裝置，會顯示預留文字而非原本的內容。若使用組織的整合金鑰，請改用組織管理員發放的金鑰；管理員須在 App 以外建立該金鑰，例如使用 `pushward e2e generate`，而不是使用「建立金鑰」，因為後者建立的是個人金鑰。成員在 PushWard 1.18 以上版本的「設定」>「端對端加密」>「組織金鑰」中加入該金鑰後，即可讀取通知。\n\n使用中的金鑰 ID：{key_id}",
+        "data": {
+          "e2e_key": "端對端加密金鑰",
+          "remove_e2e_key": "移除加密金鑰"
+        },
+        "data_description": {
+          "e2e_key": "64 個十六進位字元。留空則保留使用中的金鑰；App 會在金鑰旁顯示相同的金鑰 ID。",
+          "remove_e2e_key": "恢復以未加密方式傳送通知。上方輸入的金鑰會忽略。"
+        }
+      }
+    },
+    "error": {
+      "invalid_e2e_key": "加密金鑰由 64 個十六進位字元組成。",
+      "e2e_key_is_integration_key": "這是整合金鑰。請貼上 PushWard App「設定」>「端對端加密」中的加密金鑰。"
+    }
+  },
+  "config_subentries": {
+    "tracked_entity": {
+      "entry_type": "追蹤的實體",
+      "initiate_flow": {
+        "user": "新增追蹤的實體"
+      },
+      "step": {
+        "user": {
+          "title": "將實體加入 PushWard",
+          "data": {
+            "entity_id": "實體",
+            "template": "範本"
+          },
+          "data_description": {
+            "template": "活動的版面配置範本。「generic」適用於大多數實體。"
+          }
+        },
+        "details": {
+          "title": "活動選項",
+          "data": {
+            "start_states": "開始狀態",
+            "end_states": "結束狀態",
+            "calendar_lead_minutes": "提前時間（分鐘）",
+            "calendar_subtitle_before": "行程開始前的副標題",
+            "calendar_subtitle_during": "行程進行中的副標題",
+            "run_while": "僅在下列情況執行",
+            "remaining_time_entity": "剩餘時間實體",
+            "remaining_time_attribute": "剩餘時間屬性",
+            "total_steps": "總步驟數",
+            "current_step_entity": "目前步驟實體",
+            "current_step_attribute": "目前步驟屬性",
+            "severity": "嚴重程度",
+            "severity_label": "嚴重程度標籤",
+            "min_value": "最小值",
+            "max_value": "最大值",
+            "unit": "單位",
+            "target_entity": "目標實體",
+            "target_attribute": "目標屬性",
+            "thresholds": "閾值",
+            "series_entities": "資料系列實體",
+            "completion_message": "完成訊息",
+            "warning_threshold": "警告閾值（秒）",
+            "alarm": "鬧鐘",
+            "snooze_seconds": "稍後提醒秒數",
+            "tiles": "看板磁磚",
+            "log_columns": "日誌欄位"
+          },
+          "data_description": {
+            "start_states": "啟動即時動態的實體狀態。從清單中選擇或輸入自訂值。`*` 會在任何非結束狀態時啟動（unavailable 與 unknown 絕不會啟動）。",
+            "end_states": "結束即時動態的實體狀態。從清單中選擇或輸入自訂值。",
+            "calendar_lead_minutes": "行事曆實體會忽略開始與結束狀態：活動會在下一個有指定時間的行程前這麼多分鐘開啟，先倒數計時至行程開始，再倒數至行程結束，並隨行程一起結束。全天行程會略過。0-1440。",
+            "calendar_subtitle_before": "在倒數計時至行程開始期間顯示。留空則顯示行事曆名稱。範例：即將開始",
+            "calendar_subtitle_during": "在行程進行期間顯示。留空則顯示行事曆名稱。範例：進行中",
+            "run_while": "僅在每一列都符合時保持活動：每列為一個實體與以逗號分隔的狀態清單（例如 device_tracker.me 與 home）。任一列不再符合時活動即結束；全部再次符合後，若追蹤的實體處於開始狀態，活動就會啟動。不可用的實體永遠不符合。最多 5 列。",
+            "remaining_time_entity": "從另一個實體（例如洗衣機的時間感測器）讀取剩餘時間。留空則使用追蹤的實體。會自動解析時間戳記（完成時間）感測器、帶單位的持續時間感測器、H:MM:SS 字串或純秒數。",
+            "remaining_time_attribute": "存放剩餘時間的屬性（取自來源實體；未設定來源時取自追蹤的實體）。留空則使用來源實體的狀態。範例：remaining",
+            "total_steps": "步驟總數。",
+            "current_step_entity": "從另一個實體讀取目前步驟。留空則使用追蹤的實體。",
+            "current_step_attribute": "以整數存放目前步驟的屬性（取自來源實體；未設定來源時取自追蹤的實體）。",
+            "severity": "警報的嚴重程度等級。",
+            "severity_label": "覆蓋警報上顯示的「資訊」/「警告」/「嚴重」徽章文字。留空則使用嚴重程度名稱。最多 40 個字元。僅適用於 alert 範本。",
+            "min_value": "儀表範圍的最小值。",
+            "max_value": "儀表範圍的最大值。",
+            "unit": "顯示在值旁的單位（例如 °C、%、kW）。最多 32 個字元。",
+            "target_entity": "從另一個實體讀取目標。留空則使用追蹤的實體。除非設定了屬性，否則使用來源實體的狀態。",
+            "target_attribute": "以數字存放目標的屬性（取自來源實體；未設定來源時取自追蹤的實體），例如溫控器的 temperature。只要該屬性有值，儀表就會將其顯示為目標，取代閾值。兩個目標欄位皆留空則沒有目標。",
+            "thresholds": "儀表上的標記：每列為一個值、選填的顏色（顏色名稱或十六進位）與選填的標籤。最多 4 個。範圍內若只有一個標記，會繪製為目標；兩個以上則繪製為區間。1.34.0（Android 1.8.0）之前的 App 繪製儀表時不會顯示這些標記。",
+            "series_entities": "將不同實體綁定為同一圖表上的具名線條（例如每個房間各一個 PM2.5 感測器）：每列為標籤、實體與選填的屬性。標籤預設為實體的友善名稱；屬性留空則繪製實體的狀態。可與「資料系列」搭配使用；合計最多 10 條線。仍接受以逗號分隔的 [Label=]entity_id[:attribute] 字串。",
+            "completion_message": "活動結束時顯示的文字。留空則顯示「Complete」。範例：洗衣完成",
+            "warning_threshold": "倒數計時結束前幾秒由伺服器傳送警告推播。留空則停用。僅適用於 countdown 範本。",
+            "alarm": "倒數計時結束時在裝置上響起鬧鐘。iPhone 需要 iOS 26 以上版本；Android 上的 App 需要「鬧鐘與提醒」權限。僅適用於 countdown 範本。",
+            "snooze_seconds": "鬧鐘的「稍後提醒」按鈕會將倒數計時延長多久（60-3600）。留空則使用預設的 300 秒（5 分鐘）。需要「鬧鐘」。僅適用於 countdown 範本。",
+            "tiles": "最多 4 個磁磚，每個讀取不同的實體：標籤、實體，以及選填的屬性、單位、圖示、顏色與點選 URL。仍接受以逗號分隔的字串。僅適用於 board 範本。",
+            "log_columns": "附加到每行日誌的額外值（最多 6 個）：每列為標籤、實體、屬性與單位。只有屬性而沒有實體時，會讀取此實體；只有實體而沒有屬性時，會讀取該實體的狀態；兩者皆設定則讀取該實體的屬性。仍接受以逗號分隔的 [Label=]source[|unit] 字串。僅適用於 log 範本。"
+          },
+          "sections": {
+            "data_sources": {
+              "name": "資料來源",
+              "description": "綁定為此活動提供值的其他實體或屬性。",
+              "data": {
+                "progress_entity": "進度實體",
+                "progress_attribute": "進度屬性",
+                "progress_mode": "進度模式",
+                "remaining_time_entity": "剩餘時間實體",
+                "remaining_time_attribute": "剩餘時間屬性",
+                "live_progress": "即時進度預計完成時間",
+                "value_entity": "值實體",
+                "value_attribute": "值屬性",
+                "fired_at_entity": "觸發時間實體",
+                "fired_at_attribute": "觸發時間屬性",
+                "subtitle_entity": "副標題實體",
+                "subtitle_attribute": "副標題屬性",
+                "subtitle_columns": "副標題欄位",
+                "state_text_entity": "狀態文字實體",
+                "state_text_attribute": "狀態文字屬性",
+                "state_text_format": "狀態文字格式",
+                "state_text_pattern": "狀態文字樣板",
+                "series": "資料系列",
+                "log_level_attribute": "日誌等級屬性"
+              },
+              "data_description": {
+                "progress_entity": "從另一個實體而非追蹤的實體讀取進度。留空則使用追蹤的實體。若已設定屬性欄位，會讀取此實體的該屬性；否則讀取其狀態。",
+                "progress_attribute": "存放 0-100 進度值的屬性（取自來源實體；未設定來源時取自追蹤的實體）。範例：percentage",
+                "progress_mode": "「直接」會將進度來源讀取為 0-100。「剩餘」會讀取逐漸降至 0 的值（距離、剩餘項目數）：進度條會以活動開始以來出現過的最大值為基準逐漸填滿。",
+                "remaining_time_entity": "從另一個實體（例如洗衣機的時間感測器）讀取剩餘時間。留空則使用追蹤的實體。會自動解析時間戳記（完成時間）感測器、帶單位的持續時間感測器、H:MM:SS 字串或純秒數。",
+                "remaining_time_attribute": "存放剩餘時間的屬性（取自來源實體；未設定來源時取自追蹤的實體）。留空則使用來源實體的狀態。範例：remaining",
+                "live_progress": "使用上方的剩餘時間來源，在裝置上平順地填滿進度條，並倒數計時至預計完成時間。需要剩餘時間實體或屬性。在 steps 範本中，填滿的是目前步驟而非整個流程。",
+                "value_entity": "從另一個實體讀取儀表的值。留空則使用追蹤的實體。除非設定了屬性，否則使用來源實體的狀態。",
+                "value_attribute": "以數字存放儀表目前值的屬性（取自來源實體；未設定來源時取自追蹤的實體）。留空則使用實體的狀態。",
+                "fired_at_entity": "從另一個實體讀取警報的觸發時間。留空則使用追蹤的實體。接受 Unix 時間戳記或 ISO 時間戳記感測器。僅適用於 alert 範本。",
+                "fired_at_attribute": "存放警報觸發時 Unix 時間戳記的屬性（取自來源實體；未設定來源時取自追蹤的實體）。僅適用於 alert 範本。",
+                "subtitle_entity": "顯示另一個實體（例如程序/模式感測器）的內容作為副標題。留空則使用追蹤的實體。除非設定了屬性，否則使用來源實體的狀態。",
+                "subtitle_attribute": "作為副標題顯示的屬性（取自來源實體；未設定來源時取自追蹤的實體）。留空則使用來源實體的狀態，未設定來源時則使用友善名稱。",
+                "subtitle_columns": "以最多 6 個值組成副標題，每列為標籤、實體、屬性與單位，與「日誌欄位」相同。沒有標籤的列只會顯示其值。只要有任何一項取得值，就會取代副標題來源。",
+                "state_text_entity": "顯示另一個實體的值，取代狀態標籤。除非設定了屬性，否則使用其狀態。該實體不可用時會顯示狀態標籤。",
+                "state_text_attribute": "取代狀態標籤顯示的屬性（取自狀態文字實體；未設定時取自追蹤的實體）。",
+                "state_text_format": "自動：實體的數值以其顯示精確度並附上單位顯示，其他內容則照原樣顯示。公尺：850 m 或 3.2 km。秒與分鐘：45 s、15 min、1 h 5 min。",
+                "state_text_pattern": "值前後的選填文字。在要顯示值的位置，寫入以大括號括住的 value 一字。最多 64 個字元。",
+                "series": "將實體屬性對應到具名的資料系列。每個屬性一列：屬性名稱與其資料系列標籤。留空則將實體的狀態作為單一資料系列。仍接受舊版的 attribute=Label 字串。",
+                "log_level_attribute": "提供每行日誌等級（info/warn/error）的屬性。留空則不顯示等級標籤。僅適用於 log 範本。"
+              }
+            },
+            "steps_options": {
+              "name": "步驟",
+              "data": {
+                "steps_editor": "步驟"
+              },
+              "data_description": {
+                "steps_editor": "每個步驟一列，依序排列。每列可設定選填的標籤、列高（1-10）、相對寬度（正數）與顏色（顏色名稱或十六進位；留空則沿用強調色）。請不要新增任何列，或新增剛好 total_steps 列。僅適用於 steps 範本。"
+              }
+            },
+            "media_options": {
+              "name": "播放器",
+              "data": {
+                "media_controls": "播放控制按鈕",
+                "media_favorite_script": "最愛腳本"
+              },
+              "data_description": {
+                "media_controls": "在卡片上顯示上一首/播放暫停/下一首/停止/音量按鈕，僅限播放器支援的項目。按下按鈕會透過連結回呼 Home Assistant，該連結帶有自己的密鑰而非您的登入資訊，因此任何持有該通知的人都能控制該播放器。若只要顯示用的卡片，請將其關閉。僅適用於 media 範本。",
+                "media_favorite_script": "愛心按鈕所執行的腳本（媒體播放器本身沒有最愛功能）。留空則隱藏按鈕。僅適用於 media 範本。"
+              }
+            },
+            "image_options": {
+              "name": "圖片",
+              "data": {
+                "image_url": "圖片 URL",
+                "image_shape": "圖片形狀",
+                "image_thumbhash": "圖片 ThumbHash"
+              },
+              "data_description": {
+                "image_url": "顯示在圖示旁的圖片 https URL。手機會直接下載，因此必須能從公開的網際網路存取；區域網路位址無法載入，但其 ThumbHash 仍會顯示。",
+                "image_shape": "圖片的裁切方式：poster（海報）保留直式裁切，square（正方形）為預設值，circle（圓形）裁切成圓形。",
+                "image_thumbhash": "無法取得 URL 時所繪製的內嵌模糊預覽，也是區域網路上的圖片唯一能顯示的形式。留空則會自動從 URL 計算，或使用「產生 ThumbHash」動作，從 Home Assistant 可讀取的任何圖片建立。"
+              }
+            },
+            "timeline_options": {
+              "name": "時間軸",
+              "data": {
+                "units": "各資料系列的單位",
+                "primary_series": "主資料系列",
+                "scale": "刻度",
+                "decimals": "小數位數",
+                "smoothing": "平滑線條",
+                "thresholds": "閾值",
+                "history_period": "歷史資料回溯期間"
+              },
+              "data_description": {
+                "units": "各資料系列的單位標籤。每個資料系列一列：資料系列標籤與其單位（例如「溫度」與 °C）。僅適用於 timeline 範本。仍接受舊版的 SeriesLabel=unit 字串。",
+                "primary_series": "作為主要數值顯示，並用於精簡檢視最高/最低範圍的資料系列標籤。留空則使用追蹤的實體本身的資料系列（或第一個已設定的資料系列）。",
+                "scale": "迷你折線圖的 Y 軸刻度模式。",
+                "decimals": "值顯示的小數位數（0-10）。",
+                "smoothing": "在資料點之間啟用曲線內插，讓迷你折線圖更平滑。",
+                "thresholds": "迷你折線圖上的水平參考線：每列為一個值、選填的顏色（顏色名稱或十六進位）與選填的標籤。最多 5 條。仍接受以逗號分隔的 value:color:label 字串。",
+                "history_period": "活動開始時，用來填入迷你折線圖的過去資料分鐘數。狀態為數值的實體（一般感測器、值實體，以及以狀態為來源的資料系列實體）會從 Home Assistant 的記錄器回填；以屬性為來源的資料系列只會以整合執行期間收集的樣本填入，因為 Home Assistant 自 2024.8 起已停止記錄大多數屬性。設為 0 則從沒有歷史資料開始。"
+              }
+            },
+            "display_options": {
+              "name": "外觀",
+              "data": {
+                "slug": "活動代稱",
+                "activity_name": "活動名稱",
+                "icon": "圖示",
+                "icon_attribute": "圖示屬性",
+                "icon_map": "各狀態的圖示",
+                "icon_map_entity": "圖示狀態實體",
+                "priority": "優先順序（0-10）",
+                "sound": "音效",
+                "update_interval": "最短更新間隔（秒）",
+                "state_labels": "狀態標籤",
+                "compact_label": "動態島標籤",
+                "compact_trailing_label": "動態島右側標籤",
+                "compact_trailing_icon": "動態島右側圖示"
+              },
+              "data_description": {
+                "slug": "此活動的唯一識別碼。留空則從實體 ID 自動產生。範例：ha-living-room-lamp",
+                "activity_name": "在手機的活動上顯示的名稱。預設為實體的友善名稱。",
+                "icon": "覆蓋圖示。留空則使用實體的原生圖示（例如 mdi:thermometer）。也支援 SF Symbols（例如 lamp.desk.fill）。",
+                "icon_attribute": "用於動態圖示的實體屬性。設定後會覆蓋靜態圖示與實體圖示。",
+                "icon_map": "每個狀態一列，並附上要顯示的圖示。符合目前狀態的列優先於其他所有圖示設定。MDI 圖示與 SF Symbols 皆可使用。",
+                "icon_map_entity": "比對圖示列時，以此實體（而非追蹤的實體）的狀態為準（例如行進方向感測器）。",
+                "priority": "達到裝置上限時，優先順序較高的活動會保留較久（0 = 最低，10 = 最高）。",
+                "sound": "此實體每次更新時播放的音效。留空則不覆蓋。",
+                "update_interval": "兩次更新之間的最短秒數。快速的狀態變化會受到限速。",
+                "state_labels": "狀態的自訂顯示文字。每個狀態一列：狀態值與要顯示的標籤。範例：heating 與「加熱中」。仍接受舊版的 state=Label, state2=Label 2 字串。",
+                "compact_label": "最多 4 個字元，在精簡檢視中取代範本的預設內容。在 iPhone 上顯示於動態島左側，取代圖示、步驟環或 timeline 的最高/最低值堆疊（最小化顯示時會忽略）；在 Android 16 QPR2 以上版本則是狀態列方塊的文字。留空則保留範本本身的內容。",
+                "compact_trailing_label": "最多 4 個字元，顯示在動態島精簡檢視的右側，取代範本原本在該處顯示的內容，例如步驟計數或計時器。若同時設定右側圖示，以此標籤為準。最小化顯示時會忽略。留空則保留範本本身的內容。需要 PushWard 1.19.1 以上版本。",
+                "compact_trailing_icon": "顯示在動態島精簡檢視右側的圖示，取代範本原本在該處顯示的內容，並套用強調色。MDI 圖示（例如 mdi:airplane-takeoff）與 SF Symbols（例如 airplane.departure）皆可使用。已設定動態島右側標籤時會忽略。留空則保留範本本身的內容。需要 PushWard 1.19.1 以上版本。"
+              }
+            },
+            "colors": {
+              "name": "顏色",
+              "data": {
+                "accent_color": "強調色",
+                "accent_color_attribute": "強調色屬性",
+                "accent_from_progress": "依進度決定強調色",
+                "background_color": "背景顏色",
+                "background_color_attribute": "背景顏色屬性",
+                "text_color": "文字顏色",
+                "text_color_attribute": "文字顏色屬性"
+              },
+              "data_description": {
+                "accent_color": "即時動態的強調色。留空則使用預設的藍色。",
+                "accent_color_attribute": "用於動態強調色的實體屬性。會覆蓋靜態顏色。支援 RGB、HS、XY、Kelvin、顏色名稱與十六進位。",
+                "accent_from_progress": "依進度為強調色著色：0 時為紅色，一半時為黃色，全滿時為綠色。會覆蓋強調色設定；完成畫面維持綠色。",
+                "background_color": "即時動態的背景顏色。留空則使用預設值。",
+                "background_color_attribute": "用於動態背景顏色的實體屬性。會覆蓋靜態顏色。支援 RGB、HS、XY、Kelvin、顏色名稱與十六進位。",
+                "text_color": "即時動態的文字顏色。留空則使用預設值。",
+                "text_color_attribute": "用於動態文字顏色的實體屬性。會覆蓋靜態顏色。"
+              }
+            },
+            "tap_actions": {
+              "name": "點選動作",
+              "data": {
+                "tap_action_url": "點選動作 URL",
+                "tap_action_foreground": "開啟點選動作 URL",
+                "url": "主要按鈕 URL",
+                "url_foreground": "開啟主要按鈕 URL",
+                "url_title": "主要按鈕標題",
+                "secondary_url": "次要按鈕 URL",
+                "secondary_url_foreground": "開啟次要按鈕 URL",
+                "secondary_url_title": "次要按鈕標題"
+              },
+              "data_description": {
+                "tap_action_url": "點選即時動態背景時開啟的選填 URL。支援 http(s)（開啟 Safari）或自訂通訊協定，例如 homeassistant://navigate/lovelace/0（開啟該 App）。",
+                "tap_action_foreground": "開啟：點選會開啟 URL。關閉：靜默 webhook（僅限 http(s)），在背景送出 POST，不會離開鎖定畫面。",
+                "url": "主要按鈕 URL。僅適用於 steps 與 alert 範本。支援 http(s) 或自訂通訊協定。",
+                "url_foreground": "開啟：點選會開啟 URL。關閉：靜默 webhook（僅限 http(s)）。",
+                "url_title": "主要按鈕標籤（最多 64 個字元）。",
+                "secondary_url": "次要按鈕 URL。僅適用於 steps 與 alert 範本。",
+                "secondary_url_foreground": "開啟：點選會開啟 URL。關閉：靜默 webhook（僅限 http(s)）。",
+                "secondary_url_title": "次要按鈕標籤（最多 64 個字元）。"
+              }
+            },
+            "advanced": {
+              "name": "進階",
+              "data": {
+                "remove_on_end": "結束後立即移除",
+                "ended_ttl": "結束後自動刪除（秒）",
+                "stale_ttl": "閒置後自動結束（秒）",
+                "dismissal_ttl": "自動從鎖定畫面移除（秒）"
+              },
+              "data_description": {
+                "remove_on_end": "略過完成畫面，並在活動結束後立即將其從鎖定畫面移除。會覆蓋自動移除時間。",
+                "ended_ttl": "活動結束後，經過多少秒由伺服器自動刪除。這也決定已結束的卡片多快離開 iPhone 鎖定畫面（無論如何，iOS 的上限為 4 小時）。留空則無限期保留。範例：300",
+                "stale_ttl": "閒置多少秒後由伺服器自動結束活動。留空則停用。範例：1800",
+                "dismissal_ttl": "已結束的活動在移除前停留於鎖定畫面的秒數。0 表示結束時立即移除。範例：60"
+              }
+            }
+          }
+        },
+        "reconfigure": {
+          "title": "編輯實體設定",
+          "data": {
+            "entity_id": "實體",
+            "template": "範本"
+          },
+          "data_description": {
+            "template": "活動的版面配置範本。「generic」適用於大多數實體。"
+          }
+        }
+      },
+      "error": {
+        "invalid_url": "URL 必須包含有效的通訊協定。請使用 http(s):// 或自訂 App 通訊協定，例如 homeassistant://。",
+        "silent_requires_http": "靜默 webhook（foreground 關閉）需要 http:// 或 https:// URL。",
+        "invalid_gauge_range": "最小值必須小於最大值。",
+        "tiles_required": "board 範本至少需要一個磁磚。",
+        "too_many_series": "一個 timeline 合計最多支援 10 個資料系列（資料系列屬性加上資料系列實體）。",
+        "step_length_mismatch": "步驟的列高、權重與顏色，每個步驟都必須剛好各有一個項目（與總步驟數相符）。",
+        "invalid_step_rows": "步驟列高必須為整數，每個步驟一個（例如 1, 2, 3）。",
+        "invalid_step_weights": "步驟權重必須為正數，每個步驟一個（例如 1, 2.5, 1）。",
+        "invalid_step_colors": "步驟顏色必須為顏色名稱或像 #ff0000 的十六進位值；留空則沿用強調色。",
+        "invalid_step_labels": "步驟標籤最多 32 個字元。",
+        "invalid_tile": "每個磁磚必須為 label=entity_id 格式（例如 CPU=sensor.cpu_temp）。",
+        "too_many_tiles": "一個 board 最多支援 4 個磁磚。",
+        "invalid_series_entity": "每個資料系列實體都必須參照一個 entity_id（例如 Bedroom=sensor.bedroom_pm25）。",
+        "invalid_log_column": "每個欄位都需要一個來源：屬性、entity_id 或 entity_id:attribute。",
+        "too_many_log_columns": "最多允許 6 個欄位。",
+        "invalid_threshold": "每個閾值都必須以數字開頭（例如 25:red:Hot）。",
+        "too_many_thresholds": "一個 timeline 最多支援 5 個閾值。",
+        "too_many_gauge_thresholds": "一個儀表最多支援 4 個閾值。",
+        "invalid_number": "請輸入有效的數字。",
+        "unknown_primary_series": "主資料系列必須與其中一個已設定的資料系列標籤相符。",
+        "invalid_image_url": "圖片 URL 必須為包含主機名稱的 https 位址，且不得包含使用者名稱或密碼。",
+        "invalid_image_shape": "圖片形狀必須為「海報」、「正方形」或「圓形」。",
+        "invalid_image_thumbhash": "圖片 ThumbHash 必須為使用標準字母表並含填補字元的 base64，最多 64 個字元。請使用「產生 ThumbHash」動作產生。",
+        "invalid_favorite_script": "最愛按鈕必須指向腳本實體（script.something）。",
+        "invalid_run_while": "每個條件都需要一個 entity_id 與至少一個狀態（例如 device_tracker.me 搭配 home）。",
+        "too_many_run_while": "最多支援 5 個條件。",
+        "invalid_calendar_lead_minutes": "提前時間必須為 0 到 1440 之間的整數分鐘。",
+        "invalid_calendar_subtitle": "行事曆副標題最多 64 個字元。",
+        "invalid_icon_map": "每個圖示最多 128 個字元。",
+        "invalid_state_text_pattern": "樣板最多 64 個字元。"
+      },
+      "abort": {
+        "already_configured": "此實體已在追蹤中。",
+        "reconfigure_successful": "實體設定已更新。"
+      }
+    },
+    "tracked_widget": {
+      "entry_type": "追蹤的小工具",
+      "initiate_flow": {
+        "user": "新增追蹤的小工具"
+      },
+      "step": {
+        "user": {
+          "title": "將小工具加入 PushWard",
+          "data": {
+            "entity_id": "實體",
+            "widget_template": "範本",
+            "slug": "小工具代稱"
+          },
+          "data_description": {
+            "widget_template": "小工具版面配置：`value` 顯示單一數字，`progress` 顯示進度條，`gauge` 顯示範圍內的值，`status` 顯示嚴重程度徽章，`stat_list` 顯示最多 6 列，`trend` 顯示迷你折線圖，`countdown` 顯示日期，`battery` 顯示裝置圓環，`schedule` 顯示每小時時間軸，`flow` 顯示流入與流出，`heatmap` 以行事曆網格顯示每日的值。",
+            "slug": "此小工具的唯一識別碼。留空則從實體 ID 自動產生。"
+          }
+        },
+        "reconfigure": {
+          "title": "編輯小工具",
+          "data": {
+            "entity_id": "實體",
+            "widget_template": "範本",
+            "slug": "小工具代稱"
+          },
+          "data_description": {
+            "widget_template": "小工具版面配置。",
+            "slug": "此小工具的唯一識別碼。"
+          }
+        },
+        "details": {
+          "title": "小工具選項",
+          "data": {
+            "widget_name": "小工具名稱",
+            "value_attribute": "值屬性",
+            "unit": "單位",
+            "value_scale": "數值刻度",
+            "min_value": "最小值",
+            "max_value": "最大值",
+            "severity": "嚴重程度",
+            "status_checks": "檢查項目",
+            "stat_rows": "統計列",
+            "history_period": "趨勢歷史資料（分鐘）",
+            "start_date_attribute": "開始日期屬性",
+            "end_date_attribute": "結束日期屬性",
+            "expired_text": "過期文字",
+            "battery_devices": "裝置",
+            "schedule_attributes": "時段屬性",
+            "schedule_start_key": "時段開始鍵",
+            "schedule_value_key": "時段值鍵",
+            "schedule_low_max": "低區間上限",
+            "schedule_high_min": "高區間下限",
+            "flow_nodes": "流程節點",
+            "heatmap_weeks": "週數",
+            "heatmap_aggregate": "每日的值"
+          },
+          "data_description": {
+            "widget_name": "在手機的小工具選擇器中顯示的名稱。預設為實體的友善名稱。",
+            "value_attribute": "存放值的實體屬性。留空則使用實體的主要狀態。",
+            "unit": "顯示在值旁的單位。最多 32 個字元。",
+            "value_scale": "如何解讀進度值。「自動」會將單位為 % 或大於 1 的值視為百分比，其他則視為 0.0-1.0 的小數。選擇「百分比」或「小數」即可覆蓋。僅適用於 progress 範本。",
+            "min_value": "儀表範圍的最小值。",
+            "max_value": "儀表範圍的最大值。",
+            "severity": "狀態的嚴重程度（資訊、警告、嚴重、成功）。",
+            "status_checks": "最多 20 列，每列一個標記：一個實體與選填的標籤（未填則使用實體名稱，最多 32 個字元）。二進位感測器開啟時為警告（異常、安全、煙霧、瓦斯、一氧化碳、水氣與篡改感測器則為嚴重），關閉時為正常；連線感測器則相反，開啟為正常，關閉為警告。門簾關閉時為正常，門鎖上鎖時為正常（卡住為嚴重），其他情況皆為警告。不可用為警告；其他任何實體皆為資訊。若您未自行設定標籤或嚴重程度，小工具會顯示計數與最嚴重的檢查項目，1.34.0（Android 1.8.0）之前的 App 也只會繪製這些內容。",
+            "stat_rows": "最多 6 列，每列綁定不同的實體：標籤、實體，以及選填的屬性與單位。仍接受以逗號分隔的字串。請在「樣式」下設定「列密度」，或在 PushWard App 中針對個別小工具設定。列的進度實體（0-100 的百分比或 0.0-1.0 的小數）會在該列下方繪製進度條。",
+            "history_period": "小工具啟動時，從記錄器回溯多久的資料來填入迷你折線圖。0 會略過初始資料，圖表則隨著實體變化逐漸填滿。",
+            "start_date_attribute": "存放期間開始時間的實體屬性。選填；用於 progress 時，進度條會在兩次推播之間於裝置上自行前進。",
+            "end_date_attribute": "存放期間結束時間的實體屬性。留空則使用實體本身的狀態、計時器的 finishes_at 或行事曆的 end_time。",
+            "expired_text": "結束日期過後顯示的文字，用來取代正數計時。最多 64 個字元。",
+            "battery_devices": "最多 8 個圓環，每個綁定不同的實體：名稱、實體，以及選填的電量屬性、充電實體、圖示與顏色。",
+            "schedule_attributes": "以逗號分隔、存放時段清單的屬性，會依序讀取。Nordpool 提供 raw_today, raw_tomorrow。",
+            "schedule_start_key": "在這些清單中，存放各時段開始時間戳記的鍵。",
+            "schedule_value_key": "在這些清單中，存放各時段值的鍵。",
+            "schedule_low_max": "小於或等於此值者屬於低區間。兩個閾值皆留空，則由 App 依據傳送的範圍推算區間。",
+            "schedule_high_min": "大於或等於此值者屬於高區間。必須高於低區間上限。",
+            "flow_nodes": "每個節點一列。位置決定其繪製之處：最多 3 個輸入，加上輸出、儲存與交換各一個。速率取自實體，正負號依您自己的慣例而定。",
+            "heatmap_weeks": "網格涵蓋的週數，1-22。每一格代表一天，今天在最後。",
+            "heatmap_aggregate": "以哪種記錄器統計資料填入每一天：持續增加的總量（能源、步數）使用每日變化量，測量值則使用每日平均值、最大值或最小值。若實體具有總和統計資料，預設為變化量。"
+          },
+          "sections": {
+            "look": {
+              "name": "樣式",
+              "data": {
+                "widget_style": "樣式",
+                "widget_style_small": "小尺寸樣式",
+                "widget_style_medium": "中尺寸樣式",
+                "widget_style_large": "大尺寸樣式",
+                "widget_style_lock_screen": "鎖定畫面樣式",
+                "widget_density": "列密度",
+                "widget_density_small": "小尺寸列密度",
+                "widget_density_medium": "中尺寸列密度",
+                "widget_density_large": "大尺寸列密度",
+                "widget_density_lock_screen": "鎖定畫面列密度",
+                "widget_segments": "分段"
+              },
+              "data_description": {
+                "widget_style": "小工具在所有尺寸上的外觀：標準、醒目或經典。保留「未設定」則使用在 PushWard App 中選擇的外觀。在此設定的樣式會覆蓋 App 中的選擇，App 會將其顯示為已鎖定。",
+                "widget_style_small": "小尺寸主畫面小工具的樣式。「未設定」會使用上方的「樣式」。",
+                "widget_style_medium": "中尺寸主畫面小工具的樣式。「未設定」會使用上方的「樣式」。",
+                "widget_style_large": "大尺寸主畫面小工具的樣式。「未設定」會使用上方的「樣式」。",
+                "widget_style_lock_screen": "iPhone 鎖定畫面小工具的樣式。「未設定」會使用上方的「樣式」。Android 沒有鎖定畫面小工具。",
+                "widget_density": "所有尺寸上的列間距：「精簡」以兩欄排列，最多可容納 6 列；「寬鬆」維持一欄並使用較大的列；「自動」則依尺寸調整。保留「未設定」則使用在 PushWard App 中選擇的「列密度」。",
+                "widget_density_small": "小尺寸主畫面小工具的列密度。「未設定」會使用上方的「列密度」。",
+                "widget_density_medium": "中尺寸主畫面小工具的列密度。「未設定」會使用上方的「列密度」。",
+                "widget_density_large": "大尺寸主畫面小工具的列密度。「未設定」會使用上方的「列密度」。",
+                "widget_density_lock_screen": "iPhone 鎖定畫面小工具的列密度。「未設定」會使用上方的「列密度」。",
+                "widget_segments": "將進度條（progress）或圓環（gauge）切成 2 到 10 等份。留空則使用預設外觀。1.34.0（Android 1.8.0）之前的 App 會忽略此設定。"
+              }
+            },
+            "display_options": {
+              "name": "外觀",
+              "data": {
+                "label": "標籤",
+                "label_attribute": "標籤屬性",
+                "subtitle_attribute": "副標題屬性",
+                "icon": "圖示",
+                "icon_attribute": "圖示屬性",
+                "subtitle_timer_entity": "計時器實體",
+                "subtitle_timer_attribute": "計時器屬性",
+                "subtitle_timer_style": "計時器樣式",
+                "battery_sort": "裝置順序"
+              },
+              "data_description": {
+                "label": "顯示在小工具上的靜態標籤。留空則取自實體。",
+                "label_attribute": "用作標籤的實體屬性。會覆蓋靜態標籤。",
+                "subtitle_attribute": "作為小工具副標題顯示的實體屬性。",
+                "icon": "靜態圖示。支援 SF Symbols 與 MDI 名稱。",
+                "icon_attribute": "用於動態圖示的實體屬性。會覆蓋靜態圖示。",
+                "subtitle_timer_entity": "將副標題顯示為以此實體的日期為基準的即時倒數計時或正數計時。留空則讀取小工具本身的實體。",
+                "subtitle_timer_attribute": "存放日期的屬性。留空則使用實體的狀態。",
+                "subtitle_timer_style": "「計時器」會像 01:23:45 這樣逐秒跳動；「相對時間」則顯示粗略的單位，例如 2 分鐘。",
+                "battery_sort": "傳送裝置的順序。小尺寸小工具顯示前 2 個，中尺寸顯示前 4 個，因此依最低電量排序可讓需要注意的裝置保持可見。留空則保留上方各列的順序。"
+              }
+            },
+            "colors": {
+              "name": "顏色",
+              "data": {
+                "accent_color": "強調色",
+                "accent_color_attribute": "強調色屬性",
+                "background_color": "背景顏色",
+                "text_color": "文字顏色"
+              },
+              "data_description": {
+                "accent_color": "小工具的強調色。留空則使用預設值。",
+                "accent_color_attribute": "用於動態強調色的實體屬性。",
+                "background_color": "選填的背景顏色。",
+                "text_color": "選填的文字顏色。"
+              }
+            },
+            "tap_actions": {
+              "name": "點選動作",
+              "data": {
+                "tap_action_url": "點選動作 URL",
+                "tap_action_foreground": "開啟點選動作 URL",
+                "url": "主要按鈕 URL",
+                "url_foreground": "開啟主要按鈕 URL",
+                "url_title": "主要按鈕標題",
+                "secondary_url": "次要按鈕 URL",
+                "secondary_url_foreground": "開啟次要按鈕 URL",
+                "secondary_url_title": "次要按鈕標題"
+              },
+              "data_description": {
+                "tap_action_url": "點選小工具時開啟的選填 URL。支援 http(s)（開啟 Safari）或自訂通訊協定，例如 homeassistant://navigate/lovelace/0。",
+                "tap_action_foreground": "開啟：點選會開啟 URL。關閉：靜默 webhook（僅限 http(s)），在背景送出 POST。",
+                "url": "主要按鈕 URL。僅顯示在主畫面小工具上；鎖定畫面、待機模式與 Apple Watch 系列沒有空間放置按鈕，會改用點選動作。支援 http(s) 或自訂通訊協定。",
+                "url_foreground": "開啟：點選會開啟 URL。關閉：靜默 webhook（僅限 http(s)）。",
+                "url_title": "主要按鈕標籤（最多 64 個字元）。",
+                "secondary_url": "次要按鈕 URL。僅顯示在中尺寸與大尺寸小工具上；小尺寸小工具只有放置主要按鈕的空間。",
+                "secondary_url_foreground": "開啟：點選會開啟 URL。關閉：靜默 webhook（僅限 http(s)）。",
+                "secondary_url_title": "次要按鈕標籤（最多 64 個字元）。"
+              }
+            },
+            "refresh": {
+              "name": "重新整理",
+              "data": {
+                "widget_trigger_mode": "觸發模式",
+                "widget_poll_interval": "輪詢間隔（秒）",
+                "widget_stale_after": "過期時間（秒）"
+              },
+              "data_description": {
+                "widget_trigger_mode": "更新的觸發方式。`event` 會回應狀態變化；`poll` 會以固定間隔重新評估。",
+                "widget_poll_interval": "兩次輪詢之間的間隔（10-3600 秒）。僅在觸發模式為 `poll` 時使用。",
+                "widget_stale_after": "上次更新後經過多少秒，App 會將小工具顯示為過期。留空則永不標示為過期。心跳訊號會在此間隔過半時重新傳送以保持最新，每次心跳都會從您的配額中使用一次小工具更新，因此 3600 以上才是合理的範圍。"
+              }
+            }
+          }
+        }
+      },
+      "error": {
+        "invalid_url": "URL 必須包含有效的通訊協定。請使用 http(s):// 或自訂 App 通訊協定，例如 homeassistant://。",
+        "silent_requires_http": "靜默 webhook（foreground 關閉）需要 http:// 或 https:// URL。",
+        "invalid_gauge_range": "最小值必須小於最大值。",
+        "stat_rows_required": "stat_list 範本至少需要一個統計列。",
+        "invalid_stat_row": "每列必須為 label=entity_id 格式（例如 Users=sensor.user_count）。",
+        "too_many_stat_rows": "統計清單最多支援 6 列。",
+        "invalid_number": "請輸入有效的數字。",
+        "invalid_battery_device": "每個裝置列都需要一個實體。名稱最多 32 個字元，圖示最多 128 個字元，顏色必須為顏色名稱或十六進位值。",
+        "too_many_battery_devices": "電池小工具最多支援 8 個裝置。",
+        "battery_devices_required": "battery 範本至少需要一個裝置。",
+        "invalid_flow_node": "每個流程列都需要一個位置與一個實體。名稱最多 32 個字元，圖示最多 128 個字元，顏色必須為顏色名稱或十六進位值。",
+        "too_many_flow_inputs": "流程小工具最多支援 3 個輸入。",
+        "duplicate_flow_slot": "輸出、儲存與交換節點各只能有一個。其餘請使用「輸入」。",
+        "flow_nodes_required": "flow 範本至少需要一個節點。",
+        "invalid_schedule_thresholds": "低區間上限必須低於高區間下限。",
+        "heatmap_no_statistics": "此實體沒有記錄器統計資料，因此熱圖沒有可填入每一天的資料。請選擇具有狀態類別的感測器。",
+        "heatmap_aggregate_unsupported": "此實體的統計資料不包含該每日的值。每日變化量需要總量（總和統計資料）；平均值、最大值與最小值則需要測量值。",
+        "invalid_status_check": "每個檢查項目列都需要一個實體。標籤最多 32 個字元。",
+        "too_many_status_checks": "狀態小工具最多支援 20 個檢查項目。",
+        "invalid_segments": "分段必須為 2 到 10 之間的整數。"
+      },
+      "abort": {
+        "already_configured": "已有使用此代稱的小工具。",
+        "reconfigure_successful": "小工具設定已更新。"
+      }
+    },
+    "tracked_todo": {
+      "entry_type": "追蹤的待辦事項列表",
+      "initiate_flow": {
+        "user": "新增追蹤的待辦事項列表"
+      },
+      "step": {
+        "user": {
+          "title": "將待辦事項列表加入 PushWard",
+          "description": "即使 Home Assistant 離線，PushWard 也會準時傳送每則提醒。完成或刪除項目會取消其提醒；編輯項目則會取代提醒。",
+          "data": {
+            "entity_id": "待辦事項列表",
+            "offset_minutes": "到期前提醒",
+            "all_day_time": "僅有日期之項目的提醒時間",
+            "notification_level": "通知等級",
+            "done_button": "「完成」按鈕",
+            "retract_when_done": "完成後收回提醒",
+            "max_scheduled": "同時排程的提醒數上限"
+          },
+          "data_description": {
+            "entity_id": "此列表中每個設有截止日期的未完成項目都會有 PushWard 提醒。",
+            "offset_minutes": "在截止時間前這麼多分鐘傳送提醒（0 表示在截止時間傳送）。",
+            "all_day_time": "有截止日期但沒有時間的項目，會在當天的此時間提醒。",
+            "notification_level": "提醒的打斷方式：「被動」會靜默送達，「時效性」可穿透專注模式。",
+            "done_button": "在提醒中加入「完成」按鈕。點選後會在 Home Assistant 中將項目標為完成。",
+            "retract_when_done": "在 Home Assistant 中完成或移除項目時，將已送達的提醒從您的裝置上移除。Apple Watch 會保留該提醒，iPhone、iPad 或 Mac 上 1.20 之前的 PushWard 也會保留。",
+            "max_scheduled": "只會排程最早到期的項目；其餘項目會在這些提醒送出後接續排程。您的帳號合計最多可保留 25 則待傳送的排程通知。"
+          }
+        },
+        "reconfigure": {
+          "title": "編輯待辦事項列表",
+          "data": {
+            "entity_id": "待辦事項列表",
+            "offset_minutes": "到期前提醒",
+            "all_day_time": "僅有日期之項目的提醒時間",
+            "notification_level": "通知等級",
+            "done_button": "「完成」按鈕",
+            "retract_when_done": "完成後收回提醒",
+            "max_scheduled": "同時排程的提醒數上限"
+          },
+          "data_description": {
+            "entity_id": "此列表中每個設有截止日期的未完成項目都會有 PushWard 提醒。",
+            "offset_minutes": "在截止時間前這麼多分鐘傳送提醒（0 表示在截止時間傳送）。",
+            "all_day_time": "有截止日期但沒有時間的項目，會在當天的此時間提醒。",
+            "notification_level": "提醒的打斷方式：「被動」會靜默送達，「時效性」可穿透專注模式。",
+            "done_button": "在提醒中加入「完成」按鈕。點選後會在 Home Assistant 中將項目標為完成。",
+            "retract_when_done": "在 Home Assistant 中完成或移除項目時，將已送達的提醒從您的裝置上移除。Apple Watch 會保留該提醒，iPhone、iPad 或 Mac 上 1.20 之前的 PushWard 也會保留。",
+            "max_scheduled": "只會排程最早到期的項目；其餘項目會在這些提醒送出後接續排程。您的帳號合計最多可保留 25 則待傳送的排程通知。"
+          }
+        }
+      },
+      "abort": {
+        "already_configured": "此待辦事項列表已在追蹤中。",
+        "reconfigure_successful": "待辦事項列表設定已更新。"
+      }
+    }
+  },
+  "issues": {
+    "deprecated_update_activity": {
+      "title": "PushWard 的 update_activity 動作已棄用",
+      "description": "`pushward.update_activity` 動作已棄用。請將您的自動化改用各範本專屬的動作，例如 `pushward.update_activity_countdown` 或 `pushward.update_activity_gauge`。舊動作目前仍可使用，但會在未來版本中移除。"
+    },
+    "usage_limit_notifications": {
+      "title": "{account} 已達通知上限",
+      "description": "您的 PushWard 帳號在目前週期內已使用 {limit} 則通知中的 {used} 則，因此在配額重置（{resets_at}）之前，新的通知會遭到拒絕。請在 PushWard App 中升級訂閱以提高上限。"
+    },
+    "usage_limit_live_activity": {
+      "title": "{account} 已達即時動態更新上限",
+      "description": "您的 PushWard 帳號在目前週期內已使用 {limit} 次即時動態更新中的 {used} 次，因此在配額重置（{resets_at}）之前，新的更新會遭到拒絕。請在 PushWard App 中升級訂閱以提高上限。"
+    },
+    "usage_limit_widgets": {
+      "title": "{account} 已達小工具更新上限",
+      "description": "您的 PushWard 帳號在目前週期內已使用 {limit} 次小工具更新中的 {used} 次，因此在配額重置（{resets_at}）之前，新的更新會遭到拒絕。請在 PushWard App 中升級訂閱以提高上限。"
+    },
+    "usage_limit_emails": {
+      "title": "{account} 已達郵件上限",
+      "description": "您的 PushWard 帳號在目前週期內已使用 {limit} 封郵件中的 {used} 封，因此在配額重置（{resets_at}）之前，新的郵件會遭到拒絕。請在 PushWard App 中升級訂閱以提高上限。"
+    },
+    "todo_e2e_unavailable": {
+      "title": "{account} 的待辦事項提醒無法送出",
+      "description": "PushWard 尚未為組織啟用端對端加密通知，因此只要設有加密金鑰，就會拒絕來自此組織整合金鑰的所有待辦事項提醒。請在「設定」下移除加密金鑰，或暫時以個人整合金鑰重新設定此整合。"
+    }
+  },
+  "selector": {
+    "activity_template": {
+      "options": {
+        "generic": "通用",
+        "countdown": "倒數計時",
+        "alert": "警報",
+        "steps": "步驟",
+        "gauge": "儀表",
+        "timeline": "時間軸",
+        "board": "看板",
+        "log": "日誌",
+        "media": "媒體"
+      }
+    },
+    "severity": {
+      "options": {
+        "critical": "嚴重",
+        "warning": "警告",
+        "info": "資訊"
+      }
+    },
+    "timeline_scale": {
+      "options": {
+        "linear": "線性",
+        "logarithmic": "對數"
+      }
+    },
+    "sound": {
+      "options": {
+        "default": "預設",
+        "chime": "鐘聲",
+        "alert": "警報",
+        "success": "成功",
+        "warning": "警告",
+        "bell": "鈴聲",
+        "ding": "叮",
+        "buzz": "嗡嗡聲",
+        "notification": "通知"
+      }
+    },
+    "widget_template": {
+      "options": {
+        "value": "值",
+        "progress": "進度",
+        "gauge": "儀表",
+        "status": "狀態",
+        "stat_list": "統計清單",
+        "trend": "趨勢",
+        "countdown": "倒數計時",
+        "battery": "電池",
+        "schedule": "時程表",
+        "flow": "流程",
+        "heatmap": "熱圖"
+      }
+    },
+    "value_scale": {
+      "options": {
+        "auto": "自動",
+        "fraction": "小數",
+        "percent": "百分比"
+      }
+    },
+    "widget_severity": {
+      "options": {
+        "info": "資訊",
+        "warning": "警告",
+        "critical": "嚴重",
+        "success": "成功"
+      }
+    },
+    "status_headline": {
+      "options": {
+        "all_ok": "全部 {total} 項正常",
+        "attention": "{total} 項中有 {count} 項需要注意"
+      }
+    },
+    "gauge_target": {
+      "options": {
+        "target": "目標"
+      }
+    },
+    "widget_trigger_mode": {
+      "options": {
+        "event": "變更時",
+        "poll": "輪詢"
+      }
+    },
+    "named_color": {
+      "options": {
+        "red": "紅色",
+        "orange": "橘色",
+        "yellow": "黃色",
+        "green": "綠色",
+        "blue": "藍色",
+        "purple": "紫色",
+        "pink": "粉紅色",
+        "indigo": "靛藍色",
+        "teal": "藍綠色",
+        "cyan": "青色",
+        "mint": "薄荷色",
+        "brown": "棕色"
+      }
+    },
+    "timer_style": {
+      "options": {
+        "timer": "計時器",
+        "relative": "相對時間"
+      }
+    },
+    "flow_slot": {
+      "options": {
+        "input": "輸入",
+        "output": "輸出",
+        "storage": "儲存",
+        "exchange": "交換"
+      }
+    },
+    "image_shape": {
+      "options": {
+        "poster": "海報",
+        "square": "正方形",
+        "circle": "圓形"
+      }
+    },
+    "state_text_format": {
+      "options": {
+        "auto": "自動",
+        "distance_m": "公尺",
+        "duration_s": "秒",
+        "duration_min": "分鐘"
+      }
+    },
+    "progress_mode": {
+      "options": {
+        "direct": "直接（0-100）",
+        "remaining": "剩餘（逐漸降至 0）"
+      }
+    },
+    "battery_sort": {
+      "options": {
+        "level_asc": "電量最低優先",
+        "level_desc": "電量最高優先"
+      }
+    },
+    "heatmap_aggregate": {
+      "options": {
+        "change": "每日變化量",
+        "mean": "每日平均值",
+        "max": "每日最大值",
+        "min": "每日最小值"
+      }
+    },
+    "todo_notification_level": {
+      "options": {
+        "passive": "被動",
+        "active": "主動",
+        "time-sensitive": "時效性"
+      }
+    },
+    "todo_reminder_action": {
+      "options": {
+        "done": "完成"
+      }
+    },
+    "widget_style": {
+      "options": {
+        "app": "未設定",
+        "standard": "標準",
+        "bold": "醒目",
+        "classic": "經典"
+      }
+    },
+    "widget_density": {
+      "options": {
+        "app": "未設定",
+        "auto": "自動",
+        "compact": "精簡",
+        "comfortable": "寬鬆"
+      }
+    },
+    "panel": {
+      "options": {
+        "tab_tracked": "追蹤中",
+        "tab_playground": "Playground",
+        "account": "帳號",
+        "send": "傳送到手機",
+        "end": "在手機上結束",
+        "sent": "已傳送到您的手機。",
+        "ended": "已在您的手機上結束。",
+        "open_playground": "在 Playground 中開啟",
+        "delete_confirm": "要刪除 {name} 嗎？",
+        "preview": "預覽",
+        "preview_invalid": "預覽正在等待有效的值：",
+        "preview_failed": "無法載入預覽：{error}",
+        "unavailable": "此實體不可用，因此沒有可預覽的內容。",
+        "embed_unavailable": "預覽元件未載入。重新安裝此整合應可恢復。",
+        "form_unavailable": "編輯器需要 Home Assistant 的表單元件，但該元件未在此頁面載入。整合頁面可開啟相同的設定。",
+        "open_integration": "開啟 PushWard 整合",
+        "no_entries": "尚未設定任何 PushWard 帳號。",
+        "no_subentries": "這裡尚未追蹤任何項目。請使用上方的按鈕新增實體、小工具或待辦事項列表。",
+        "not_loaded": "帳號 {name} 目前未載入，因此其項目已隱藏。"
+      }
+    }
+  }
+}
